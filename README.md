@@ -5,7 +5,7 @@
       <img src="docs/media/mocon-cover-zh-CN.webp" width="860" alt="Mocon，本地优先的跨设备 Agent。随时继续、随地访问、跨设备接管。">
     </picture>
   </p>
-  <p><strong>Mocon 全球首推 · 本地优先的边云协同 Agent</strong></p>
+  <p><strong>本地优先的边云协同 Agent</strong></p>
   <p><strong>正在开发中</strong></p>
   <p>Mocon 是一款会话数据由你掌管的 AI 助手。单用手机时，会话保存在手机上。配对后默认使用共享工作区，其中的会话和附件保存在你指定的家庭节点上。</p>
   <p>

@@ -5,7 +5,7 @@
       <img src="docs/media/mocon-cover-en.webp" width="860" alt="Mocon, a local-first agent across devices. Anytime, Anywhere, Any Device.">
     </picture>
   </p>
-  <p><strong>Mocon World Premiere · A Local-First Edge–Cloud Agent</strong></p>
+  <p><strong>A Local-First Edge–Cloud Agent</strong></p>
   <p><strong>Work in progress</strong></p>
   <p>Mocon is an AI assistant that stores conversations on your devices. Use it on your phone alone and your conversations are saved there. After pairing, Mocon opens the shared workspace by default, and your chosen host stores its conversations and attachments.</p>
   <p>
