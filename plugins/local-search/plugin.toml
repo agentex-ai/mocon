@@ -1,0 +1,11 @@
+version = 1
+kind = "local-search"
+title = "本地资料检索"
+description = "跨任务查找所选资料库里的附件正文，返回原文和出处。"
+instructions = "用 search_library 搜索已加入资料库的任务附件，传入一段查询文本，例如‘在资料库里找：验收期限’。查不到时可改用更短或更具体的原文短语。根据读到的原文回答，说明发现、出处及仍需补齐的材料。"
+
+# 可选。启用后可用「按含义检索」为已授权附件建立本机向量索引。
+# [semantic]
+# endpoint = "http://127.0.0.1:11434/v1/embeddings"
+# model = "bge-m3"
+# minimum_similarity = 0.60

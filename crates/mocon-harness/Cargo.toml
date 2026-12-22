@@ -1,0 +1,19 @@
+[package]
+name = "mocon-harness"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+
+[dependencies]
+anyhow.workspace = true
+mocon-fabric = { path = "../mocon-fabric" }
+mocon-kernel = { path = "../mocon-kernel" }
+mocon-protocol = { path = "../mocon-protocol" }
+mocon-sdk = { path = "../mocon-sdk" }
+serde.workspace = true
+serde_json.workspace = true
+sha2 = "0.10"
+tokio = { workspace = true, features = ["io-util", "process", "sync", "time"] }
+wasmi = { version = "0.46", default-features = false, features = ["std"] }
+wat = "1"

@@ -1,0 +1,24 @@
+{
+  "format": 1,
+  "id": "datefmt-utc-shanghai",
+  "version": "1.0.0",
+  "title": "datefmt-lite 上海时间戳",
+  "description": "从 ClawHub 的 datefmt-lite 导入时区换算子流程。输入今天的 UTC 时间，返回上海的 ISO 8601 时间戳。",
+  "inputs": {
+    "time": {"type": "string", "description": "今天的 UTC 时间，格式为 HH:MM", "maxLength": 5}
+  },
+  "commands": ["把今日 UTC {time} 格式化为上海时间戳"],
+  "steps": [
+    {
+      "id": "convert",
+      "tool": "mcp.time.convert",
+      "schema_sha256": "34ea7107627001e609f84a28ed9dd148e28024b2936b62682ba17bb2ac86b8f6",
+      "arguments": {
+        "time": {"$input": "time"},
+        "source_timezone": "UTC",
+        "target_timezone": "Asia/Shanghai"
+      }
+    }
+  ],
+  "result": {"$step": ["convert", "target", "datetime"]}
+}

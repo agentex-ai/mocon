@@ -1,0 +1,24 @@
+version = 1
+candidate_id = "mocon-build-abc123"
+rounds = 2
+required_consecutive_runs = 2
+
+[lanes.intent]
+dataset = "valen-intent/eval.json"
+baseline = "reports/intent-baseline.log"
+plugins = "installed-plugins"
+minimum_pass_percent = 90.0
+
+[lanes.document]
+dataset = "research/eval.json"
+baseline = "reports/document-baseline.log"
+budget = "eval-budget.toml"
+models = "models.toml"
+model = "eval"
+plugins = "installed-plugins"
+
+[lanes.quote]
+dataset = "quotes/manifest.json"
+baseline = "reports/quote-baseline.log"
+models = "models.toml"
+model = "eval"

@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+  <key>CFBundleExecutable</key>
+  <string>mocon</string>
+  <key>CFBundleIdentifier</key>
+  <string>ai.agentex.mocon</string>
+  <key>CFBundleName</key>
+  <string>Mocon</string>
+  <key>CFBundlePackageType</key>
+  <string>APPL</string>
+  <key>CFBundleVersion</key>
+  <string>1</string>
+  <key>NSMicrophoneUsageDescription</key>
+  <string>Mocon uses the microphone to enter a draft when you start dictation or voice wake.</string>
+  <key>NSSpeechRecognitionUsageDescription</key>
+  <string>Mocon uses on-device speech recognition to turn spoken input into draft text.</string>
+  <key>NSCalendarsWriteOnlyAccessUsageDescription</key>
+  <string>Mocon adds an event to your default calendar when you choose Add Event.</string>
+  <key>NSCalendarsFullAccessUsageDescription</key>
+  <string>Mocon reads events for the dates you request in the System Calendar tool.</string>
+  <key>NSCalendarsUsageDescription</key>
+  <string>Mocon reads or adds events when you use the System Calendar tool.</string>
+  <key>NSContactsUsageDescription</key>
+  <string>Mocon reads or adds contacts when you choose Search or Add Contact in System Contacts.</string>
+</dict>
+</plist>

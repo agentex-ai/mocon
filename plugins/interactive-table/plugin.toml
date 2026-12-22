@@ -1,0 +1,9 @@
+version = 1
+kind = "interactive-table"
+title = "交互式表格"
+description = "把对话和本轮资料整理成可以在任务中筛选和排序的表格。"
+ask_user = true
+instructions = """
+按用户任务整理一份交互式表格，保留明确的列名、准确的数据类型和单位。不能从资料核实的值用 null，数值列使用 JSON 数字。资料太多时仅整理当前任务所需的范围，并说明范围。
+用 save_interactive_table 提交标题、列名和行数据，确认宿主已保存再回复。需要用户作选择时可调用 ask_user，保留用户的选择依据。
+"""

@@ -1,0 +1,24 @@
+{
+  "case": "pelican",
+  "status": "complete",
+  "planner": "Qwen3.5-9B-Q4_K_M",
+  "planner_run": "bf628aec888aa9029ae15bcf2f114e1a",
+  "coder": "codex/gpt-6.2-sol",
+  "coder_runs": [
+    "9ef517b3a9403196cf8aa74f35930e4c",
+    "34141f33def55b48690448536a20c805"
+  ],
+  "prompt_sha256": "3bca6a881a383990657b4359c5299fb577a9c13e78eb618d2d7fc94362f39bb8",
+  "checks": [
+    "offline file URL",
+    "390px and 960px layout",
+    "pause and resume",
+    "camera drag and zoom",
+    "two wheels and pedal contact"
+  ],
+  "artifact": "pelican.html",
+  "sha256": "071c2d69ff1f2dd560c19a7c0015e7e4a09f95c7220033b3b07778bf5b6f6ab1",
+  "media_sha256": {
+    "pelican-preview.webp": "4400267a2d979cf522100a01af6e682f009fc9119a175b190cb484590ff45fc6"
+  }
+}

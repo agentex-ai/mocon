@@ -1,0 +1,10 @@
+version = 1
+kind = "workflow-inbox"
+directory = "C:/Mocon/Inbox"
+extensions = ["txt", "md", "pdf"]
+prompt = "读取来件并整理关键事实和待办。"
+# workflow = "deep-analysis"
+# model = "local"
+# queue = true # 需启用任务排队插件
+
+# 其他收件箱可放在独立的插件目录中，每份清单使用不同的 directory。

@@ -1,0 +1,5 @@
+version = 1
+kind = "multi-source-research"
+title = "多来源研究"
+description = "综合公开网页和任务附件，逐字核对支持证据与反证，并保留可回查的出处。"
+instructions = "用 web_lookup 搜索公开资料或打开已知链接，用 read_attachment 读取相关附件。搜索摘要仅用于找线索，要引用网页先用 url 读取页面。用 verify_evidence 提交结论及逐字引文，附件用本轮附件编号，网页用读取结果返回的 source，用户任务正文用 0。材料有冲突时一并提交反证。根据核对结果说明结论、适用范围及待确认项。"

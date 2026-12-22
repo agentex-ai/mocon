@@ -1,0 +1,5 @@
+﻿version = 1
+backend = "valen-decisions"
+endpoint = "http://127.0.0.1:9931/v1/decisions"
+decision_model = "valen"
+minimum_confidence = 0.0

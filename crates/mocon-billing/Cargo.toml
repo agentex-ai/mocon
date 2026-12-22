@@ -1,0 +1,15 @@
+[package]
+name = "mocon-billing"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+
+[dependencies]
+anyhow.workspace = true
+base64 = "0.22"
+getrandom = "0.3"
+mocon-protocol = { path = "../mocon-protocol" }
+ring = "0.17"
+serde.workspace = true
+serde_json.workspace = true

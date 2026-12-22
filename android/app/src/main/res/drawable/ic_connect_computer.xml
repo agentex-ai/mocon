@@ -1,0 +1,15 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp" android:height="24dp"
+    android:viewportWidth="24" android:viewportHeight="24">
+    <!-- Laptop display -->
+    <path android:strokeColor="#FFFFFF" android:strokeWidth="1.8"
+        android:strokeLineCap="round" android:strokeLineJoin="round"
+        android:pathData="M6.5,5 H17.5 A1.5,1.5 0,0 1,19 6.5 V13.5 H5 V6.5 A1.5,1.5 0,0 1,6.5 5 Z" />
+    <!-- Laptop base -->
+    <path android:strokeColor="#FFFFFF" android:strokeWidth="1.8"
+        android:strokeLineCap="round"
+        android:pathData="M3.5,14.8 H20.5" />
+    <!-- Connection signal dots underneath -->
+    <path android:fillColor="#FFFFFF"
+        android:pathData="M5.5,18.2 A1.1,1.1 0,1 0,5.5 20.4 A1.1,1.1 0,1 0,5.5 18.2 Z M9.8,18.2 A1.1,1.1 0,1 0,9.8 20.4 A1.1,1.1 0,1 0,9.8 18.2 Z M14.2,18.2 A1.1,1.1 0,1 0,14.2 20.4 A1.1,1.1 0,1 0,14.2 18.2 Z M18.5,18.2 A1.1,1.1 0,1 0,18.5 20.4 A1.1,1.1 0,1 0,18.5 18.2 Z" />
+</vector>

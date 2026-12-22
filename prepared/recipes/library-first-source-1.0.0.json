@@ -1,0 +1,25 @@
+{
+  "format": 1,
+  "id": "library-first-source",
+  "version": "1.0.0",
+  "title": "核对资料库首条原文",
+  "description": "匹配关键词。有命中时读取首条原文，无命中时返回空结果。",
+  "inputs": {
+    "keyword": {"type": "string", "description": "要查找的原文关键词"}
+  },
+  "commands": ["核对资料「{keyword}」的首条原文"],
+  "steps": [
+    {
+      "id": "search",
+      "tool": "mocon.library.search",
+      "arguments": {"keyword": {"$input": "keyword"}, "limit": 1}
+    },
+    {
+      "id": "source",
+      "tool": "mocon.library.source",
+      "when": {"present": {"$step": ["search", "hits", 0, "citation"]}},
+      "arguments": {"citation": {"$step": ["search", "hits", 0, "citation"]}}
+    }
+  ],
+  "result": {"source": {"$step": ["source"]}}
+}

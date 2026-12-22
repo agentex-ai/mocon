@@ -1,0 +1,38 @@
+{
+  "format": 1,
+  "id": "local-time-now",
+  "version": "1.0.0",
+  "title": "Read the current time in an IANA time zone",
+  "description": "Read the current local date and time with its UTC offset for a named IANA time zone.",
+  "inputs": {
+    "timezone": {
+      "type": "string"
+    }
+  },
+  "steps": [
+    {
+      "id": "read",
+      "tool": "mcp.time.get_current_time",
+      "arguments": {
+        "timezone": {
+          "$input": "timezone"
+        }
+      },
+      "schema_sha256": "7824c327c36296dc9c93b5387f2c77bcac21605da1d8636c5b9cfca4102edc73"
+    }
+  ],
+  "result": {
+    "zone": {
+      "$step": [
+        "read",
+        "timezone"
+      ]
+    },
+    "time": {
+      "$step": [
+        "read",
+        "datetime"
+      ]
+    }
+  }
+}

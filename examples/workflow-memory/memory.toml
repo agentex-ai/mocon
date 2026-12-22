@@ -1,0 +1,10 @@
+version = 1
+workflows = ["draft", "multi-source-research"]
+# review = true
+# hybrid_recall = true # 同时启用下方的 [semantic]。
+
+# 可选。需要本机运行支持 OpenAI /v1/embeddings 的服务。
+# [semantic]
+# endpoint = "http://127.0.0.1:11434/v1/embeddings"
+# model = "bge-m3"
+# minimum_similarity = 0.60 # 默认语义模式为 0.60，混合模式为 0.00。

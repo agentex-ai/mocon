@@ -1,0 +1,33 @@
+[
+  {
+    "name": "有命中时读取首条原文",
+    "command": "核对资料「验收期限」的首条原文",
+    "inputs": {"keyword": "验收期限"},
+    "calls": [
+      {
+        "tool": "mocon.library.search",
+        "arguments": {"keyword": "验收期限", "limit": 1},
+        "returns": {"hits": [{"citation": "mocon-library:13/1/2"}]}
+      },
+      {
+        "tool": "mocon.library.source",
+        "arguments": {"citation": "mocon-library:13/1/2"},
+        "returns": {"citation": "mocon-library:13/1/2", "text": "验收期限是周五。"}
+      }
+    ],
+    "result": {"source": {"citation": "mocon-library:13/1/2", "text": "验收期限是周五。"}}
+  },
+  {
+    "name": "没有命中时跳过原文读取",
+    "command": "核对资料「未收录条目」的首条原文",
+    "inputs": {"keyword": "未收录条目"},
+    "calls": [
+      {
+        "tool": "mocon.library.search",
+        "arguments": {"keyword": "未收录条目", "limit": 1},
+        "returns": {"hits": []}
+      }
+    ],
+    "result": {"source": null}
+  }
+]

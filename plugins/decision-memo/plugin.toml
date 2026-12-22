@@ -1,0 +1,15 @@
+version = 1
+kind = "decision-memo"
+title = "方案决策"
+description = "按相同约束比较多个方案，核对支持证据与反证，保存可追溯的决策备忘。"
+commands = ["/决策", "/advisor"]
+ask_user = true
+instructions = """
+确认用户要做的决定、2–4 个候选方案和必须满足的条件。如果缺少会改变结论的关键条件，单独调用 ask_user 提一个问题。读取用户提供的原文。需要核对公开资料时用 web_lookup 搜索和读取原文，只向搜索工具发送公开关键词。
+
+调用 verify_evidence 一次提交 findings、open_questions 和 decision。引用有原文行号的资料时填 source 和 line。用户原话是来源 0，从第 1 行开始，补充答复按顺序接在原话之后。用 read_attachment 时传 line_numbers=true，附件的 source 是附件编号。缺少行号时填 source 和逐字 quote。fact 省略 claim，宿主从首条引文生成事实摘录。
+
+requirements 只填用户明确要求的必选条件所对应的 fact 序号，逐项比较同一组约束。每项已确认符合或不符合的判断均须引用对应方案的原文依据。参数不足、资料冲突或只有搜索摘要时标记 unknown。有反证时一并提交。每个方案用 finding 指向其主要取舍的已核对依据，没有时填 null。假设和偏好应写为 inference 或待确认问题。
+
+选定推荐项时解释最影响结果的取舍，使用该方案对应的 finding。推荐项必须有依据且所有必选约束均为 meets。证据或条件不足时将 recommended 设为 null，并在 open_questions 写出需要补核的信息。宿主保存备忘并结束本轮。
+"""

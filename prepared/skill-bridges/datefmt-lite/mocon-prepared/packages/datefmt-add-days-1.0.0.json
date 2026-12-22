@@ -1,0 +1,36 @@
+{
+  "format": 1,
+  "id": "datefmt-add-days",
+  "version": "1.0.0",
+  "title": "日期加减天数",
+  "description": "从 YYYY-MM-DD 开始向后或向前移动天数，向前用负数，返回新日期。",
+  "inputs": {
+    "day": {
+      "type": "string"
+    },
+    "days": {
+      "type": "integer"
+    }
+  },
+  "steps": [
+    {
+      "id": "days",
+      "tool": "mcp.date.add_days",
+      "arguments": {
+        "day": {
+          "$input": "day"
+        },
+        "days": {
+          "$input": "days"
+        }
+      },
+      "schema_sha256": "6a61a635031ec6c17a95192c031d397bba909c300e9215a7df2841808c695612"
+    }
+  ],
+  "result": {
+    "$step": [
+      "days",
+      "day"
+    ]
+  }
+}

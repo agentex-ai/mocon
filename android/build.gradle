@@ -1,0 +1,74 @@
+plugins {
+    id 'com.android.application' version '9.2.1'
+    id 'com.android.library' version '9.2.1' apply false
+}
+
+def stage = file(providers.gradleProperty('moconStage').get())
+def filens = findProject(':filens-preview')
+def firebaseFile = providers.gradleProperty('moconFirebaseConfig')
+def firebase = firebaseFile.isPresent() ? new groovy.json.JsonSlurper().parse(file(firebaseFile.get())) : null
+def firebaseApp = firebase?.client?.find { it.client_info.android_client_info.package_name == 'ai.agentex.mocon.mobile' }
+if (firebase != null && (firebaseApp?.client_info?.mobilesdk_app_id == null || !firebaseApp.api_key
+        || firebase.project_info?.project_id == null || firebase.project_info?.project_number == null)) {
+    throw new GradleException('The Firebase config needs an Android client for ai.agentex.mocon.mobile.')
+}
+layout.buildDirectory.set(file(providers.gradleProperty('moconBuild').get()))
+if (filens != null) {
+    filens.layout.buildDirectory.set(layout.buildDirectory.dir('filens-preview'))
+}
+
+android {
+    namespace = 'ai.agentex.mocon.mobile'
+    compileSdk = 35
+
+    defaultConfig {
+        applicationId = 'ai.agentex.mocon.mobile'
+        minSdk = 26
+        targetSdk = 35
+        versionCode = 1
+        versionName = '0.1.0-dev'
+        manifestPlaceholders.moconFcmEnabled = firebaseApp != null ? 'true' : 'false'
+        if (firebaseApp != null) {
+            resValue 'string', 'google_app_id', firebaseApp.client_info.mobilesdk_app_id
+            resValue 'string', 'google_api_key', firebaseApp.api_key.first().current_key
+            resValue 'string', 'gcm_defaultSenderId', firebase.project_info.project_number
+            resValue 'string', 'project_id', firebase.project_info.project_id
+        }
+    }
+
+    buildFeatures { resValues = firebaseApp != null }
+
+    sourceSets {
+        main {
+            manifest.srcFile 'app/src/main/AndroidManifest.xml'
+            java.srcDirs = ['app/src/main/java', filens == null ? 'app/src/noFilens/java' : 'app/src/filens/java',
+                firebaseApp == null ? 'app/src/noFcm/java' : 'app/src/fcm/java']
+            res.srcDirs = ['app/src/main/res']
+            assets.srcDirs = [new File(stage, 'assets')]
+            jniLibs.srcDirs = [new File(stage, 'jni')]
+        }
+    }
+
+    signingConfigs {
+        debug {
+            storeFile = file(providers.gradleProperty('moconKeystore').get())
+            storePassword = 'android'
+            keyAlias = 'androiddebugkey'
+            keyPassword = 'android'
+        }
+    }
+
+    packaging {
+        jniLibs {
+            useLegacyPackaging = true
+            keepDebugSymbols += ['**/*.so']
+        }
+    }
+}
+
+dependencies {
+    implementation 'com.google.zxing:core:3.5.4'
+    implementation 'com.google.mlkit:genai-prompt:1.0.0-beta5'
+    if (filens != null) implementation filens
+    if (firebaseApp != null) implementation 'com.google.firebase:firebase-messaging:25.0.1'
+}

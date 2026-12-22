@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Windows>
+  <VerticalLayout>
+    <VerticalLayout padding="0,250,0,0" bkcolor="#FFFFFFFF">
+      <Label font="8" width="420" height="25" padding="30,30,0,0" textcolor="#FF333333" text="确定要卸载 Mocon 吗？" />
+      <HorizontalLayout padding="30,45,0,0" height="30">
+        <Control />
+        <Button name="btnUnInstall" font="6" text="卸载" textcolor="#FF666666" normalimage="file='public/button/btn_global_white_80x30_normal.png'" hotimage="file='public/button/btn_global_white_80x30_hovered.png'" pushedimage="file='public/button/btn_global_white_80x30_pushed.png'" width="80" height="30" />
+        <Control width="10" />
+        <Button name="btnClose" font="6" text="取消" textcolor="#FFFFFFFF" normalimage="file='public/button/btn_global_green_80x30_normal.png'" hotimage="file='public/button/btn_global_green_80x30_hovered.png'" pushedimage="file='public/button/btn_global_green_80x30_pushed.png'" width="80" height="30" />
+        <Control width="20" />
+      </HorizontalLayout>
+      <Control height="10" />
+    </VerticalLayout>
+  </VerticalLayout>
+</Windows>

@@ -1,0 +1,76 @@
+      <div class="catalog-layout">
+        <div>
+          <!-- prepared-packages -->
+        </div>
+        <aside class="catalog-install" id="install" aria-labelledby="install-title" data-catalog-sha256="" tabindex="-1" hidden>
+          <h3 id="install-title">组合安装</h3>
+          <p id="install-empty">勾选只读 MCP 流程，生成一条安装命令。</p>
+          <div id="install-options" hidden>
+            <p>将<a href="prepare.py" download>制作脚本</a>和<a href="run.py" download>运行器</a>保存到终端当前目录。</p>
+            <label id="install-catalog-source" hidden>流程目录索引
+              <input id="install-catalog-address" spellcheck="false" autocapitalize="off" aria-describedby="install-catalog-help">
+              <span id="install-catalog-help">离线安装可填写本机 index.json 路径。相对路径从终端当前目录解析。</span>
+            </label>
+            <label>工具来源
+              <select id="install-source">
+                <option value="client">已有 Agent 配置</option>
+                <option value="inventory">本机扫描目录</option>
+              </select>
+            </label>
+            <div id="install-client-source">
+              <p>安装器会在本机连接所选服务，读取工具契约。</p>
+              <label>本机 MCP 配置文件
+                <input id="install-client-config" placeholder="config.toml 或 opencode.json" spellcheck="false" autocapitalize="off">
+              </label>
+              <label>MCP 服务名（每行一个）
+                <textarea id="install-servers" rows="2" placeholder="time" spellcheck="false" autocapitalize="off"></textarea>
+              </label>
+              <details>
+                <summary>声明本机只读工具</summary>
+                <label>缺少只读注解的工具，每行填写服务名=工具名
+                  <textarea id="install-read-only" rows="2" placeholder="服务名=工具名" spellcheck="false" autocapitalize="off"></textarea>
+                </label>
+              </details>
+            </div>
+            <div id="install-inventory-source" hidden>
+              <p>填写每个包对应的本机扫描目录。</p>
+              <div id="install-inventories"></div>
+            </div>
+            <div class="install-fields">
+              <label>生成配置格式
+                <select id="install-format">
+                  <option value="codex">Codex</option>
+                  <option value="opencode">OpenCode</option>
+                  <option value="pi">Pi</option>
+                  <option value="mcp">通用 MCP JSON</option>
+                </select>
+              </label>
+              <label>终端
+                <select id="install-shell">
+                  <option value="powershell">PowerShell</option>
+                  <option value="bash">Bash / Zsh</option>
+                </select>
+              </label>
+            </div>
+            <label>新建安装目录
+              <input id="install-output" value="prepared-tools" spellcheck="false" autocapitalize="off">
+            </label>
+            <p id="install-hint" role="status"></p>
+            <div id="install-result" hidden>
+              <label>安装命令
+                <textarea id="install-command" rows="5" readonly spellcheck="false"></textarea>
+              </label>
+              <button type="button" class="button" id="install-copy">复制命令</button>
+              <span class="install-feedback" id="install-feedback" role="status"></span>
+              <p>安装后，将生成的配置文件合并到客户端配置。</p>
+            </div>
+          </div>
+        </aside>
+      </div>
+      <a class="button install-shortcut" href="#install" hidden></a>
+      <template id="install-inventory-field">
+        <label>
+          <span></span>
+          <input placeholder="扫描目录路径" spellcheck="false" autocapitalize="off">
+        </label>
+      </template>

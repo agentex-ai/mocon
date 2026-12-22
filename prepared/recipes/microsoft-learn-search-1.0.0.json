@@ -1,0 +1,35 @@
+{
+  "format": 1,
+  "id": "microsoft-learn-search",
+  "version": "1.0.0",
+  "title": "搜索 Microsoft Learn 文档",
+  "description": "在 Microsoft Learn 搜索「{query}」，返回上游搜索结果数组。",
+  "inputs": {
+    "query": {
+      "type": "string",
+      "description": "搜索查询",
+      "maxLength": 240
+    }
+  },
+  "steps": [
+    {
+      "id": "search",
+      "tool": "mcp.microsoft-learn.search",
+      "arguments": {
+        "query": {
+          "$input": "query"
+        }
+      },
+      "schema_sha256": "c9669d9c3ce209cbed975b19f292b86c853824509dc3fbc7f023e2371217f671"
+    }
+  ],
+  "result": {
+    "$step": [
+      "search",
+      "results"
+    ]
+  },
+  "commands": [
+    "在 Microsoft Learn 搜索「{query}」"
+  ]
+}

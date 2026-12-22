@@ -1,0 +1,104 @@
+[package]
+name = "mocon"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+default-run = "mocon"
+
+[features]
+default = ["desktop", "webrtc"]
+foreground-worker = []
+webrtc = ["dep:webrtc"]
+desktop = [
+    "dep:arboard", "dep:eframe", "dep:egui_commonmark", "dep:rfd",
+    "dep:raw-window-handle", "dep:wry", "dep:block2", "dep:dispatch2", "dep:toml_edit",
+    "dep:objc2-app-kit", "dep:objc2-av-foundation", "dep:objc2-avf-audio",
+    "dep:objc2-speech", "dep:objc2-user-notifications",
+    "windows/Win32_System_LibraryLoader",
+]
+
+[dependencies]
+anyhow.workspace = true
+arboard = { version = "3", optional = true }
+axum = { version = "0.8", default-features = false, features = ["http1", "json", "matched-path", "query", "tokio"] }
+axum-server = { version = "0.9", default-features = false, features = ["tls-rustls-ring"] }
+base64 = "0.22"
+deep-analysis = { path = "../../plugins/deep-analysis" }
+directories = "6"
+eframe = { version = "0.33.3", optional = true, default-features = false, features = ["accesskit", "default_fonts", "glow", "wayland", "x11"] }
+egui_commonmark = { version = "0.22", optional = true, default-features = false, features = ["pulldown_cmark"] }
+eventsource-stream = "0.2"
+futures-util = { version = "0.3", default-features = false, features = ["sink", "std"] }
+getrandom = "0.3"
+if-addrs = "0.15"
+image = { version = "0.25", default-features = false, features = ["ico", "jpeg", "png"] }
+jiff = { version = "0.2.31", features = ["tzdb-bundle-always"] }
+local-search = { path = "../../plugins/local-search" }
+media-transcription = { path = "../../plugins/media-transcription" }
+mocon-agent-wiring = { path = "../mocon-agent-wiring" }
+mocon-daemon = { path = "../mocon-daemon" }
+mocon-plugin-market = { path = "../mocon-plugin-market" }
+mocon-store = { path = "../mocon-store" }
+model-gateway = { path = "../model-gateway", default-features = false }
+pulldown-cmark = { version = "0.13", default-features = false, features = ["html"] }
+qrcode = { version = "0.14", default-features = false }
+quick-xml = { version = "0.38", features = ["serialize"] }
+rcgen = { version = "0.14.3", default-features = false, features = ["ring", "crypto"] }
+reqwest = { version = "0.12", default-features = false, features = ["http2", "json", "rustls-tls-native-roots"] }
+rfd = { version = "0.16", optional = true }
+rusqlite = { version = "0.38", features = ["bundled", "backup", "blob", "hooks"] }
+rustls = { version = "0.23", default-features = false, features = ["ring", "std", "tls12"] }
+same-file = "1"
+serde.workspace = true
+serde_json.workspace = true
+sha2 = "0.10"
+subtle = "2.6"
+table-analysis = { path = "../../plugins/table-analysis" }
+tempfile = "3"
+tokio = { workspace = true, features = ["fs", "io-util", "macros", "net", "process", "rt-multi-thread", "signal", "sync", "time"] }
+tokio-rustls = { version = "0.26", default-features = false, features = ["ring", "tls12"] }
+tokio-tungstenite = { version = "0.29", default-features = false, features = ["handshake"] }
+tokio-util = { version = "0.7", features = ["io"] }
+toml.workspace = true
+toml_edit = { version = "0.25", optional = true }
+url = { version = "2", features = ["serde"] }
+wasmi = { version = "0.46", default-features = false, features = ["std"] }
+webrtc = { version = "0.17.1", optional = true }
+web-query = { path = "../../plugins/web-query" }
+yaml_serde = "0.10.7"
+zip = { version = "4.3", default-features = false, features = ["deflate"] }
+
+[target.'cfg(windows)'.dependencies]
+windows = { version = "0.61", features = ["Globalization", "Graphics_Imaging", "Media_Ocr", "Storage_Streams", "Win32_Graphics_Gdi", "Win32_Media_Audio", "Win32_Media_Speech", "Win32_Security", "Win32_Storage_FileSystem", "Win32_System_Com", "Win32_System_Console", "Win32_System_Ole", "Win32_System_ProcessStatus", "Win32_System_Threading", "Win32_System_Variant", "Win32_UI_Accessibility", "Win32_UI_Shell", "Win32_UI_WindowsAndMessaging"] }
+
+[target.'cfg(not(target_os = "ios"))'.dependencies]
+wasmi_wasi = "0.46"
+
+[target.'cfg(not(any(target_os = "ios", target_os = "android")))'.dependencies]
+mdns-sd = { version = "0.22.1", default-features = false, features = ["async"] }
+
+[target.'cfg(unix)'.dependencies]
+libc = "0.2"
+
+[target.'cfg(target_os = "macos")'.dependencies]
+block2 = { version = "0.6", optional = true }
+dispatch2 = { version = "0.3", optional = true }
+objc2 = { version = "0.6", features = ["exception"] }
+objc2-app-kit = { version = "0.3", optional = true, default-features = false, features = ["NSAppearance", "NSGraphics", "NSResponder", "NSView", "NSVisualEffectView"] }
+objc2-av-foundation = { version = "0.3", optional = true, default-features = false, features = ["AVCaptureDevice", "AVMediaFormat", "block2"] }
+objc2-avf-audio = { version = "0.3", optional = true, default-features = false, features = ["AVAudioBuffer", "AVAudioEngine", "AVAudioFormat", "AVAudioIONode", "AVAudioNode", "AVAudioTime", "AVAudioTypes", "block2"] }
+objc2-foundation = { version = "0.3", default-features = false, features = ["std", "NSArray", "NSBundle", "NSData", "NSDate", "NSDictionary", "NSError", "NSGeometry", "NSLocale", "NSString", "NSTimeZone"] }
+objc2-speech = { version = "0.3", optional = true, default-features = false, features = ["SFSpeechRecognitionRequest", "SFSpeechRecognitionResult", "SFSpeechRecognitionTask", "SFSpeechRecognizer", "SFTranscription", "block2", "objc2-avf-audio"] }
+objc2-user-notifications = { version = "0.3", optional = true, default-features = false, features = ["std", "UNNotification", "UNNotificationContent", "UNNotificationRequest", "UNNotificationResponse", "UNNotificationTrigger", "UNUserNotificationCenter", "block2"] }
+
+[target.'cfg(any(windows, target_os = "macos"))'.dependencies]
+keyring = { version = "3.6.3", default-features = false, features = ["apple-native", "windows-native"] }
+raw-window-handle = { version = "0.6", optional = true }
+wry = { version = "0.53.5", optional = true, default-features = false, features = ["protocol"] }
+
+[build-dependencies]
+winresource = { version = "0.1", default-features = false }
+
+[dev-dependencies]
+wat = "1"

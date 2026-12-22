@@ -1,0 +1,52 @@
+{
+  "format": 1,
+  "id": "convert-todays-time",
+  "version": "1.0.0",
+  "title": "Convert today's time between two zones",
+  "description": "Convert a time on today's date in the source zone to another IANA time zone. Returns dated source and target times.",
+  "inputs": {
+    "time": {
+      "type": "string"
+    },
+    "source_timezone": {
+      "type": "string"
+    },
+    "target_timezone": {
+      "type": "string"
+    }
+  },
+  "steps": [
+    {
+      "id": "read",
+      "tool": "mcp.time.convert_time",
+      "arguments": {
+        "time": {
+          "$input": "time"
+        },
+        "source_timezone": {
+          "$input": "source_timezone"
+        },
+        "target_timezone": {
+          "$input": "target_timezone"
+        }
+      },
+      "schema_sha256": "34ea7107627001e609f84a28ed9dd148e28024b2936b62682ba17bb2ac86b8f6"
+    }
+  ],
+  "result": {
+    "source": {
+      "$step": [
+        "read",
+        "source",
+        "datetime"
+      ]
+    },
+    "target": {
+      "$step": [
+        "read",
+        "target",
+        "datetime"
+      ]
+    }
+  }
+}

@@ -1,0 +1,6 @@
+version = 1
+kind = "software"
+title = "软件交付"
+description = "生成并运行检查多文件网页、独立 HTML 页面或 JavaScript 小程序。"
+ask_user = true
+instructions = "按用户的实际需求编写可运行的源码。单文件网页交付含内嵌样式和脚本的 HTML。多文件网页使用 .zip 文件名，按 draft_artifact 当前提供的文件格式一次提交全部源码。项目包含入口 index.html 和必要的 CSS、JavaScript 或 JSON，资源使用相对路径。文件路径使用小写英文字母、数字、连字符和下划线，允许子目录。JavaScript 小程序使用标准 JavaScript。有函数验收时，公开用户指定的全局函数并返回 JSON 值，由宿主提供用例输入。常规小程序请用 console.log 打印示例计算结果，供启动检查回读。遇到宿主报告的运行错误就修正后重试。全部所需文件保存后结束，宿主负责报告执行过的检查。"

@@ -1,0 +1,7 @@
+Mocon 最终用户许可协议
+
+本 Mocon macOS 安装包由 orca-zhang 发布。Mocon 按 MIT 许可证提供。您可以依照该许可证使用、复制、修改和分发 Mocon。完整条款、版权声明和免责条款见应用包内 Contents/Resources/LICENSE.txt。第三方组件适用各自的许可证。
+
+Mocon End User License Agreement
+
+This Mocon macOS installer is distributed by orca-zhang. Mocon is provided under the MIT License, which governs your rights to use, copy, modify, and distribute Mocon. See Contents/Resources/LICENSE.txt in the app bundle for the full terms, copyright notice, and warranty disclaimer. Third-party components are subject to their respective licenses.

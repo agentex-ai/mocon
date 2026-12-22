@@ -1,0 +1,23 @@
+[package]
+name = "mocon-compute-pool"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+
+[dependencies]
+anyhow.workspace = true
+mocon-billing = { path = "../mocon-billing" }
+mocon-kernel = { path = "../mocon-kernel" }
+mocon-protocol = { path = "../mocon-protocol" }
+mocon-sdk = { path = "../mocon-sdk" }
+reqwest = { version = "0.12", default-features = false, features = ["json", "rustls-tls-native-roots"] }
+serde.workspace = true
+serde_json.workspace = true
+sha2 = "0.10"
+tokio = { workspace = true, features = ["net", "sync", "time"] }
+url = { version = "2", features = ["serde"] }
+
+[dev-dependencies]
+axum = { version = "0.8", default-features = false, features = ["http1", "json", "tokio"] }
+tokio = { workspace = true, features = ["macros", "net", "rt", "time"] }

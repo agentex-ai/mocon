@@ -1,0 +1,35 @@
+{
+  "format": 1,
+  "id": "ensure-directory",
+  "version": "1.0.0",
+  "title": "确保目录存在",
+  "description": "使用官方 Filesystem MCP 工具确保指定绝对路径的目录存在，包括创建嵌套目录。",
+  "inputs": {
+    "path": {
+      "type": "string",
+      "description": "要确保存在的目录的绝对路径（不超过500字符）",
+      "maxLength": 500
+    }
+  },
+  "steps": [
+    {
+      "id": "mkdir",
+      "tool": "mcp.filesystem.mkdir",
+      "arguments": {
+        "path": {
+          "$input": "path"
+        }
+      },
+      "schema_sha256": "93d99fe25a57049061ac506953973fd9538682a28e4a7fb089d84ea2edd54439"
+    }
+  ],
+  "result": {
+    "$step": [
+      "mkdir"
+    ]
+  },
+  "write_step": "mkdir",
+  "commands": [
+    "确保目录「{path}」存在"
+  ]
+}

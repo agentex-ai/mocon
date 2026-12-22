@@ -1,0 +1,5 @@
+version = 1
+backend = "libllama"
+model = "tool-route-q6_k.gguf"
+minimum_confidence = 0.0
+threads = 16

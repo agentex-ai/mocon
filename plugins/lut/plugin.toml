@@ -1,0 +1,5 @@
+version = 1
+kind = "lut"
+title = "生成 LUT"
+description = "生成暖调或黑白的 3D LUT 调色文件。"
+instructions = "输入「生成暖调 LUT」或「生成黑白 LUT」。"

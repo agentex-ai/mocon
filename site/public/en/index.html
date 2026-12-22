@@ -1,0 +1,425 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Mocon is an AI assistant that stores conversations on your own phone, computer, NAS, or server. Pick up the same conversation on any paired device.">
+  <meta name="theme-color" content="#ffffff">
+  <title>Mocon · An AI assistant that stores chats on your devices</title>
+  <link rel="canonical" href="https://mocon.cc/en/">
+  <link rel="alternate" hreflang="zh-CN" href="https://mocon.cc/">
+  <link rel="alternate" hreflang="en" href="https://mocon.cc/en/">
+  <link rel="alternate" hreflang="x-default" href="https://mocon.cc/">
+  <link rel="icon" type="image/png" href="/media/mocon-logo.png">
+  <link rel="stylesheet" href="/styles.css">
+  <script src="/home.js" defer></script>
+</head>
+<body class="home">
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="header">
+    <div class="shell header-inner">
+      <a class="brand" href="/en/" aria-label="Mocon home">
+        <img src="/media/mocon-logo.png" alt="" width="38" height="38">
+        Mocon
+      </a>
+      <nav aria-label="Main navigation">
+        <a href="#scenarios">Use cases</a>
+        <a href="#handoff-demo">Device handoff</a>
+        <a href="#optimizations">Tool and memory design</a>
+        <a href="#start">Get started</a>
+      </nav>
+      <div class="header-links">
+        <button type="button" class="theme-toggle" data-theme-toggle aria-label="Toggle light or dark theme" title="Toggle theme">
+          <svg class="icon-moon" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M20.5 14.5A8.5 8.5 0 0 1 9.5 3.5a8.5 8.5 0 1 0 11 11z" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          <svg class="icon-sun" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="4" stroke="currentColor" stroke-width="1.9"/><path d="M12 2.8v2.2M12 19v2.2M4.9 4.9l1.6 1.6M17.5 17.5l1.6 1.6M2.8 12H5M19 12h2.2M4.9 19.1l1.6-1.6M17.5 6.5l1.6-1.6" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></svg>
+        </button>
+        <a href="/" lang="zh-CN" hreflang="zh-CN">简体中文</a>
+        <a class="header-cta" href="#start">Download</a>
+      </div>
+    </div>
+  </header>
+  <main id="main">
+    <section class="hero">
+      <div class="shell hero-inner">
+        <div class="hero-copy">
+          <p class="hero-eyebrow">Local-first · Edge–Cloud · Seamless Device Handoff</p>
+          <h1>AI chats stored on <span class="hero-accent-word" data-rotate-words="your own devices|your phone & laptop|your home NAS|your private server" aria-live="polite">your own devices</span><span class="punctuation">.</span></h1>
+          <p class="intro">Use Mocon on your phone alone and it saves chats and attachments there. After pairing, Mocon opens the shared workspace by default. Your chosen computer, NAS, or server stores its chats and attachments, and you can pick up on any paired device.</p>
+          <nav class="downloads" aria-label="Try Mocon">
+            <div class="download-picker" data-download-picker>
+              <a class="button button-split-main" data-download-primary href="/downloads/Mocon-0.1.0-windows-amd64-setup.exe" download>Download Windows x64</a>
+              <button type="button" class="button-split-toggle" data-download-toggle aria-label="Choose another platform" aria-expanded="false">
+                <svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M5 7.5L10 12.5L15 7.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              </button>
+              <div class="download-menu" data-download-menu hidden>
+                <a href="/downloads/Mocon-0.1.0-windows-amd64-setup.exe" download data-platform="windows" data-primary-label="Download Windows x64" data-caption="Windows 10 or later (x64) · Preview"><span>Windows x64</span><small>.exe</small></a>
+                <a href="/downloads/Mocon-0.1.0-macos-arm64.dmg" download data-platform="macos" data-primary-label="Download macOS (Apple silicon)" data-caption="macOS Apple silicon · Preview"><span>macOS (Apple silicon)</span><small>.dmg</small></a>
+                <a href="/downloads/mocon-android-preview-arm64.apk" download data-platform="android" data-primary-label="Download Android preview" data-caption="Android 8.0+ (ARM64) · Preview"><span>Android preview</span><small>.apk</small></a>
+              </div>
+            </div>
+            <a class="button button-secondary" href="#handoff-demo">See how it works</a>
+          </nav>
+          <p class="platform-caption" data-platform-caption>Windows 10 or later (x64) · Preview</p>
+          <p class="download-note">Preview builds · <a href="#start">Installation notes</a> · <a href="#scenarios">Explore the use cases</a></p>
+        </div>
+
+        <div class="hero-workbench-wrap">
+          <div class="hero-float hero-float--tl">
+            <strong>Local-first storage</strong>
+            <span>Chats stay on your own hardware</span>
+          </div>
+          <div class="hero-float hero-float--tr">
+            <strong>One-sentence calls</strong>
+            <span>90% first-attempt pass on 2B</span>
+          </div>
+          <div class="hero-float hero-float--bl">
+            <strong>Device handoff</strong>
+            <span>Start on phone · finish on PC</span>
+          </div>
+          <div class="hero-float hero-float--br">
+            <strong>LongMemEval 97.6%</strong>
+            <span>488/500 hybrid recall hits</span>
+          </div>
+
+          <div class="hero-workbench" data-workbench>
+            <div class="wb-topbar">
+              <div class="wb-devices" role="group" aria-label="Switch workspace device">
+                <button type="button" class="wb-device is-active" aria-pressed="true" data-wb-device data-wb-path="workspace://home-pc/mocon-project" data-wb-status="PC connected · Shared workspace active">PC · Shared workspace</button>
+                <button type="button" class="wb-device" aria-pressed="false" data-wb-device data-wb-path="local://android-phone/chats" data-wb-status="Phone local mode · Saved on device">Phone · Local storage</button>
+                <button type="button" class="wb-device" aria-pressed="false" data-wb-device data-wb-path="ssh://home-nas/team-vault" data-wb-status="Home NAS online · Shared register mounted">Home NAS · Online</button>
+              </div>
+              <span class="wb-path" data-wb-path>workspace://home-pc/mocon-project</span>
+            </div>
+            <div class="wb-body">
+              <div class="wb-chat">
+                <div class="wb-msg wb-msg-user" data-wb-prompt>Compare color grades for Along the Tide Line and build an interactive 3D assembly preview of the Mocon home node enclosure.</div>
+                <div class="wb-msg wb-msg-ai">
+                  <div class="wb-ai-meta" data-wb-status>Video &amp; design · Film grades and 3D CAD ready</div>
+                  <div class="wb-deliverable">
+                    <div>
+                      <div data-wb-answer>Prepared the coastal short film, grade comparison, and interactive 3D home node enclosure. Watch, rotate/explode the 3D model, or download STEP files in the showcase.</div>
+                      <div class="wb-deliverable-actions">
+                        <a href="/showcase/#film" hreflang="zh-CN" data-wb-link>Watch film &amp; grades →</a>
+                        <a href="/showcase/#mechanical" hreflang="zh-CN" data-wb-link-2>Explore 3D enclosure →</a>
+                      </div>
+                    </div>
+                    <img class="wb-deliverable-thumb" data-wb-thumb src="/showcase/assets/tide-poster.webp" alt="Aerial view of waves in Along the Tide Line" width="1280" height="720" decoding="async">
+                  </div>
+                </div>
+              </div>
+              <div class="wb-tasks" role="group" aria-label="Switch scenario deliverables">
+                <span class="wb-tasks-label">Scenarios:</span>
+                <button type="button" class="wb-task-chip is-active" aria-pressed="true" data-wb-task
+                  data-wb-prompt="Compare color grades for Along the Tide Line and build an interactive 3D assembly preview of the Mocon home node enclosure."
+                  data-wb-task-status="Video &amp; design · Film grades and 3D CAD ready"
+                  data-wb-answer="Prepared the coastal short film, grade comparison, and interactive 3D home node enclosure. Watch, rotate/explode the 3D model, or download STEP files in the showcase."
+                  data-wb-thumb="/showcase/assets/tide-poster.webp"
+                  data-wb-thumb-alt="Aerial view of waves in Along the Tide Line"
+                  data-wb-link="/showcase/#film"
+                  data-wb-link-text="Watch film &amp; grades →"
+                  data-wb-link-2="/showcase/#mechanical"
+                  data-wb-link-2-text="Explore 3D enclosure →">Video &amp; design</button>
+                <button type="button" class="wb-task-chip" aria-pressed="false" data-wb-task
+                  data-wb-prompt="Build a 3D solar system, a cycling pelican scene, and a multiplayer Snake web app, then verify all three in a real browser."
+                  data-wb-task-status="Software &amp; web · All 3 projects verified"
+                  data-wb-answer="Generated and verified all three interactive web projects with downloadable source packages and recorded multiplayer match."
+                  data-wb-thumb="/showcase/assets/pelican-preview.webp"
+                  data-wb-thumb-alt="A 3D pelican riding a bicycle by the sea"
+                  data-wb-link="/showcase/#software"
+                  data-wb-link-text="Open programming examples →"
+                  data-wb-link-2=""
+                  data-wb-link-2-text="">Software &amp; web</button>
+                <button type="button" class="wb-task-chip" aria-pressed="false" data-wb-task
+                  data-wb-prompt="Locate the source passage across 50 offline inspection records and update the team’s shared equipment register."
+                  data-wb-task-status="Knowledge &amp; shared sites · Local hybrid search done"
+                  data-wb-answer="Matched exact passages with page citations across 50 inspection files and synced the shared equipment register across paired devices."
+                  data-wb-thumb="/showcase/assets/library-screen.webp"
+                  data-wb-thumb-alt="Offline equipment inspection library search"
+                  data-wb-link="/showcase/#library"
+                  data-wb-link-text="Search the library →"
+                  data-wb-link-2="/showcase/#platform"
+                  data-wb-link-2-text="See shared register →">Knowledge &amp; sites</button>
+                <button type="button" class="wb-task-chip" aria-pressed="false" data-wb-task
+                  data-wb-prompt="Prepare the Mocon product deck, quick-start guide, handoff checklist, practice schedule, and analysis report."
+                  data-wb-task-status="Docs, schedules &amp; analysis · Files ready"
+                  data-wb-answer="Compiled the presentation slides, workbook checklist, timezone-aware practice schedule, and deep analysis report for preview or download."
+                  data-wb-thumb="/showcase/assets/mocon-product-overview.webp"
+                  data-wb-thumb-alt="Cover of the Mocon product presentation"
+                  data-wb-link="/showcase/#documents"
+                  data-wb-link-text="Quick-start &amp; slides →"
+                  data-wb-link-2="/showcase/#research"
+                  data-wb-link-2-text="Analysis report →">Docs &amp; analysis</button>
+                <button type="button" class="wb-task-chip" aria-pressed="false" data-wb-task
+                  data-wb-prompt="Complete the authorized browser task with a saved screenshot receipt, and extract subtitles and key frames from video."
+                  data-wb-task-status="Computer &amp; browser tasks · Receipt &amp; captions saved"
+                  data-wb-answer="Executed the authorized browser workflow with a verifiable screenshot receipt and exported timestamped subtitles and key frames."
+                  data-wb-thumb="/showcase/assets/web-action.webp"
+                  data-wb-thumb-alt="Browser task receipt screenshot"
+                  data-wb-link="/showcase/#computer"
+                  data-wb-link-text="Open operation record →"
+                  data-wb-link-2="/showcase/#media-extraction"
+                  data-wb-link-2-text="See subtitles &amp; frame →">Browser tasks</button>
+                <button type="button" class="wb-task-chip" aria-pressed="false" data-wb-task
+                  data-wb-prompt="Compare historical prices, adjust moving-average and fee parameters, run a backtest, and export paper orders."
+                  data-wb-task-status="Investment &amp; paper trading · Backtest updated"
+                  data-wb-answer="Generated historical price comparisons and interactive strategy backtests with adjustable parameters and downloadable simulated trades."
+                  data-wb-thumb="/showcase/assets/investment-review.webp"
+                  data-wb-thumb-alt="Historical price comparison chart"
+                  data-wb-link="/showcase/#review"
+                  data-wb-link-text="Review historical prices →"
+                  data-wb-link-2="/showcase/#strategy"
+                  data-wb-link-2-text="Run a backtest →">Investment</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="shell examples scenario-overview" id="scenarios" aria-labelledby="scenarios-title" data-reveal>
+      <div class="examples-intro">
+        <div><h2 id="scenarios-title">What can you do with Mocon?</h2>
+          <p>Choose a task and try the result, play the video, or download the original file.</p>
+          <div class="scene-filters" data-scene-filters role="group" aria-label="Filter use cases">
+            <button type="button" class="scene-filter-btn is-active" aria-pressed="true" data-scene-filter="all">All</button>
+            <button type="button" class="scene-filter-btn" aria-pressed="false" data-scene-filter="film">Video &amp; design</button>
+            <button type="button" class="scene-filter-btn" aria-pressed="false" data-scene-filter="software">Software &amp; web</button>
+            <button type="button" class="scene-filter-btn" aria-pressed="false" data-scene-filter="knowledge">Knowledge &amp; sites</button>
+            <button type="button" class="scene-filter-btn" aria-pressed="false" data-scene-filter="office">Docs &amp; analysis</button>
+            <button type="button" class="scene-filter-btn" aria-pressed="false" data-scene-filter="computer">Browser tasks</button>
+            <button type="button" class="scene-filter-btn" aria-pressed="false" data-scene-filter="investing">Investment</button>
+          </div>
+        </div>
+        <a class="button button-secondary" href="/showcase/" hreflang="zh-CN">Browse the showcase (Chinese)</a>
+      </div>
+      <dl class="scenes">
+        <div class="scene-feature scene-feature--film" data-scene-cat="film">
+          <dt class="scene-title">Video and design</dt>
+          <dd class="scene-visual"><img src="/showcase/assets/tide-poster.webp" alt="Aerial view of waves breaking against rocks in Along the Tide Line" width="1280" height="720" loading="lazy" decoding="async"></dd>
+          <dd class="scene-detail">
+            <p>Watch a coastal short, compare grades, or rotate and take apart a 3D model of the Mocon home node enclosure.</p>
+            <div class="scene-links">
+              <a href="/showcase/#film" hreflang="zh-CN">Watch the film</a><a href="/showcase/#grading" hreflang="zh-CN">Compare grades</a><a href="/showcase/#mechanical" hreflang="zh-CN">Explore the 3D enclosure</a>
+            </div>
+          </dd>
+        </div>
+        <div class="scene-feature scene-feature--software" data-scene-cat="software">
+          <dt class="scene-title">Software and web pages</dt>
+          <dd class="scene-visual"><img src="/showcase/assets/pelican-preview.webp" alt="A 3D pelican riding a bicycle by the sea" width="960" height="600" loading="lazy" decoding="async"></dd>
+          <dd class="scene-detail">
+            <p>Explore a 3D solar system, watch a pelican cycle, and see a recorded multiplayer Snake match. Download any of the three projects.</p>
+            <div class="scene-links"><a href="/showcase/#software" hreflang="zh-CN">Open programming examples</a></div>
+          </dd>
+        </div>
+        <div data-scene-cat="knowledge">
+          <dt class="scene-title">Knowledge bases and shared sites</dt>
+          <dd class="scene-visual"><img src="/showcase/assets/library-screen.webp" alt="Search results in the offline equipment inspection library" width="1160" height="700" loading="lazy" decoding="async"></dd>
+          <dd class="scene-detail">
+            <p>Find the original text in 50 inspection records, or use a shared register to track equipment.</p>
+            <div class="scene-links"><a href="/showcase/#library" hreflang="zh-CN">Search the library</a><a href="/showcase/#platform" hreflang="zh-CN">See the shared register</a></div>
+          </dd>
+        </div>
+        <div data-scene-cat="office">
+          <dt class="scene-title">Documents, schedules, and analysis</dt>
+          <dd class="scene-visual"><img src="/showcase/assets/mocon-product-overview.webp" alt="Cover of the Mocon product presentation" width="960" height="540" loading="lazy" decoding="async"></dd>
+          <dd class="scene-detail">
+            <p>Open the Mocon introduction and quick-start guide. Download a handoff checklist and practice schedule.</p>
+            <div class="scene-links">
+              <a href="/media/mocon-product-overview-zh-CN.pptx" download hreflang="zh-CN">Download slides (Chinese)</a><a href="/showcase/#documents" hreflang="zh-CN">Quick-start guide</a><a href="/showcase/#schedule" hreflang="zh-CN">Practice schedule</a><a href="/showcase/#research" hreflang="zh-CN">Analysis report</a>
+            </div>
+          </dd>
+        </div>
+        <div data-scene-cat="computer">
+          <dt class="scene-title">Computer and browser tasks</dt>
+          <dd class="scene-visual"><img src="/showcase/assets/web-action.webp" alt="IANA page screenshot saved with a browser task receipt" width="1024" height="680" loading="lazy" decoding="async"></dd>
+          <dd class="scene-detail">
+            <p>Operate authorized apps or sites, review what happened, and extract subtitles or frames.</p>
+            <div class="scene-links"><a href="/showcase/#computer" hreflang="zh-CN">Open the operation record</a><a href="/showcase/#media-extraction" hreflang="zh-CN">See subtitles and frame</a></div>
+          </dd>
+        </div>
+        <div data-scene-cat="investing">
+          <dt class="scene-title">Investment review and paper trading</dt>
+          <dd class="scene-visual"><img src="/showcase/assets/investment-review.webp" alt="Historical price comparison chart from the investment review" width="520" height="271" loading="lazy" decoding="async"></dd>
+          <dd class="scene-detail">
+            <p>Compare historical prices, change the moving average and fees, and export simulated trades.</p>
+            <div class="scene-links"><a href="/showcase/#review" hreflang="zh-CN">Review historical prices</a><a href="/showcase/#strategy" hreflang="zh-CN">Run a backtest</a><a href="/showcase/#paper-orders" hreflang="zh-CN">See paper orders</a></div>
+          </dd>
+        </div>
+      </dl>
+    </section>
+
+    <section class="optimizations" id="optimizations" aria-labelledby="optimizations-title">
+      <div class="shell">
+        <h2 id="optimizations-title">How Mocon calls tools and recalls conversations</h2>
+        <div class="optimization-grid">
+          <section class="one-sentence" id="one-sentence" aria-labelledby="one-sentence-title">
+            <h3 id="one-sentence-title">Call a Skill in one sentence</h3>
+            <p>The model hands your request to the Skill as written. The tool extracts filters such as warehouse, status, and sort order.</p>
+            <p class="call-bench-context" id="call-bench-context"><strong>First-attempt pass rate</strong> · 20 Chinese warehouse queries with distracting chat history</p>
+            <div class="call-bench" aria-describedby="call-bench-context">
+              <figure class="call-bench-panel">
+                <figcaption><strong>Qwen3.5-0.8B</strong> <small>Re-scored</small></figcaption>
+                <dl class="call-pair">
+                  <div><dt>Multi-field</dt><dd><div class="call-bar" style="--rate: 25%"><strong>25%</strong></div></dd></div>
+                  <div><dt>One sentence</dt><dd><div class="call-bar call-after" style="--rate: 75%"><strong>75%</strong></div></dd></div>
+                </dl>
+              </figure>
+              <figure class="call-bench-panel">
+                <figcaption><strong>Qwen3.5-2B</strong> <small>Initial scoring</small></figcaption>
+                <dl class="call-pair">
+                  <div><dt>Multi-field</dt><dd><div class="call-bar" style="--rate: 60%"><strong>60%</strong></div></dd></div>
+                  <div><dt>One sentence</dt><dd><div class="call-bar call-after" style="--rate: 90%"><strong>90%</strong></div></dd></div>
+                </dl>
+              </figure>
+            </div>
+            <p class="call-bench-note">Re-scoring treats selecting every option as leaving that filter unrestricted. The 2B multi-field rate is 65% under this rule. <a href="/showcase/assets/interface-comparison-source.txt" hreflang="zh-CN">View re-scored results (Chinese)</a></p>
+            <div class="one-sentence-links">
+              <a class="button" href="/prepared/#skill-wrap" hreflang="zh-CN">Adapt a Skill (Chinese)</a>
+              <a class="button button-secondary" href="/prepared/#check" hreflang="zh-CN">Run a Skill comparison</a>
+            </div>
+          </section>
+          <section class="memory-bench" id="memory-bench" aria-labelledby="memory-bench-title">
+            <div class="memory-heading">
+              <h3 id="memory-bench-title">Memory recall</h3>
+              <p>All 500 LongMemEval-s questions. A hit means the top five results include any labeled session.</p>
+            </div>
+            <div class="memory-plots">
+              <article class="memory-result memory-current">
+                <h4>Mocon</h4>
+                <strong class="memory-score">97.6%</strong>
+                <div class="memory-bar" style="--rate: 97.6%" aria-hidden="true"></div>
+                <p>488/500 hits with hybrid search over workflow notes of up to 500 characters.</p>
+                <a href="/benchmarks/longmemeval.json" download>Download per-question results</a>
+              </article>
+              <article class="memory-result">
+                <h4>MemPalace</h4>
+                <strong class="memory-score">96.6%</strong>
+                <div class="memory-bar" style="--rate: 96.6%" aria-hidden="true"></div>
+                <p>483/500 hits in the published raw semantic search benchmark over full sessions.</p>
+                <a href="https://github.com/MemPalace/mempalace/blob/v3.12.0/README.md#benchmarks">View MemPalace’s published benchmark</a>
+              </article>
+            </div>
+          </section>
+          <section class="bento-privacy" aria-labelledby="bento-privacy-title" data-reveal>
+            <div class="bento-privacy-head">
+              <h3 id="bento-privacy-title">Local-first · Edge–Cloud · Flexible models</h3>
+              <p>Your conversations stay on your own hardware while compute scales across devices.</p>
+            </div>
+            <div class="bento-pillars">
+              <div class="bento-pillar">
+                <strong>You own every chat &amp; attachment</strong>
+                <p>Standalone phone chats stay on your phone. Paired devices save to your chosen computer, NAS, or server—with zero cloud lock-in.</p>
+              </div>
+              <div class="bento-pillar">
+                <strong>Workspace-scoped access</strong>
+                <p>Tasks only read files inside the authorized workspace, carrying full context across phone, desktop, and server.</p>
+              </div>
+              <div class="bento-pillar">
+                <strong>Mix local &amp; cloud models</strong>
+                <p>Run lightweight local models with 90% one-sentence Skill accuracy, or route complex steps to your preferred cloud model.</p>
+              </div>
+            </div>
+          </section>
+        </div>
+      </div>
+    </section>
+
+    <section class="mobile-demo" id="handoff-demo" aria-labelledby="handoff-demo-title" data-reveal>
+      <div class="shell split">
+        <div>
+          <h2 id="handoff-demo-title">How do pairing and handoff work?</h2>
+          <p>Mocon supports edge–cloud collaboration. Open Pair a different device on your phone to connect to your computer, NAS, or server via LAN discovery, QR code, 6-digit pairing code, or manual link.</p>
+          <p>Once paired, switch with one tap between On this phone and My computer at the top bar to move seamlessly between private on-device chats and your shared workspace.</p>
+          <p>Recorded on a real Android phone (Pixel 7 Pro).</p>
+        </div>
+        <div class="demo-frame mobile-recording">
+          <video controls playsinline preload="none" poster="/media/handoff-demo.webp" width="720" height="1560" aria-label="Mocon handoff between a PC, a server, and a phone">
+            <source src="/media/handoff-demo.mp4" type="video/mp4">
+            <a href="/media/handoff-demo.mp4">Open the cross-device recording</a>
+          </video>
+        </div>
+      </div>
+    </section>
+
+    <section class="mobile-demo" id="android-demo" aria-labelledby="android-demo-title" data-reveal>
+      <div class="shell split">
+        <div>
+          <h2 id="android-demo-title">Pick up a task on your phone</h2>
+          <p>Reopen a home-node deployment checklist generated by an on-device model, tap + for attachments and workflows, and send a live follow-up in the same thread.</p>
+          <p><a href="/media/android-screens.webp">View Android screenshots</a></p>
+        </div>
+        <div class="demo-frame mobile-recording">
+          <video controls playsinline preload="none" poster="/media/android-demo-poster.webp" width="720" height="1560" aria-label="Mocon Android conversation recording">
+            <source src="/media/android-demo.mp4" type="video/mp4">
+            <a href="/media/android-demo.mp4">Open the Android recording</a>
+          </video>
+        </div>
+      </div>
+    </section>
+
+    <section class="purpose" id="workspace" aria-labelledby="purpose-title" data-reveal>
+      <div class="shell">
+        <h2 id="purpose-title">Pick up where you left off</h2>
+        <p>Local conversations stay on the device. Your chosen home node keeps shared ones, so you can reopen the same conversation on another connected device.</p>
+        <p class="privacy">You can use an on-device model or choose a cloud model when you need one. When you use a cloud model, the data you submit and any attachment content the model reads go to the service you set up.</p>
+        <div class="continuity-grid">
+          <article class="continuity-card">
+            <span class="continuity-tag">Desktop</span>
+            <h3>Windows &amp; macOS</h3>
+            <p>Work with local codebases, documents, and 3D assets, and open Connect devices to pair your phone.</p>
+          </article>
+          <article class="continuity-card">
+            <span class="continuity-tag">Mobile</span>
+            <h3>Android App</h3>
+            <p>Works standalone on your phone, or scan a desktop invite to review checklists and hand tasks back to your PC.</p>
+          </article>
+          <article class="continuity-card">
+            <span class="continuity-tag">Home Node</span>
+            <h3>NAS / Private Server</h3>
+            <p>Keep shared conversations and attachments always-on so any paired device can resume and run heavy tests.</p>
+          </article>
+        </div>
+        <div class="app-stage" aria-hidden="true">
+          <span></span>
+          <span></span>
+          <span></span>
+          <span></span>
+          <span></span>
+          <span></span>
+          <span></span>
+          <span></span>
+          <img src="/media/mocon-logo.png" width="512" height="512" alt="">
+          <div class="confetti"></div>
+        </div>
+        <details class="start">
+          <summary class="button">Get started</summary>
+          <div class="start-content" id="start">
+            <ol>
+              <li>Download the preview for your device.
+                <ul>
+                  <li><a href="/downloads/Mocon-0.1.0-windows-amd64-setup.exe" download>Windows x64</a> for Windows 10 or later. The installer is unsigned.</li>
+                  <li><a href="/downloads/Mocon-0.1.0-macos-arm64.dmg" download>macOS (Apple silicon)</a>. Open the DMG and drag Mocon to Applications. The installer has not been notarized.</li>
+                  <li><a href="/downloads/mocon-android-preview-arm64.apk" download>Android</a> for ARM64 phones running Android 8.0 or later.</li>
+                </ul>
+              </li>
+              <li>Open Mocon. On desktop, select Configure model (配置模型) on first launch, connect a model, then send your first message.</li>
+              <li>To hand off tasks between your phone and computer, open Connect devices on the computer and scan the invitation with your phone.</li>
+            </ol>
+            <p class="download-note" id="iphone-install">The iPhone app is in development.</p>
+          </div>
+        </details>
+      </div>
+    </section>
+  </main>
+  <footer class="shell footer">
+    <span>Mocon · Cross-device AI assistant</span>
+    <div class="footer-links">
+      <a href="#one-sentence">One-sentence calls</a>
+      <a href="/" lang="zh-CN" hreflang="zh-CN">简体中文</a>
+      <a href="https://github.com/agentex-ai/mocon">Open-source project</a>
+      <a href="https://github.com/agentex-ai/mocon/blob/main/LICENSE">MIT License</a>
+    </div>
+    <div class="footer-wordmark" aria-hidden="true">MOCON</div>
+  </footer>
+</body>
+</html>

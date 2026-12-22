@@ -1,0 +1,47 @@
+{
+  "mocon": {
+    "model": "BAAI/bge-small-zh-v1.5",
+    "cases": 28,
+    "minimum_similarity": 0.58,
+    "evidence_recall_at_5": [29, 30],
+    "rows": [
+      {"actual": ["sampling"], "category": "literal", "expected": ["sampling"], "keyword": "首批来料抽样", "ms": 3, "semantic_query": null},
+      {"actual": ["backups"], "category": "literal", "expected": ["backups"], "keyword": "异地盘", "ms": 2, "semantic_query": null},
+      {"actual": ["warehouse"], "category": "literal", "expected": ["warehouse"], "keyword": "南门进出", "ms": 2, "semantic_query": null},
+      {"actual": ["expenses"], "category": "literal", "expected": ["expenses"], "keyword": "八十元", "ms": 2, "semantic_query": null},
+      {"actual": ["drawings"], "category": "literal", "expected": ["drawings"], "keyword": "修订字母", "ms": 1, "semantic_query": null},
+      {"actual": ["calibration"], "category": "literal", "expected": ["calibration"], "keyword": "扭矩扳手", "ms": 2, "semantic_query": null},
+      {"actual": [], "category": "paraphrase", "expected": ["onboarding"], "keyword": "生手入职的第一天去哪拿员工证", "ms": 27, "semantic_query": null},
+      {"actual": ["sampling"], "category": "paraphrase", "expected": ["sampling"], "keyword": "仓储那批货整批扣留的规则", "ms": 18, "semantic_query": null},
+      {"actual": ["inspection-safety"], "category": "paraphrase", "expected": ["inspection-safety"], "keyword": "涂装区域对眼睛和呼吸的保护要求", "ms": 17, "semantic_query": null},
+      {"actual": ["disposal"], "category": "paraphrase", "expected": ["disposal"], "keyword": "废旧电池应该给谁回收", "ms": 17, "semantic_query": null},
+      {"actual": ["rentals"], "category": "paraphrase", "expected": ["rentals"], "keyword": "借来的放映设备最晚什么时候还", "ms": 17, "semantic_query": null},
+      {"actual": ["payment"], "category": "paraphrase", "expected": ["payment"], "keyword": "刚运输到现场时要先给多少合同款", "ms": 17, "semantic_query": null},
+      {"actual": ["humidity"], "category": "paraphrase", "expected": ["humidity"], "keyword": "库存粉末开袋后空气含水量上限", "ms": 17, "semantic_query": null},
+      {"actual": ["acceptance-schedule", "sampling"], "category": "mixed", "expected": ["sampling", "acceptance-schedule"], "keyword": "验收", "ms": 21, "semantic_query": "新到的整批货要抽查多少件，有不合格时整批怎么处理？"},
+      {"actual": ["humidity-log", "humidity"], "category": "mixed", "expected": ["humidity", "humidity-log"], "keyword": "湿度", "ms": 20, "semantic_query": "粉末拆封后的存放环境及空气湿度上限是什么？"},
+      {"actual": ["billing-address", "payment"], "category": "mixed", "expected": ["payment", "billing-address"], "keyword": "付款", "ms": 19, "semantic_query": "设备刚运到现场时先给多少合同款，剩下的什么时候付？"},
+      {"actual": ["late-deliveries", "warehouse"], "category": "mixed", "expected": ["warehouse", "late-deliveries"], "keyword": "送货", "ms": 19, "semantic_query": "来货的卸货地点和晚上走哪个入口有什么要求？"},
+      {"actual": ["meeting-room", "meeting"], "category": "mixed", "expected": ["meeting", "meeting-room"], "keyword": "会议", "ms": 19, "semantic_query": "每周开会之后的纪要要记录哪些事项，什么时候发？"},
+      {"actual": ["drawing-signoff", "drawings"], "category": "mixed", "expected": ["drawings", "drawing-signoff"], "keyword": "图纸", "ms": 19, "semantic_query": "来问一下图面该用什么版面尺寸，以及设计文件怎么命名？"},
+      {"actual": ["backup-restore", "backups"], "category": "mixed", "expected": ["backups", "backup-restore"], "keyword": "备份", "ms": 18, "semantic_query": "账务数据一天何时留副本，副本同步到哪里？"},
+      {"actual": ["travel-approval", "expenses"], "category": "mixed", "expected": ["expenses", "travel-approval"], "keyword": "出差", "ms": 18, "semantic_query": "出门办公乘出租车有多少交通费用额度？"},
+      {"actual": ["default-format"], "category": "revision", "expected": ["default-format"], "keyword": "PDF/A", "ms": 2, "semantic_query": null},
+      {"actual": [], "category": "negative", "expected": [], "keyword": "RMA-609 的夜间放行码是多少", "ms": 18, "semantic_query": null},
+      {"actual": [], "category": "negative", "expected": [], "keyword": "独立工作流的专用暗号青石三十七", "ms": 17, "semantic_query": null},
+      {"actual": [], "category": "negative", "expected": [], "keyword": "低轨道卫星的发射高度", "ms": 17, "semantic_query": null},
+      {"actual": [], "category": "negative", "expected": [], "keyword": "怎么做番茄炒鸡蛋", "ms": 17, "semantic_query": null},
+      {"actual": [], "category": "negative", "expected": [], "keyword": "晚秋的月相和潮汐变化", "ms": 19, "semantic_query": null},
+      {"actual": [], "category": "negative", "expected": [], "keyword": "药物临床试验的随机分组", "ms": 18, "semantic_query": null}
+    ]
+  },
+  "mempalace": {
+    "benchmark": "LongMemEval",
+    "method": "Raw semantic search",
+    "session_hit_at_5": [
+      483,
+      500
+    ],
+    "source": "https://github.com/MemPalace/mempalace/blob/v3.12.0/README.md#benchmarks"
+  }
+}

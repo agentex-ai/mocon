@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Mocon 墨家机关改装坊 · 3D 插件化装配原型</title>
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body data-layout="layout-garage-3d" data-skin="skin-mohist-bronze">
+  <div class="workshop-shell" id="workshopShell">
+    <!-- Top Header / HUD Bar -->
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-sigil" aria-hidden="true">墨</div>
+        <div>
+          <div class="brand-title">Mocon 墨家机关改装坊 <span class="brand-tag">WORKSHOP PROTOTYPE</span></div>
+          <div class="brand-sub">微内核底盘 · 榫卯插槽装卸 · 皮肤与界面布局全插件化</div>
+        </div>
+      </div>
+
+      <nav class="mode-tabs" aria-label="改装分类">
+        <button class="tab-btn active" data-tab="parts">机关零件 <span class="tab-count" id="installedBadge">0</span></button>
+        <button class="tab-btn" data-tab="skins">外观皮肤 <span class="tab-count">4</span></button>
+        <button class="tab-btn" data-tab="layouts">界面布局 <span class="tab-count">3</span></button>
+        <button class="tab-btn" data-tab="manifest">配置清单</button>
+      </nav>
+
+      <div class="top-actions">
+        <span class="host-pill" id="hostStatus" title="连接本地 Mocon 插件目录的状态">离线原型</span>
+        <button class="ghost-btn" id="btnSound" title="机械榫卯音效开关">音效: 开</button>
+        <button class="ghost-btn" id="btnResetCamera">重置视角</button>
+      </div>
+    </header>
+
+    <!-- Left Panel: Sockets / Catalog -->
+    <aside class="panel panel-left" id="leftPanel">
+      <div class="panel-header">
+        <h2 id="leftPanelTitle">机关插槽与零件库</h2>
+        <span class="panel-hint" id="leftPanelHint">点击 3D 部位或下方插槽</span>
+      </div>
+      <div class="socket-pills" id="socketPills"></div>
+      <div class="catalog-list" id="catalogList"></div>
+    </aside>
+
+    <!-- Center Stage: 3D Mohist Automaton Canvas -->
+    <main class="stage-wrap" id="stageWrap">
+      <div class="canvas-host" id="canvasHost"></div>
+
+      <!-- Blueprint Overlay (active in layout-blueprint) -->
+      <div class="blueprint-overlay" aria-hidden="true">
+        <div class="bp-corner bp-tl">MOCON-KERNEL // CHASSIS v2.0</div>
+        <div class="bp-corner bp-tr">3A EDGE-CLOUD RIG · SCALE 1:1</div>
+        <div class="bp-corner bp-bl" id="bpTelemetry">MEM 0 MB · SOCKETS 6/6</div>
+        <div class="bp-corner bp-br">SOCKET SEAMS: WASM / SIDECAR / HOOK</div>
+        <div class="bp-crosshair"></div>
+      </div>
+
+      <!-- Hover Tooltip -->
+      <div class="stage-hover-pill" id="hoverPill" hidden></div>
+
+      <!-- Floating Top-Left Stage Status -->
+      <div class="stage-hud-top">
+        <div class="hud-chip">
+          <span class="hud-label">当前皮肤</span>
+          <strong id="hudSkinName">墨玉青铜</strong>
+        </div>
+        <div class="hud-chip">
+          <span class="hud-label">当前布局</span>
+          <strong id="hudLayoutName">3D 改装工坊</strong>
+        </div>
+        <div class="hud-chip">
+          <span class="hud-label">预计常驻内存</span>
+          <strong id="hudRam">0 MB</strong>
+        </div>
+      </div>
+
+      <!-- Bottom Control Dock -->
+      <div class="stage-dock">
+        <label class="explode-control">
+          <span>爆炸拆解</span>
+          <input type="range" id="explodeRange" min="0" max="100" value="0" />
+          <strong id="explodePct">0%</strong>
+        </label>
+        <div class="dock-sep"></div>
+        <button class="dock-btn" id="btnExplodeToggle">一键拆解</button>
+        <button class="dock-btn" id="btnBlueprint">蓝图网格</button>
+        <button class="dock-btn" id="btnAutoOrbit">自动巡航</button>
+        <button class="dock-btn active" id="btnSatellites">3A 协同节点</button>
+        <div class="dock-sep showcase-only"></div>
+        <button class="dock-btn showcase-only" id="btnExitShowcase">返回工坊</button>
+      </div>
+    </main>
+
+    <!-- Right Panel: Inspector, Telemetry, Quick Skin/Layout & Manifest -->
+    <aside class="panel panel-right" id="rightPanel">
+      <div class="panel-header">
+        <h2 id="inspectorTitle">整机性能与插槽检视</h2>
+        <span class="panel-hint" id="inspectorSeam">mocon-kernel</span>
+      </div>
+
+      <section class="inspector-card" id="socketInspector"></section>
+
+      <section class="inspector-card">
+        <div class="card-title-row">
+          <h3>机关综合效能</h3>
+          <span class="muted-small" id="powerScore">总功耗 0 W</span>
+        </div>
+        <div class="meter-grid" id="meterGrid"></div>
+      </section>
+
+      <section class="inspector-card">
+        <div class="card-title-row">
+          <h3>快捷外观与布局</h3>
+          <span class="muted-small">热切换插件</span>
+        </div>
+        <div class="quick-row">
+          <span class="quick-label">皮肤</span>
+          <div class="swatch-strip" id="quickSkins"></div>
+        </div>
+        <div class="quick-row">
+          <span class="quick-label">布局</span>
+          <div class="layout-strip" id="quickLayouts"></div>
+        </div>
+      </section>
+
+      <section class="inspector-card manifest-card">
+        <div class="card-title-row">
+          <h3>实时装配清单</h3>
+          <button class="mini-btn" id="btnCopyToml">复制 TOML</button>
+        </div>
+        <pre class="toml-preview" id="tomlPreview"></pre>
+      </section>
+    </aside>
+  </div>
+
+  <!-- Toast feedback -->
+  <div class="toast" id="toast" hidden></div>
+
+  <script type="module" src="./app.js"></script>
+</body>
+</html>

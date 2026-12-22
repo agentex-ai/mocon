@@ -1,0 +1,6 @@
+version = 1
+backend = "ncnn"
+program = "mocon-valen-ncnn-worker"
+model = "valen-int8.bin"
+program_args = ["--model", "{model}", "--threads", "{threads}"]
+minimum_confidence = 0.90

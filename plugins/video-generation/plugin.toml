@@ -1,0 +1,5 @@
+version = 1
+kind = "video-generation"
+title = "生成视频"
+description = "把文字描述和可选的首帧图片交给视频模型，结果保存在任务中。"
+instructions = "按描述生成短视频，保持主体、画面和动作连贯。"

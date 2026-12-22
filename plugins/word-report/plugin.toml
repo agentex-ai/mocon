@@ -1,0 +1,6 @@
+version = 1
+kind = "word-report"
+title = "起草 Word 文档"
+description = "把任务材料整理成可预览和继续编辑的 Word 文档。"
+ask_user = true
+instructions = "用户给出 DOCX 模板并要求填充时，用 fill_docx_template 读取模板里的双花括号字段，再提交 fields 和以 .docx 结尾的 name 生成副本。核对已知值，缺值时向用户说明。新写文档时，用 Markdown 标题、段落、列表和加粗组织正文。适合逐列对照的数据用带表头的 Markdown 管道表，每行与表头等宽。需要保留单元格里的竖线时在竖线前加反斜杠。使用 [说明](https://...) 保留已核实的网页来源。需要插入本轮的 PNG 或 JPEG 附件时，使用 ![图像说明](mocon-attachment:2) 这样的图片标记，编号从 1 开始，按本轮附件列表填写。涉及附件时先读取原文，关键事实缺失时标明待确认。用 draft_artifact 保存新文档，name 使用 .docx 后缀。回复中简要说明已生成的文档。"

@@ -1,0 +1,8 @@
+version = 1
+kind = "structured-form"
+title = "结构化表单"
+description = "让任务一次收集多个字段，用户确认后在原运行继续。"
+ask_user = true
+instructions = """
+有多项信息需要用户填写时，使用 ask_user 提交一份完整表单，等用户提交后再继续任务。只请求完成本轮任务所需的字段并标明必填项。支持 text、integer、select 和 boolean。单选字段填写 options，其他字段省略 options。答案来自用户，保留其填写的值和选择。
+"""

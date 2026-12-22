@@ -1,0 +1,83 @@
+{
+  "format": 1,
+  "id": "openclaw-current-weather",
+  "version": "1.0.0",
+  "title": "查询当前天气",
+  "description": "从 OpenClaw Weather Skill 的 wttr.in 查询读取当前天气、气温、体感温度和湿度。",
+  "inputs": {
+    "location": {
+      "type": "string",
+      "description": "城市或机场代码",
+      "maxLength": 80
+    }
+  },
+  "commands": [
+    "查询「{location}」当前天气"
+  ],
+  "steps": [
+    {
+      "id": "weather",
+      "tool": "mcp.weather.current",
+      "schema_sha256": "6af18e3f0315dd3360a6c6878a5b64b3d812582965fb0ccdacc40e27196fcaca",
+      "arguments": {
+        "location": {
+          "$input": "location"
+        }
+      }
+    }
+  ],
+  "result": {
+    "location": {
+      "$input": "location"
+    },
+    "nearest_area": {
+      "$step": [
+        "weather",
+        "data",
+        "nearest_area",
+        0,
+        "areaName",
+        0,
+        "value"
+      ]
+    },
+    "condition": {
+      "$step": [
+        "weather",
+        "data",
+        "current_condition",
+        0,
+        "weatherDesc",
+        0,
+        "value"
+      ]
+    },
+    "temperature_c": {
+      "$step": [
+        "weather",
+        "data",
+        "current_condition",
+        0,
+        "temp_C"
+      ]
+    },
+    "feels_like_c": {
+      "$step": [
+        "weather",
+        "data",
+        "current_condition",
+        0,
+        "FeelsLikeC"
+      ]
+    },
+    "humidity_percent": {
+      "$step": [
+        "weather",
+        "data",
+        "current_condition",
+        0,
+        "humidity"
+      ]
+    }
+  }
+}

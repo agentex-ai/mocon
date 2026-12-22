@@ -1,0 +1,17 @@
+[package]
+name = "mocon-workflows"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+
+[dependencies]
+anyhow.workspace = true
+mocon-harness = { path = "../mocon-harness" }
+mocon-kernel = { path = "../mocon-kernel" }
+mocon-protocol = { path = "../mocon-protocol" }
+mocon-sdk = { path = "../mocon-sdk" }
+serde.workspace = true
+serde_json.workspace = true
+sha2 = "0.10"
+subtle = "2.6"

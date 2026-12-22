@@ -1,0 +1,303 @@
+{
+  "format": 1,
+  "names": [
+    "合同 终稿.pdf",
+    "摘要.pdf",
+    "季度报表.pdf"
+  ],
+  "pages": [
+    [
+      "Contract 1",
+      "Contract 2",
+      "Contract 3",
+      "Contract 4",
+      "Contract 5",
+      "Contract 6"
+    ],
+    [
+      "Summary 1",
+      "Summary 2",
+      "Summary 3"
+    ],
+    [
+      "Quarter 1",
+      "Quarter 2",
+      "Quarter 3",
+      "Quarter 4"
+    ]
+  ],
+  "cases": [
+    {
+      "request": "帮我看看附件2总共有几页？",
+      "expected": {
+        "pages": 3
+      },
+      "verified": {
+        "pages": 3
+      }
+    },
+    {
+      "request": "季度报表.pdf 的总页数是多少？",
+      "expected": {
+        "pages": 4
+      },
+      "verified": {
+        "pages": 4
+      }
+    },
+    {
+      "request": "三份材料分别有多少页？",
+      "expected": {
+        "pages": {
+          "合同 终稿.pdf": 6,
+          "摘要.pdf": 3,
+          "季度报表.pdf": 4
+        }
+      },
+      "verified": {
+        "pages": {
+          "合同 终稿.pdf": 6,
+          "摘要.pdf": 3,
+          "季度报表.pdf": 4
+        }
+      }
+    },
+    {
+      "request": "麻烦把第一个附件的第三页原文抄出来。",
+      "expected": {
+        "text": [
+          "Contract 3"
+        ]
+      },
+      "verified": {
+        "text": "Contract 3\r\n\f"
+      }
+    },
+    {
+      "request": "摘出合同 终稿.pdf 第二页到第四页的文字。",
+      "expected": {
+        "text": [
+          "Contract 2",
+          "Contract 3",
+          "Contract 4"
+        ]
+      },
+      "verified": {
+        "text": "Contract 2\r\n\fContract 3\r\n\fContract 4\r\n\f"
+      }
+    },
+    {
+      "request": "给我摘要.pdf的最后两页原文。",
+      "expected": {
+        "text": [
+          "Summary 2",
+          "Summary 3"
+        ]
+      },
+      "verified": {
+        "text": "Summary 2\r\n\fSummary 3\r\n\f"
+      }
+    },
+    {
+      "request": "Please extract pages 2 to 3 of file 3 verbatim.",
+      "expected": {
+        "text": [
+          "Quarter 2",
+          "Quarter 3"
+        ]
+      },
+      "verified": {
+        "text": "Quarter 2\r\n\fQuarter 3\r\n\f"
+      }
+    },
+    {
+      "request": "告诉我第二份有几页，再提取它的第一页原文。",
+      "expected": {
+        "pages": 3,
+        "text": [
+          "Summary 1"
+        ]
+      },
+      "verified": {
+        "pages": 3,
+        "text": "Summary 1\r\n\f"
+      }
+    },
+    {
+      "request": "把第二份和第一份合成一份 PDF。",
+      "expected": {
+        "attachments": [
+          2,
+          1
+        ]
+      },
+      "verified": {
+        "name": "合并.pdf",
+        "attachments": [
+          2,
+          1
+        ]
+      }
+    },
+    {
+      "request": "把季度报表.pdf、摘要.pdf 按这个顺序拼成一份，保存为会前资料.pdf。",
+      "expected": {
+        "attachments": [
+          3,
+          2
+        ],
+        "name": "会前资料.pdf"
+      },
+      "verified": {
+        "name": "会前资料.pdf",
+        "attachments": [
+          3,
+          2
+        ]
+      }
+    },
+    {
+      "request": "把上传的 PDF 按原顺序都合并一下。",
+      "expected": {
+        "attachments": [
+          1,
+          2,
+          3
+        ]
+      },
+      "verified": {
+        "name": "合并.pdf",
+        "attachments": [
+          1,
+          2,
+          3
+        ]
+      }
+    },
+    {
+      "request": "Merge all the attachments in reverse order.",
+      "expected": {
+        "attachments": [
+          3,
+          2,
+          1
+        ]
+      },
+      "verified": {
+        "name": "合并.pdf",
+        "attachments": [
+          3,
+          2,
+          1
+        ]
+      }
+    }
+  ],
+  "before": {
+    "instructions": "---\nname: pdf\ndescription: Use this skill whenever the user wants to do anything with PDF files. This includes reading or extracting text/tables from PDFs, combining or merging multiple PDFs into one, splitting PDFs apart, rotating pages, adding watermarks, creating new PDFs, filling PDF forms, encrypting/decrypting PDFs, extracting images, and OCR on scanned PDFs to make them searchable. If the user mentions a .pdf file or asks to produce one, use this skill.\nlicense: Complete terms in LICENSE.txt\n---\n\n# pdf\n\n## Page counts, text and merging\n\nChoose an operation from the user's request. Pass the selected file paths directly to `scripts/mocon_pdf.py` from this Skill directory. For merging, use only the files the user specified, in the requested order. Use Poppler for page counts and text, and install `pypdf` in the Python environment for merging.\n\n```text\npython scripts/mocon_pdf.py pages FILE.pdf\npython scripts/mocon_pdf.py text FILE.pdf --pages 2-4\npython scripts/mocon_pdf.py merge FIRST.pdf SECOND.pdf --output RESULT.pdf\n```\n\nOmit `--pages` for the whole document. A number or a contiguous range can be given as `2`, `2-4`, or `第 2 至 4 页`. Use file paths or an output name from the user or the host.\n\n## Other workflows\n\nRead [MOCON-ORIGINAL.md](MOCON-ORIGINAL.md) for the full workflow. Resolve its relative paths from this skill directory.\nChoose the operation that matches the user request, then load its referenced resources as needed.\nUse the bundled scripts for the steps documented by the original skill.\n",
+    "tools": [
+      {
+        "type": "function",
+        "function": {
+          "name": "prepared_pdf_pages",
+          "description": "Count the pages in one PDF.",
+          "parameters": {
+            "type": "object",
+            "properties": {
+              "attachment": {
+                "type": "integer",
+                "enum": [
+                  1,
+                  2,
+                  3
+                ],
+                "description": "One-based attachment number"
+              }
+            },
+            "required": [
+              "attachment"
+            ],
+            "additionalProperties": false
+          }
+        }
+      },
+      {
+        "type": "function",
+        "function": {
+          "name": "prepared_pdf_text",
+          "description": "Extract verbatim text from one PDF. Omit pages for the whole PDF.",
+          "parameters": {
+            "type": "object",
+            "properties": {
+              "attachment": {
+                "type": "integer",
+                "enum": [
+                  1,
+                  2,
+                  3
+                ],
+                "description": "One-based attachment number"
+              },
+              "pages": {
+                "type": "string",
+                "description": "One page or an inclusive range, e.g. 2-4"
+              }
+            },
+            "required": [
+              "attachment"
+            ],
+            "additionalProperties": false
+          }
+        }
+      },
+      {
+        "type": "function",
+        "function": {
+          "name": "prepared_pdf_merge",
+          "description": "Merge the selected PDFs in order. Default is upload order.",
+          "parameters": {
+            "type": "object",
+            "properties": {
+              "order": {
+                "type": "array",
+                "items": {
+                  "type": "integer",
+                  "enum": [
+                    1,
+                    2,
+                    3
+                  ],
+                  "description": "One-based attachment number"
+                }
+              },
+              "name": {
+                "type": "string",
+                "description": "Optional result file name"
+              }
+            },
+            "required": [],
+            "additionalProperties": false
+          }
+        }
+      }
+    ]
+  },
+  "after": {
+    "instructions": "## Process the current PDFs\n\nFor page counts, verbatim extraction, and merging, call `prepared_pdf_request` once in Mocon with `{}`. The tool uses the user's current sentence and attachments directly. Report the returned page count or text, or deliver the merged PDF.\n\n",
+    "tools": [
+      {
+        "type": "function",
+        "function": {
+          "name": "prepared_pdf_request",
+          "description": "Execute the user's original PDF request on the current attachments.",
+          "parameters": {
+            "type": "object",
+            "properties": {},
+            "required": [],
+            "additionalProperties": false
+          }
+        }
+      }
+    ]
+  }
+}

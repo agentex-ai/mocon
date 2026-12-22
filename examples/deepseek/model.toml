@@ -1,0 +1,9 @@
+version = 1
+title = "DeepSeek"
+base_url = "https://api.deepseek.com/v1"
+location = "cloud"
+api_key_env = "DEEPSEEK_API_KEY"
+
+[models.chat]
+model = "deepseek-chat"
+tools = true

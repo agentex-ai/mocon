@@ -1,0 +1,3 @@
+version = 1
+listen = "127.0.0.1:8790"
+bearer_token_env = "MOCON_EDGE_TOKEN"

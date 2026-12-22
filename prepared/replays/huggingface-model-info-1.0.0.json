@@ -1,0 +1,48 @@
+[
+  {
+    "name": "model-1",
+    "inputs": {
+      "model": "Qwen/Qwen2.5-0.5B-Instruct"
+    },
+    "calls": [
+      {
+        "tool": "mcp.hf.hub_repo_details",
+        "arguments": {
+          "repo_ids": [
+            "Qwen/Qwen2.5-0.5B-Instruct"
+          ],
+          "repo_type": "model",
+          "operations": [
+            "overview"
+          ]
+        },
+        "returns": "# Qwen/Qwen2.5-0.5B-Instruct\n\n## Overview\n- **Author:** Qwen\n- **Task:** text-generation\n- **Library:** transformers\n- **Downloads:** 81.0M | **Likes:** 763\n- **Updated:** 25 Sep, 2024\n\n## Technical Details\n- **Model Class:** AutoModelForCausalLM\n- **Parameters:** 494.0M\n- **Architecture:** qwen2\n\n## Tags\n`transformers` `safetensors` `qwen2` `text-generation` `chat` `conversational` `en` `arxiv:2407.10671` `base_model:Qwen/Qwen2.5-0.5B` `base_model:finetune:Qwen/Qwen2.5-0.5B` `license:apache-2.0` `text-generation-inference` `endpoints_compatible` `deploy:azure` `region:us`\n\n## Metadata\n- **Language:** en\n- **License:** apache-2.0\n\n## Demo Spaces\n- [obliteratus](https://hf.co/spaces/pliny-the-prompter/obliteratus)\n- [AI-Model-Market](https://hf.co/spaces/VIDraft/AI-Model-Market)\n- [hfviewer](https://hf.co/spaces/embedl/hfviewer)\n- [PenguinAI](https://hf.co/spaces/penguink2012/PenguinAI)\n- [reward-bench](https://hf.co/spaces/allenai/reward-bench)\n- [Qwen-Image-MICo](https://hf.co/spaces/kr-cen/Qwen-Image-MICo)\n- [StickToYourRoleLeaderboard](https://hf.co/spaces/flowers-team/StickToYourRoleLeaderboard)\n- [Serverless-TextGen-Hub](https://hf.co/spaces/Nymbo/Serverless-TextGen-Hub)\n- [VividFlow](https://hf.co/spaces/DawnC/VividFlow)\n- [OpenCLAW-Agent](https://hf.co/spaces/Agnuxo/OpenCLAW-Agent)\n- [llm-trainer](https://hf.co/spaces/hf-skills/llm-trainer)\n- [model-pulse](https://hf.co/spaces/emanforhelp/model-pulse)\n- *... and 88 more spaces*\n\n**Link:** [https://hf.co/Qwen/Qwen2.5-0.5B-Instruct](https://hf.co/Qwen/Qwen2.5-0.5B-Instruct)",
+        "response": "text"
+      }
+    ],
+    "result": "# Qwen/Qwen2.5-0.5B-Instruct\n\n## Overview\n- **Author:** Qwen\n- **Task:** text-generation\n- **Library:** transformers\n- **Downloads:** 81.0M | **Likes:** 763\n- **Updated:** 25 Sep, 2024\n\n## Technical Details\n- **Model Class:** AutoModelForCausalLM\n- **Parameters:** 494.0M\n- **Architecture:** qwen2\n\n## Tags\n`transformers` `safetensors` `qwen2` `text-generation` `chat` `conversational` `en` `arxiv:2407.10671` `base_model:Qwen/Qwen2.5-0.5B` `base_model:finetune:Qwen/Qwen2.5-0.5B` `license:apache-2.0` `text-generation-inference` `endpoints_compatible` `deploy:azure` `region:us`\n\n## Metadata\n- **Language:** en\n- **License:** apache-2.0\n\n## Demo Spaces\n- [obliteratus](https://hf.co/spaces/pliny-the-prompter/obliteratus)\n- [AI-Model-Market](https://hf.co/spaces/VIDraft/AI-Model-Market)\n- [hfviewer](https://hf.co/spaces/embedl/hfviewer)\n- [PenguinAI](https://hf.co/spaces/penguink2012/PenguinAI)\n- [reward-bench](https://hf.co/spaces/allenai/reward-bench)\n- [Qwen-Image-MICo](https://hf.co/spaces/kr-cen/Qwen-Image-MICo)\n- [StickToYourRoleLeaderboard](https://hf.co/spaces/flowers-team/StickToYourRoleLeaderboard)\n- [Serverless-TextGen-Hub](https://hf.co/spaces/Nymbo/Serverless-TextGen-Hub)\n- [VividFlow](https://hf.co/spaces/DawnC/VividFlow)\n- [OpenCLAW-Agent](https://hf.co/spaces/Agnuxo/OpenCLAW-Agent)\n- [llm-trainer](https://hf.co/spaces/hf-skills/llm-trainer)\n- [model-pulse](https://hf.co/spaces/emanforhelp/model-pulse)\n- *... and 88 more spaces*\n\n**Link:** [https://hf.co/Qwen/Qwen2.5-0.5B-Instruct](https://hf.co/Qwen/Qwen2.5-0.5B-Instruct)"
+  },
+  {
+    "name": "model-2",
+    "inputs": {
+      "model": "google/gemma-2-2b"
+    },
+    "calls": [
+      {
+        "tool": "mcp.hf.hub_repo_details",
+        "arguments": {
+          "repo_ids": [
+            "google/gemma-2-2b"
+          ],
+          "repo_type": "model",
+          "operations": [
+            "overview"
+          ]
+        },
+        "returns": "# google/gemma-2-2b\n\n## Overview\n- **Author:** google\n- **Task:** text-generation\n- **Library:** transformers\n- **Downloads:** 26.5M | **Likes:** 786\n- **Updated:** 7 Aug, 2024\n- **Status:** 🔒 Gated\n\n## Technical Details\n- **Model Class:** AutoModelForCausalLM\n- **Parameters:** 2614.3M\n- **Architecture:** gemma2\n\n## Tags\n`transformers` `safetensors` `gemma2` `text-generation` `arxiv:2009.03300` `arxiv:1905.07830` `arxiv:1911.11641` `arxiv:1904.09728` `arxiv:1905.10044` `arxiv:1907.10641` `arxiv:1811.00937` `arxiv:1809.02789` `arxiv:1911.01547` `arxiv:1705.03551` `arxiv:2107.03374` `arxiv:2108.07732` `arxiv:2110.14168` `arxiv:2009.11462` `arxiv:2101.11718` `arxiv:2110.08193` `arxiv:1804.09301` `arxiv:2109.07958` `arxiv:1804.06876` `arxiv:2103.03874` `arxiv:2304.06364` `arxiv:1903.00161` `arxiv:2206.04615` `arxiv:2203.09509` `arxiv:2403.13793` `license:gemma` `text-generation-inference` `endpoints_compatible` `deploy:sagemaker` `region:us`\n\n## Metadata\n- **License:** gemma\n\n## Demo Spaces\n- [obliteratus](https://hf.co/spaces/pliny-the-prompter/obliteratus)\n- [Lumina-Image-2.0](https://hf.co/spaces/Alpha-VLLM/Lumina-Image-2.0)\n- [sana-zero](https://hf.co/spaces/gen6scp/sana-zero)\n- [BenCzechMark](https://hf.co/spaces/CZLC/BenCzechMark)\n- [euroeval_leaderboard](https://hf.co/spaces/EuroEval/euroeval_leaderboard)\n- [llm-exercise-report](https://hf.co/spaces/xhiroga/llm-exercise-report)\n- [Lumina-Illustrious-v0.03](https://hf.co/spaces/AngelBottomless/Lumina-Illustrious-v0.03)\n- [gemma-2-baku-2b-it](https://hf.co/spaces/rinna/gemma-2-baku-2b-it)\n- [CanIRunThisLLM](https://hf.co/spaces/artificialguybr/CanIRunThisLLM)\n- [ICAExplorer](https://hf.co/spaces/EEEAILab/ICAExplorer)\n- [CoRe2](https://hf.co/spaces/sst12345/CoRe2)\n- [AxBench-ReFT-r1-16K](https://hf.co/spaces/pyvene/AxBench-ReFT-r1-16K)\n- *... and 88 more spaces*\n\n**Link:** [https://hf.co/google/gemma-2-2b](https://hf.co/google/gemma-2-2b)",
+        "response": "text"
+      }
+    ],
+    "result": "# google/gemma-2-2b\n\n## Overview\n- **Author:** google\n- **Task:** text-generation\n- **Library:** transformers\n- **Downloads:** 26.5M | **Likes:** 786\n- **Updated:** 7 Aug, 2024\n- **Status:** 🔒 Gated\n\n## Technical Details\n- **Model Class:** AutoModelForCausalLM\n- **Parameters:** 2614.3M\n- **Architecture:** gemma2\n\n## Tags\n`transformers` `safetensors` `gemma2` `text-generation` `arxiv:2009.03300` `arxiv:1905.07830` `arxiv:1911.11641` `arxiv:1904.09728` `arxiv:1905.10044` `arxiv:1907.10641` `arxiv:1811.00937` `arxiv:1809.02789` `arxiv:1911.01547` `arxiv:1705.03551` `arxiv:2107.03374` `arxiv:2108.07732` `arxiv:2110.14168` `arxiv:2009.11462` `arxiv:2101.11718` `arxiv:2110.08193` `arxiv:1804.09301` `arxiv:2109.07958` `arxiv:1804.06876` `arxiv:2103.03874` `arxiv:2304.06364` `arxiv:1903.00161` `arxiv:2206.04615` `arxiv:2203.09509` `arxiv:2403.13793` `license:gemma` `text-generation-inference` `endpoints_compatible` `deploy:sagemaker` `region:us`\n\n## Metadata\n- **License:** gemma\n\n## Demo Spaces\n- [obliteratus](https://hf.co/spaces/pliny-the-prompter/obliteratus)\n- [Lumina-Image-2.0](https://hf.co/spaces/Alpha-VLLM/Lumina-Image-2.0)\n- [sana-zero](https://hf.co/spaces/gen6scp/sana-zero)\n- [BenCzechMark](https://hf.co/spaces/CZLC/BenCzechMark)\n- [euroeval_leaderboard](https://hf.co/spaces/EuroEval/euroeval_leaderboard)\n- [llm-exercise-report](https://hf.co/spaces/xhiroga/llm-exercise-report)\n- [Lumina-Illustrious-v0.03](https://hf.co/spaces/AngelBottomless/Lumina-Illustrious-v0.03)\n- [gemma-2-baku-2b-it](https://hf.co/spaces/rinna/gemma-2-baku-2b-it)\n- [CanIRunThisLLM](https://hf.co/spaces/artificialguybr/CanIRunThisLLM)\n- [ICAExplorer](https://hf.co/spaces/EEEAILab/ICAExplorer)\n- [CoRe2](https://hf.co/spaces/sst12345/CoRe2)\n- [AxBench-ReFT-r1-16K](https://hf.co/spaces/pyvene/AxBench-ReFT-r1-16K)\n- *... and 88 more spaces*\n\n**Link:** [https://hf.co/google/gemma-2-2b](https://hf.co/google/gemma-2-2b)"
+  }
+]

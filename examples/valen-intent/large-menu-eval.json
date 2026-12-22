@@ -1,0 +1,86 @@
+{
+  "version": "zh-routing-large-menu-v1",
+  "cases": [
+    {
+      "id": "project-fixed",
+      "prompt": "创建网页平台：做一个能新增和筛选待办的本地页面。",
+      "expected": "workflow:software"
+    },
+    {
+      "id": "workbook-fixed",
+      "prompt": "生成 XLSX：按城市列出三家门店的月度销售额。",
+      "expected": "workflow:workbook"
+    },
+    {
+      "id": "quote-missing-fixed",
+      "prompt": "按料号对比两份报价",
+      "expected": "needs_attachments"
+    },
+    {
+      "id": "knowledge-site",
+      "prompt": "把培训手册做成可以离线检索的知识库网页，让同事点开条目回到原文。",
+      "attachments": [{"name":"培训手册.md","text":"退货需要在收件后七天内登记。"}],
+      "expected": "workflow:library-site"
+    },
+    {
+      "id": "calendar-file",
+      "prompt": "把周五早上十点的需求评审做成一个能导入日历的 .ics 文件。",
+      "expected": "workflow:calendar-event"
+    },
+    {
+      "id": "table-follow-up",
+      "previous": "这张 CSV 是本月的发货明细，帮我算各个仓的数量。",
+      "prompt": "对，按地区分组，最后列总数。",
+      "attachments": [{"name":"发货.csv","text":"地区,仓库,数量\n华南,深圳,15\n华东,杭州,21"}],
+      "expected": "workflow:table-analysis"
+    },
+    {
+      "id": "quote-colloquial",
+      "prompt": "这俩供应商，把同样型号放在一起，比一下单价和交期。",
+      "attachments": [{"name":"甲.txt","text":"NJM1 3元 7天"},{"name":"乙.txt","text":"NJM1 4元 4天"}],
+      "expected": "workflow:compare-quotes"
+    },
+    {
+      "id": "search-library",
+      "prompt": "从资料库里翻一下去年的合同，找到验收期限，贴一下对应的原文。",
+      "expected": "workflow:local-search"
+    },
+    {
+      "id": "public-form-changed",
+      "previous": "用 CSV 算一遍客户汇总。",
+      "prompt": "先换个事。列出 https://example.com/contact 的网页表单里哪些字段必填。",
+      "expected": "workflow:web-form-inspection"
+    },
+    {
+      "id": "cad-plate",
+      "prompt": "出一张可编辑的 DXF 板件图，矩形 120×80 毫米，四角各一个 5 毫米安装孔。",
+      "expected": "workflow:cad-plate"
+    },
+    {
+      "id": "video-caption",
+      "prompt": "从视频「活动录像.mkv」提取中文字幕",
+      "expected": "workflow:local-video"
+    },
+    {
+      "id": "video-generation",
+      "prompt": "生成一段视频，镜头缓慢穿过雨夜的街道，最后停在暖色路灯下。",
+      "expected": "workflow:video-generation"
+    },
+    {
+      "id": "document-fact-check",
+      "prompt": "把这份事故复盘分成事实、推断和反证，每条都贴可核对的原文。",
+      "attachments": [{"name":"复盘.md","text":"报警在 10:02 触发。仪表重启记录出现在 10:08。"}],
+      "expected": "workflow:deep-analysis"
+    },
+    {
+      "id": "missing-subject",
+      "prompt": "按刚才说的改一下那两个。",
+      "expected": "clarify"
+    },
+    {
+      "id": "general-question",
+      "prompt": "Excel 的 SUMIF 和 SUMIFS 有什么区别？",
+      "expected": "generic"
+    }
+  ]
+}

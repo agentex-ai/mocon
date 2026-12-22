@@ -1,0 +1,41 @@
+[package]
+name = "mocon-daemon"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+
+[dependencies]
+anyhow.workspace = true
+axum = { version = "0.8", default-features = false, features = ["http1", "json", "query", "tokio"] }
+axum-server = { version = "0.9", default-features = false, features = ["tls-rustls-ring"] }
+base64 = "0.22"
+directories = "6"
+eventsource-stream = "0.2"
+futures-util = { version = "0.3", default-features = false, features = ["std"] }
+hyper = { version = "1", features = ["client", "http1", "server"] }
+hyper-util = { version = "0.1", features = ["service", "tokio"] }
+mocon-agent-wiring = { path = "../mocon-agent-wiring" }
+mocon-billing = { path = "../mocon-billing" }
+mocon-compute-pool = { path = "../mocon-compute-pool" }
+mocon-fabric = { path = "../mocon-fabric" }
+mocon-harness = { path = "../mocon-harness" }
+mocon-kernel = { path = "../mocon-kernel" }
+mocon-plugin-market = { path = "../mocon-plugin-market" }
+mocon-protocol = { path = "../mocon-protocol" }
+mocon-sdk = { path = "../mocon-sdk" }
+mocon-security = { path = "../mocon-security" }
+mocon-store = { path = "../mocon-store" }
+mocon-system-hal = { path = "../mocon-system-hal" }
+mocon-workflows = { path = "../mocon-workflows" }
+reqwest = { version = "0.12", default-features = false, features = ["json", "rustls-tls-native-roots", "stream"] }
+serde.workspace = true
+serde_json.workspace = true
+tokio = { workspace = true, features = ["io-std", "io-util", "macros", "net", "rt-multi-thread", "signal", "sync", "time"] }
+tokio-tungstenite = { version = "0.29", default-features = false, features = ["handshake"] }
+toml.workspace = true
+url = { version = "2", features = ["serde"] }
+
+[dev-dependencies]
+mocon-mobile-ffi = { path = "../mocon-mobile-ffi" }
+tempfile = "3"

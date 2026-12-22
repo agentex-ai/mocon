@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Windows>
+  <VerticalLayout>
+    <VerticalLayout padding="0,250,0,0" bkcolor="#FFFFFFFF">
+      <Button name="btnRun" padding="140,48,0,0" text="立即体验 / Launch" font="2" bkcolor="0xFF1F6B5A" textcolor="0xFFFFFFFF" borderround="4,4" height="46" width="200" />
+    </VerticalLayout>
+  </VerticalLayout>
+</Windows>

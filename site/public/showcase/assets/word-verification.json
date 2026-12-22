@@ -1,0 +1,15 @@
+{
+  "Application": "Microsoft Word",
+  "Version": "15.0",
+  "ReadOnly": true,
+  "Artifact": "word-filled-Z3C7gD.docx",
+  "Body": [
+    "客户：青墨 & <设备>",
+    "待办：{{待办}}"
+  ],
+  "DateCell": "2026-12-06",
+  "Header": "页眉：青墨 & <设备>",
+  "Footer": "页脚：2026-12-06",
+  "SourceSha256": "868F045C56D38BD60CBF6F8FF391BD05A3D1A94C8AE433DFD434797949E85F39",
+  "OutputSha256": "532DE2A73B8079C69919830F52F37D87C2BF32BEAD77FCF2B8B7EF9D47C1822F"
+}

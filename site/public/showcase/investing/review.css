@@ -1,0 +1,85 @@
+.invest-nav { min-height: 68px; align-items: center; justify-content: space-between; }
+.invest { padding-block: clamp(34px, 6vw, 72px); }
+.invest-intro { max-width: 56rem; }
+.invest h1 { font-size: clamp(2.2rem, 4.6vw, 4.2rem); font-weight: 700; letter-spacing: -.045em; }
+.invest h1 span { display: inline-block; white-space: nowrap; }
+.invest h2 { font-size: clamp(1.35rem, 2.4vw, 1.95rem); font-weight: 700; letter-spacing: -.03em; }
+.invest p { max-width: 65ch; color: var(--color-muted); line-height: 1.7; margin-top: .7rem; }
+.invest-intro .actions { margin-top: 1.35rem; }
+.invest-analysis, .invest-sources, .invest-uses { margin-top: clamp(28px, 5vw, 56px); }
+.invest-controls:not([hidden]), .invest-legend { display: flex; flex-wrap: wrap; gap: .6rem 1.15rem; }
+.invest-controls label { display: flex; align-items: center; gap: .55rem; font-size: .92rem; font-weight: 600; color: var(--color-muted); }
+.invest-controls select, .invest-controls input {
+  min-height: 40px;
+  border: 1px solid var(--color-rule-strong);
+  border-radius: 10px;
+  padding: 0 .75rem;
+  background: var(--color-paper-2);
+  color: var(--color-ink);
+  font: inherit;
+}
+.strategy-controls { margin-top: 1rem; }
+.strategy-controls input { width: 5.4rem; }
+.strategy-result .actions { margin-top: 1rem; }
+.strategy-comparison {
+  border-radius: 16px;
+  border: 1px solid var(--color-rule);
+  background: var(--color-paper-2);
+  padding: .85rem clamp(.75rem, 2vw, 1.25rem);
+}
+.order-command {
+  border-radius: 14px;
+  border: 1px solid var(--color-rule);
+  background: var(--color-paper-2);
+  padding: .95rem 1.1rem;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.order-live { margin-top: .85rem; }
+.order-live summary { cursor: pointer; font-weight: 600; }
+.order-live code { overflow-wrap: anywhere; }
+.invest-plot {
+  margin-top: 1rem;
+  border-radius: 18px;
+  border: 1px solid var(--color-rule);
+  background: var(--color-paper-2);
+  padding: clamp(.95rem, 3vw, 1.85rem);
+  box-shadow: var(--card-shadow);
+}
+.invest-legend { list-style: none; margin: .65rem 0 0; padding: 0; color: var(--color-muted); font-size: .9rem; }
+.invest-legend li::before { content: ''; display: inline-block; width: 1.15rem; border-top: 3px solid var(--series); margin: 0 .5rem .25rem 0; }
+.invest-legend [data-symbol=AAPL] { --series: #15805d; }
+.invest-legend [data-symbol=VOO] { --series: #6366f1; }
+.invest-legend [data-symbol=VOO]::before { border-top-style: dotted; }
+.invest-legend [data-symbol=BTC-USD] { --series: #d97706; }
+.invest-legend [data-symbol=BTC-USD]::before { border-top-style: dashed; }
+[data-theme="dark"] .invest-legend [data-symbol=AAPL] { --series: #34dfa6; }
+[data-theme="dark"] .invest-legend [data-symbol=VOO] { --series: #a5b4fc; }
+[data-theme="dark"] .invest-legend [data-symbol=BTC-USD] { --series: #fbbf24; }
+.invest-plot canvas { display: block; width: 100%; height: clamp(15rem, 34vw, 28rem); margin-top: .65rem; }
+.invest-values { overflow-x: auto; margin-top: 1.15rem; }
+.invest-values table { border-collapse: collapse; width: 100%; font-variant-numeric: tabular-nums; text-align: right; }
+.invest-values caption { text-align: left; font-weight: 700; padding-bottom: .55rem; }
+.invest-values :is(th, td) { padding: .6rem .65rem; border-top: 1px solid var(--color-rule); white-space: nowrap; }
+.invest-values :is(thead th, .delta) { color: var(--color-muted); }
+.invest-values :is(thead th:first-child, tbody th) { text-align: left; }
+.invest-sources, .invest-uses { padding-top: 1.5rem; border-top: 1px solid var(--color-rule); }
+.invest-sources ul { padding-left: 1.3em; }
+.invest-scenario-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.2rem; margin-top: 1.2rem; }
+.invest-scenario-grid > div {
+  padding: 1.15rem;
+  border-radius: 16px;
+  border: 1px solid var(--color-rule);
+  background: var(--color-paper-2);
+}
+@media (max-width: 650px) { .invest-scenario-grid { grid-template-columns: minmax(0, 1fr); } }
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    .invest-plot, .strategy-result > .invest-values, #paper-orders {
+      animation: enter-view auto linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 34%;
+    }
+    .strategy-result > .invest-values:focus-within, #paper-orders:focus-within { animation: none; }
+  }
+}

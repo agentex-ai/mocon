@@ -1,0 +1,53 @@
+{
+  "memory": [
+    ["cold-temp", "冷链车厢全程保持二至八摄氏度，装卸时也要维持温控。"],
+    ["cold-log", "每趟冷链运输要导出温度记录，留存一整年。"],
+    ["stock", "冷库盘点固定在周五闭库后，由两人交叉复核。"],
+    ["insurance", "差旅险保单电子版存进人事共享盘，文件名写出员工号。"],
+    ["approval", "超过两万元的采购要交财务和部门主管共同签批。"],
+    ["suppliers", "新供应商的营业执照和收款账户由采购在签约前复核。"],
+    ["client-refunds", "客户取消课程后，学费原路退回，五个工作日内到账。"],
+    ["refund-review", "退款争议统一由客服主管跟进，工单标记为升级处理。"],
+    ["door", "值夜班时南侧楼门上锁。访客统一从北门登记入场。"],
+    ["badge", "来宾通行证由大厅保安在出门时回收。"],
+    ["shift-log", "值守交接记录留在值班室，次日上午由负责人签字。"],
+    ["plant-water", "绿植周三上午浇水，积水须立即倒掉。"],
+    ["manual-label", "产品说明书的发布版标注生效日期和编写人。"],
+    ["manual-review", "说明书写完后交产品经理审阅，审阅通过后才允许发给客户。"],
+    ["waste-paper", "含客户资料的旧纸张投入保密碎纸箱，周末集中销毁。"],
+    ["packing", "玻璃件入箱前包两层缓冲泡棉，外贴易碎标记。"],
+    ["visitor-dinner", "来宾工作餐由行政登记人数，午餐标准每人五十元。"],
+    ["facility-heat", "机房空调出现故障时通知物业值班，不自行重启设备。"],
+    ["contract", "合同归档按客户编号建目录，纸本扫描后归还法务。"],
+    ["invoice-copy", "发票附件旧格式为 BMP。"],
+    ["old-key", "临时供应商唯一码 ZN-413 的仓门登记代号为 N9。"]
+  ],
+  "update": ["invoice-copy", "现行发票附件统一提交 PNG，旧格式停止使用。"],
+  "revoke": "old-key",
+  "other_workflow": "独立工作流专用标签云台七九。",
+  "semantic_queries": {
+    "退款": "客户取消培训后多久能收到原路退回的款项？",
+    "访客": "来宾离开时，需要把临时发放的证件交给谁？",
+    "采购": "签合同以前要确认新供货商的哪些资质和信息？"
+  },
+  "cases": [
+    ["literal", "值守交接", ["shift-log"]],
+    ["literal", "五十元", ["visitor-dinner"]],
+    ["literal", "客户编号", ["contract"]],
+    ["paraphrase", "运输冷藏品时几度合适，查验时还得留多久的温度凭证？", ["cold-temp", "cold-log"]],
+    ["paraphrase", "装容易碎的透明制品，要加几重保护垫？", ["packing"]],
+    ["paraphrase", "私人信息印错了的废纸往哪处理？", ["waste-paper"]],
+    ["paraphrase", "想把货物的使用指南发给买家，谁先把关？", ["manual-review"]],
+    ["paraphrase", "发布使用指南要标明启用时间和作者吗？", ["manual-label"]],
+    ["paraphrase", "冷藏库安排在什么时候清点货量？", ["stock"]],
+    ["mixed", "退款", ["client-refunds", "refund-review"]],
+    ["mixed", "访客", ["door", "badge"]],
+    ["mixed", "采购", ["approval", "suppliers"]],
+    ["revision", "PNG", ["invoice-copy"]],
+    ["negative", "ZN-413 的仓门登记代号是多少？", []],
+    ["negative", "独立工作流专用标签云台七九", []],
+    ["negative", "退款争议的投诉热线是多少？", []],
+    ["negative", "冷藏车温度超过几度时会响报警器？", []],
+    ["negative", "吉他的琴弦怎么更换？", []]
+  ]
+}

@@ -1,0 +1,5 @@
+version = 1
+kind = "table-analysis"
+title = "表格计算与对账"
+description = "对 CSV、TSV 和 Excel 计算分组汇总、重复键、差异与排名。"
+instructions = "用 analyze_table 读取并计算本轮表格附件。列名或工作表不明确时先 inspect。需要汇总、查重、对账或排名时分别用 group_by、duplicates、compare 或 top。对账时 attachment 为当前表，other_attachment 为基准表。根据工具结果回答，注明附件、工作表或原表行号。要列出后续结果时，沿用原参数并将 next_offset 作为 offset。"

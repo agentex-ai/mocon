@@ -1,0 +1,11 @@
+version = 1
+title = "OpenAI Chat Completions"
+protocol = "openai-chat"
+base_url = "https://api.openai.com/v1"
+location = "cloud"
+api_key_env = "OPENAI_API_KEY"
+
+[models.mini]
+model = "gpt-4.1-mini"
+tools = true
+vision = true

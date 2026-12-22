@@ -1,0 +1,29 @@
+{
+  "format": 1,
+  "id": "library-lookup",
+  "version": "1.1.0",
+  "title": "查资料并打开原文",
+  "description": "在已授权的 Mocon 资料库中查找关键词，按引用回查最多三条原文。",
+  "inputs": {
+    "keyword": {"type": "string", "description": "要在资料中匹配的原文关键词", "maxLength": 120}
+  },
+  "commands": ["查资料「{keyword}」并打开原文", "在资料库找「{keyword}」"],
+  "steps": [
+    {
+      "id": "search",
+      "tool": "mocon.library.search",
+      "arguments": {"keyword": {"$input": "keyword"}, "limit": 3}
+    },
+    {
+      "id": "sources",
+      "tool": "mocon.library.source",
+      "each": {"$step": ["search", "hits"]},
+      "arguments": {"citation": {"$item": ["citation"]}}
+    }
+  ],
+  "result": {
+    "keyword": {"$input": "keyword"},
+    "sources": {"$step": ["sources"]},
+    "truncated": {"$step": ["search", "truncated"]}
+  }
+}

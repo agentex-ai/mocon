@@ -1,0 +1,26 @@
+{
+  "case": "solar",
+  "status": "complete",
+  "planner": "Qwen3.5-9B-Q4_K_M",
+  "planner_run": "19b78fc4ef5e58e3275cd840cc71b4c3",
+  "coder": "codex/gpt-6.2-sol",
+  "coder_runs": [
+    "9c89388c28cd3eb3cef1b6c682c4539f",
+    "dcd3ca1678a637f369d24dde13509244",
+    "ff4a48e3fd605fd50076873f5db790ea",
+    "a768010dd96f46d37aca253ec75b197a"
+  ],
+  "prompt_sha256": "3f93ff1fecb69e97b5f58767fa83023ebb414c2ba914a63d66bf8ea8cdbbb436",
+  "checks": [
+    "offline file URL",
+    "390px and 960px layout",
+    "pause and resume",
+    "camera drag and zoom",
+    "selection, lunar orbit and camera follow"
+  ],
+  "artifact": "solar.html",
+  "sha256": "9fac9c01ccec3db9d527bd8da33900cf7e163efc09f4f3b2a2224c983a6833c2",
+  "media_sha256": {
+    "solar-preview.webp": "0e78c9047ec7dd47539b2f64a06ae2d22e8e7d3059ec90bdb30aa40208dc1a60"
+  }
+}

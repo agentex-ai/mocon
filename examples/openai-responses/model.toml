@@ -1,0 +1,11 @@
+version = 1
+title = "OpenAI Responses"
+protocol = "openai-responses"
+base_url = "https://api.openai.com/v1"
+location = "cloud"
+api_key_env = "OPENAI_API_KEY"
+
+[models.mini]
+model = "gpt-5-mini"
+tools = true
+vision = true

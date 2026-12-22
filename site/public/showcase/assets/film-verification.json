@@ -1,0 +1,102 @@
+{
+  "name": "沿着潮线",
+  "duration": 32.0,
+  "frame_count": 800,
+  "mode": "1280×720 25fps H.264/AAC",
+  "videos": 4,
+  "photos": 4,
+  "sha256": "53cdce9877e276fa1d390b71c06acfd9dd6b4bec95cc7bfa5cc81a68c5d6da16",
+  "shots": [
+    {
+      "id": "36696785",
+      "group": "videos",
+      "credit": "Video by Mike Art 🎥 Visual Creator | Photography and Video 📸 on Pexels",
+      "title": "Aerial View of Rugged Coastal Rock Formation",
+      "page": "https://www.pexels.com/video/aerial-view-of-rugged-coastal-rock-formation-36696785/",
+      "download": "https://videos.pexels.com/video-files/36696785/15555932_2560_1440_60fps.mp4",
+      "file": "36696785.mp4",
+      "duration": 4.8,
+      "source_start": 1.0
+    },
+    {
+      "id": "37753980",
+      "group": "photos",
+      "credit": "Photo by Laszlo Magyar on Pexels",
+      "title": "Aerial View of Pristine Coastline and Ocean Waves",
+      "page": "https://www.pexels.com/photo/aerial-view-of-pristine-coastline-and-ocean-waves-37753980/",
+      "download": "https://images.pexels.com/photos/37753980/pexels-photo-37753980/free-photo-of-aerial-view-of-pristine-coastline-and-ocean-waves.jpeg?auto=compress&cs=tinysrgb&w=2400",
+      "file": "37753980.jpg",
+      "duration": 3.2,
+      "source_start": 0
+    },
+    {
+      "id": "6031873",
+      "group": "videos",
+      "credit": "Video by ArtHouse Studio on Pexels",
+      "title": "Drone Footage of Ocean Waves and Rocky Coastline",
+      "page": "https://www.pexels.com/video/drone-footage-of-ocean-waves-and-rocky-coastline-6031873/",
+      "download": "https://videos.pexels.com/video-files/6031873/6031873-uhd_2560_1440_24fps.mp4",
+      "file": "6031873.mp4",
+      "duration": 4.4,
+      "source_start": 0.9
+    },
+    {
+      "id": "30750101",
+      "group": "photos",
+      "credit": "Photo by Martin Škeřík on Pexels",
+      "title": "Aerial View of Waves and Rocky Shoreline",
+      "page": "https://www.pexels.com/photo/aerial-view-of-waves-and-rocky-shoreline-30750101/",
+      "download": "https://images.pexels.com/photos/30750101/pexels-photo-30750101/free-photo-of-aerial-view-of-waves-and-rocky-shoreline.jpeg?auto=compress&cs=tinysrgb&w=2400",
+      "file": "30750101.jpg",
+      "duration": 3.2,
+      "source_start": 0
+    },
+    {
+      "id": "33851894",
+      "group": "videos",
+      "credit": "Video by Bil Hinton on Pexels",
+      "title": "Powerful Ocean Waves Crashing on Rocky Coastline",
+      "page": "https://www.pexels.com/video/powerful-ocean-waves-crashing-on-rocky-coastline-33851894/",
+      "download": "https://videos.pexels.com/video-files/33851894/14366271_2560_1440_25fps.mp4",
+      "file": "33851894.mp4",
+      "duration": 4.8,
+      "source_start": 0.8
+    },
+    {
+      "id": "15616482",
+      "group": "photos",
+      "credit": "Photo by Frederick Adegoke Snr. on Pexels",
+      "title": "Scenic Photo of a Rough Sea Hitting the Coast",
+      "page": "https://www.pexels.com/photo/scenic-photo-of-a-rough-sea-hitting-the-coast-15616482/",
+      "download": "https://images.pexels.com/photos/15616482/pexels-photo-15616482/free-photo-of-scenic-photo-of-a-rough-sea-hitting-the-coast.jpeg?auto=compress&cs=tinysrgb&w=2400",
+      "file": "15616482.jpg",
+      "duration": 3.2,
+      "source_start": 0
+    },
+    {
+      "id": "10234380",
+      "group": "videos",
+      "credit": "Video by CESAR CASANOVA on Pexels",
+      "title": "Rock Formations and Coastal Cliffs",
+      "page": "https://www.pexels.com/video/rock-formations-and-coastal-cliffs-10234380/",
+      "download": "https://videos.pexels.com/video-files/10234380/10234380-uhd_2560_1440_30fps.mp4",
+      "file": "10234380.mp4",
+      "duration": 5.2,
+      "source_start": 1.0
+    },
+    {
+      "id": "39258280",
+      "group": "photos",
+      "credit": "Photo by Antoine on Pexels",
+      "title": "Serene Coastal Long Exposure with Rocky Shoreline",
+      "page": "https://www.pexels.com/photo/serene-coastal-long-exposure-with-rocky-shoreline-39258280/",
+      "download": "https://images.pexels.com/photos/39258280/pexels-photo-39258280/free-photo-of-serene-coastal-long-exposure-with-rocky-shoreline.jpeg?auto=compress&cs=tinysrgb&w=2400",
+      "file": "39258280.jpg",
+      "duration": 3.2,
+      "source_start": 0
+    }
+  ],
+  "master_sha256": "b979d9fdd560d5df4c9100ab28467b3c1192c4ab63703e3c1b9197242465d1b9",
+  "web_bytes": 12099346,
+  "scene_readback_count": 8
+}

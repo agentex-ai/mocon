@@ -1,0 +1,339 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="提交现有 Skill 链接，下载可用一句话触发的改写版，在浏览器对比小模型通过率。">
+  <meta name="theme-color" content="#f6f8f3">
+  <title>一句话 Skill | 墨宫</title>
+  <link rel="icon" type="image/png" href="/media/mocon-logo.png">
+  <link rel="stylesheet" href="/styles.css">
+  <link rel="stylesheet" href="prepared.css">
+  <link rel="stylesheet" href="picker.css">
+  <script src="picker.js" defer></script>
+  <script src="skill-wrap.js" defer></script>
+  <script type="module" src="check/check.js"></script>
+</head>
+<body class="prepared">
+  <a class="skip" href="#main">跳到正文</a>
+  <header class="header">
+    <div class="shell header-inner">
+      <a class="brand" href="/" aria-label="墨宫首页">
+        <img src="/media/mocon-logo.png" alt="" width="38" height="38">墨宫
+      </a>
+      <div class="header-links"><a href="https://github.com/agentex-ai/mocon">查看源码</a></div>
+    </div>
+  </header>
+  <main id="main">
+    <div class="prepared-workspace shell">
+      <section class="prepared-intro" aria-labelledby="prepared-title">
+        <h1 id="prepared-title">用一句话调用 Skill</h1>
+        <p class="intro">提交现有 Skill 的网址。已有改写的 Skill 可直接下载，让小模型按用户原话执行，参数由 Skill 处理。</p>
+        <form id="skill-wrap" class="skill-wrap" action="/api/skill-wrap/" method="post">
+          <label for="skill-url">Skill 网址</label>
+          <div class="skill-wrap-input">
+            <input id="skill-url" name="url" type="url" maxlength="2048" required autocomplete="url" placeholder="https://skills.sh/…" aria-describedby="skill-wrap-sources">
+            <button class="button" type="submit">获取 Skill</button>
+          </div>
+          <p id="skill-wrap-sources">支持 GitHub、skills.sh 和 ClawHub 链接。</p>
+          <p id="skill-local-option" hidden><label><input type="checkbox" id="skill-local-build"> 用本机制作没有线上成品的 Skill</label></p>
+          <p id="skill-wrap-status" role="status" aria-live="polite"></p>
+        </form>
+        <h2 class="examples-title">已改写的 Skill</h2>
+        <ul class="skill-examples">
+          <li><button type="button" data-suite="pdf" data-source="https://github.com/anthropics/skills/blob/c82f95bc9d46711013adb11f692bcd915f559ce0/skills/pdf/SKILL.md">
+            <span><strong>PDF</strong><small>统计页数、提取正文、按顺序合并</small></span><span class="example-action">填入网址</span>
+          </button></li>
+          <li><button type="button" data-suite="date" data-source="https://clawhub.ai/terrycarter1985/skills/datefmt-lite">
+            <span><strong>datefmt-lite</strong><small>时区换算、日期加减、时间戳转换</small></span><span class="example-action">填入网址</span>
+          </button></li>
+        </ul>
+      </section>
+      <section class="browser-check" id="check" tabindex="-1" aria-labelledby="check-title">
+        <div class="check-head">
+          <h2 id="check-title">检查改写前后通过率</h2>
+          <p>点击运行才下载约 508 MiB 的 Qwen3.5-0.8B。模型在浏览器中通过 WASM 运行。</p>
+          <div class="check-controls">
+            <label>测试 Skill
+              <select id="check-suite"><option value="pdf">PDF</option><option value="date">datefmt-lite</option></select>
+            </label>
+            <label>样本数
+              <select id="sample-count"><option value="3">快速检查 · 3 条</option><option value="12">完整检查 · 12 条</option></select>
+            </label>
+            <button class="button" id="run-check" type="button">运行对照</button>
+          </div>
+        </div>
+        <div class="check-body">
+          <div class="check-summary" aria-label="通过率">
+            <div>
+              <h3>改写前</h3><output id="before-result">—</output>
+              <meter id="before-meter" min="0" max="1" value="0" aria-label="改写前通过率"></meter>
+              <p id="before-detail"></p>
+            </div>
+            <div>
+              <h3>改写后</h3><output id="after-result">—</output>
+              <meter id="after-meter" min="0" max="1" value="0" aria-label="改写后通过率"></meter>
+              <p id="after-detail"></p>
+            </div>
+          </div>
+          <div class="check-state">
+            <p id="check-status" role="status">等待运行</p>
+            <a href="#check-report" id="check-report-link" hidden>查看本次结果</a>
+            <progress id="progress" hidden aria-label="对照进度"></progress>
+          </div>
+          <div id="live-case-results">
+            <details id="check-results" hidden>
+              <summary>逐条结果</summary>
+              <table>
+                <thead><tr><th scope="col">请求</th><th scope="col">改写前</th><th scope="col">改写后</th></tr></thead>
+                <tbody id="case-results"></tbody>
+              </table>
+            </details>
+          </div>
+          <p class="check-method">同一批请求，每条最多两轮。根据工具调用和已验收的样本回放判定是否通过。<a href="#datefmt-benchmark">查看实测图表</a></p>
+        </div>
+      </section>
+    </div>
+    <section class="check-report shell" id="check-report" aria-labelledby="check-report-title" hidden>
+      <header class="check-report-head">
+        <div>
+          <h2 id="check-report-title" tabindex="-1">本次对照结果</h2>
+          <p id="check-report-context"></p>
+        </div>
+        <a class="button button-secondary" href="#check">返回对照设置</a>
+      </header>
+      <table class="report-metrics" aria-label="改写前后指标">
+        <thead><tr><th scope="col">指标</th><th scope="col">改写前</th><th scope="col">改写后</th><th scope="col">变化</th></tr></thead>
+        <tbody id="check-report-metrics"></tbody>
+      </table>
+    </section>
+    <section class="skill-benchmark shell" id="datefmt-benchmark" aria-labelledby="datefmt-benchmark-title">
+      <div class="benchmark-heading">
+        <h2 id="datefmt-benchmark-title">datefmt-lite 改写实测</h2>
+        <p>Qwen3.5-0.8B Q4，每条请求最多两轮</p>
+      </div>
+      <div class="benchmark-charts">
+        <figure class="benchmark-chart" data-celebrate>
+          <figcaption><p>浏览器快速检查</p><h3>通过率</h3></figcaption>
+          <div class="benchmark-pair">
+            <div class="benchmark-row">
+              <p>改写前</p>
+              <div class="benchmark-track">
+                <div class="benchmark-column" style="--share: 33.33%"><strong>1/3</strong><span aria-hidden="true"></span></div>
+              </div>
+            </div>
+            <div class="benchmark-row benchmark-after">
+              <p>改写后</p>
+              <div class="benchmark-track">
+                <div class="benchmark-column" style="--share: 100%"><strong>3/3</strong><span aria-hidden="true"></span></div>
+              </div>
+            </div>
+          </div>
+        </figure>
+        <figure class="benchmark-chart">
+          <figcaption><p>浏览器快速检查</p><h3>平均 token/条</h3></figcaption>
+          <div class="benchmark-pair">
+            <div class="benchmark-row">
+              <p>改写前</p>
+              <div class="benchmark-track">
+                <div class="benchmark-column" style="--share: 100%"><strong>2,791</strong><span aria-hidden="true"></span></div>
+              </div>
+            </div>
+            <div class="benchmark-row benchmark-after">
+              <p>改写后</p>
+              <div class="benchmark-track">
+                <div class="benchmark-column" style="--share: 18.02%"><strong>503</strong><span aria-hidden="true"></span></div>
+              </div>
+            </div>
+          </div>
+        </figure>
+        <figure class="benchmark-chart">
+          <figcaption><p>本机 12 条配对测试</p><h3>通过率</h3></figcaption>
+          <div class="benchmark-pair">
+            <div class="benchmark-row">
+              <p>改写前</p>
+              <div class="benchmark-track">
+                <div class="benchmark-column" style="--share: 33.33%"><strong>4/12</strong><span aria-hidden="true"></span></div>
+              </div>
+            </div>
+            <div class="benchmark-row benchmark-after">
+              <p>改写后</p>
+              <div class="benchmark-track">
+                <div class="benchmark-column" style="--share: 100%"><strong>12/12</strong><span aria-hidden="true"></span></div>
+              </div>
+            </div>
+          </div>
+        </figure>
+      </div>
+      <p class="benchmark-method">浏览器在 WASM 中运行模型并回放验收样本。本机测试实际执行日期工具。</p>
+    </section>
+    <details id="prepared-legacy" class="prepared-legacy shell">
+      <summary>旧版流程目录与本机用法</summary>
+      <p><a href="index.json">机器可读目录</a> · <a href="skill-wrap.py" download>离线组装脚本</a></p>
+    <section class="shell prepared-catalog" id="catalog" aria-labelledby="catalog-title">
+      <h2 id="catalog-title">流程目录</h2>
+      <!-- install-picker -->
+    </section>
+    <section class="shell prepared-run" id="run" aria-labelledby="run-title">
+      <h2 id="run-title">在本机运行</h2>
+      <div>
+        <p>启动 Mocon Edge 并启用本地资料检索。将运行脚本和预制包保存到同一目录，设置 <code>MOCON_EDGE_TOKEN</code> 后执行。</p>
+        <p><a href="mocon-prepared.py" download>下载运行脚本</a></p>
+        <pre tabindex="0"><code>python -X utf8 mocon-prepared.py run library-lookup-1.1.0.json --command "查资料「验收期限」并打开原文"</code></pre>
+        <details>
+          <summary>从目录安装固定版本到墨宫</summary>
+          <pre tabindex="0"><code>python -X utf8 mocon-prepared.py fetch library-lookup --version 1.1.0 --sha256 <!-- example-sha256 --> --install
+python -X utf8 mocon-prepared.py run-installed library-lookup-1.1.0.json --sha256 <!-- example-sha256 --> --command "查资料「验收期限」并打开原文"</code></pre>
+        </details>
+        <details>
+          <summary>运行脚本的 SHA-256</summary>
+          <p><code><!-- runner-sha256 --></code></p>
+        </details>
+        <details>
+          <summary>直接连接 Time MCP</summary>
+          <p>将<a href="time-bindings.example.json" download>本机绑定模板</a>保存为 <code>time-bindings.json</code>。把每项的 <code>program</code> 改成已安装 <code>mcp-server-time</code> 的 Python 解释器绝对路径。</p>
+          <pre tabindex="0"><code>python -X utf8 mocon-prepared.py run utc-to-shanghai-1.1.0.json --bindings time-bindings.json --sha256 <!-- time-sha256 --> --command "把 UTC 23:55 换成上海时间"</code></pre>
+          <pre tabindex="0"><code>python -X utf8 mocon-prepared.py run mcp-time-get-time-ago-1.0.0.json --bindings time-bindings.json --sha256 <!-- minutes-sha256 --> --command "查看「Asia/Shanghai」25 分钟前的时间"</code></pre>
+          <p>绑定模板 SHA-256 <code><!-- binding-sha256 --></code></p>
+        </details>
+        <details>
+          <summary>离线提取 PDF 正文和信息</summary>
+          <p>安装 Poppler，把<a href="pdf-cli.example.json" download>命令模板</a>另存为 <code>pdf-cli.json</code>，设置两个 Poppler 程序的绝对路径和 PDF 根目录。把<a href="pdf-bindings.example.json" download>绑定模板</a>另存为 <code>pdf-bindings.json</code>，设置 Python 解释器的绝对路径。将两份配置、运行脚本和预制包放在同一目录。</p>
+          <pre tabindex="0"><code>python -X utf8 mocon-prepared.py run pdf-text-and-info-1.0.0.json --bindings pdf-bindings.json --sha256 <!-- pdf-sha256 --> --command "提取 PDF「报告.pdf」的正文和信息"</code></pre>
+          <p>输入路径相对于 PDF 根目录。适用于带文本层的 PDF，每个 Poppler 命令的输出上限为 32 KiB。</p>
+          <p>Agent 可用 <code>stdio</code> 注册同一份包，只传 <code>file</code> 字段。宿主可在启动时用 <code>--input "file=文件路径"</code> 固定已选的文件，Agent 随后只需调用无参数工具。</p>
+          <dl>
+            <dt>命令模板 SHA-256</dt><dd><code><!-- pdf-cli-sha256 --></code></dd>
+            <dt>绑定模板 SHA-256</dt><dd><code><!-- pdf-bindings-sha256 --></code></dd>
+          </dl>
+        </details>
+        <details>
+          <summary>查看授权目录的内容</summary>
+          <p>安装 Node.js 24+ 和 Filesystem MCP 2.4.1。将<a href="list-directory-bindings.example.json" download>只读绑定模板</a>保存为 <code>list-directory-bindings.json</code>，填写 Node.js、MCP 入口和授权工作区的绝对路径。命令中的目录相对于授权工作区。</p>
+          <pre tabindex="0"><code>python -X utf8 mocon-prepared.py run mcp-filesystem-list-directory-1.0.0.json --bindings list-directory-bindings.json --sha256 <!-- list-directory-sha256 --> --command "列出目录「资料」的内容"</code></pre>
+          <p>绑定模板 SHA-256 <code><!-- list-directory-binding-sha256 --></code></p>
+        </details>
+        <details>
+          <summary>在授权工作区创建目录</summary>
+          <p>安装 Node.js 24+ 和 Filesystem MCP 2.4.1。将<a href="filesystem-bindings.example.json" download>绑定模板</a>保存为 <code>filesystem-bindings.json</code>，填写 Node.js、MCP 入口和允许写入的工作区绝对路径。</p>
+          <pre tabindex="0"><code>python -X utf8 mocon-prepared.py run ensure-directory-1.0.0.json --bindings filesystem-bindings.json --sha256 <!-- mkdir-sha256 --> --command "确保目录「C:/projects/workspace/示例项目/资料」存在"</code></pre>
+          <p>这条命令会创建缺失的目录，已有目录可以重复调用。接入 Agent 时，由宿主启动 <code>stdio</code> 并用 <code>--input "path=已确认路径"</code> 固定本次目标。</p>
+          <p>绑定模板 SHA-256 <code><!-- filesystem-binding-sha256 --></code></p>
+        </details>
+        <details>
+          <summary>查看 Git 工作区状态</summary>
+          <p>安装 Git 和 <code>mcp-server-git==2026.12.5</code>。将<a href="git-bindings.example.json" download>只读绑定模板</a>保存为 <code>git-bindings.json</code>，把解释器和 <code>--repository</code> 参数改成本机绝对路径。</p>
+          <pre tabindex="0"><code>python -X utf8 mocon-prepared.py run mcp-git-working-tree-status-1.0.0.json --bindings git-bindings.json --sha256 <!-- git-status-sha256 --> --command "查看 Git「C:/projects/worktree」的状态"</code></pre>
+          <p>绑定模板 SHA-256 <code><!-- git-binding-sha256 --></code></p>
+        </details>
+        <details>
+          <summary>搜索 Microsoft Learn 文档</summary>
+          <p>将<a href="learn-bindings.example.json" download>绑定模板</a>保存为 <code>learn-bindings.json</code>。运行脚本会通过 HTTPS 读取官方 Microsoft Learn 的文档搜索结果。</p>
+          <pre tabindex="0"><code>python -X utf8 mocon-prepared.py run microsoft-learn-search-1.0.0.json --bindings learn-bindings.json --sha256 <!-- learn-sha256 --> --command "在 Microsoft Learn 搜索「WPF Dispatcher InvokeAsync UI thread」"</code></pre>
+          <p>绑定模板 SHA-256 <code><!-- learn-binding-sha256 --></code></p>
+        </details>
+        <details>
+          <summary>查询当前天气</summary>
+          <p>下载 OpenClaw 当前天气包、<code>run.py</code> 和两份配置到同一目录。将<a href="weather-http.example.json" download>接口模板</a>保存为 <code>weather-http.json</code>，将<a href="weather-bindings.example.json" download>绑定模板</a>保存为 <code>weather-bindings.json</code>，并填写本机 Python 解释器的绝对路径。地点会发送给 wttr.in。</p>
+          <pre tabindex="0"><code>python -X utf8 run.py run openclaw-current-weather-1.0.0.json --bindings weather-bindings.json --sha256 <!-- weather-sha256 --> --command "查询「London」当前天气"</code></pre>
+          <p>接口模板 SHA-256 <code><!-- weather-http-sha256 --></code>，绑定模板 SHA-256 <code><!-- weather-binding-sha256 --></code>。</p>
+        </details>
+        <details>
+          <summary>查看 GitHub 公开仓库信息</summary>
+          <p>将仓库信息包、<code>run.py</code> 和两份模板放在同一目录。将<a href="github-repo-http.example.json" download>接口模板</a>保存为 <code>github-repo-http.json</code>，将<a href="github-repo-bindings.example.json" download>绑定模板</a>保存为 <code>github-repo-bindings.json</code>，并填写本机 Python 解释器的绝对路径。查询使用 GitHub 的匿名 API 配额。</p>
+          <pre tabindex="0"><code>python -X utf8 run.py run github-repository-overview-1.0.0.json --bindings github-repo-bindings.json --sha256 <!-- github-repo-sha256 --> --command "查看 GitHub「openclaw/openclaw」的仓库信息"</code></pre>
+          <p>接口模板 SHA-256 <code><!-- github-repo-http-sha256 --></code>，绑定模板 SHA-256 <code><!-- github-repo-binding-sha256 --></code>。</p>
+        </details>
+        <details>
+          <summary>查看 Hugging Face 公开模型信息</summary>
+          <p>将<a href="huggingface-mcp.example.json" download>MCP 配置模板</a>与 <code>prepare.py</code>、<code>run.py</code> 保存到同一目录。安装器从配置连接 Hugging Face MCP 并核对工具契约。执行时，模型仓库 ID 会发送给 Hugging Face。</p>
+          <pre tabindex="0"><code>python -X utf8 prepare.py catalog-install --release huggingface-model-info 1.0.0 <!-- huggingface-sha256 --> --client-config huggingface-mcp.example.json --server hf --output prepared-hf --format codex</code></pre>
+          <p>客户端只需要传 <code>model</code>，例如 <code>Qwen/Qwen2.5-0.5B-Instruct</code>。配置模板 SHA-256 <code><!-- huggingface-config-sha256 --></code>。</p>
+        </details>
+        <details>
+          <summary>搜索 Gradio 文档</summary>
+          <p id="run-gradio">将 <a href="gradio-mcp.example.json" download>MCP 配置模板</a>和两个脚本放在同一目录。在组合安装面板填写服务名 <code>gradio</code>，并在「声明本机只读工具」里填写 <code>gradio=docs_mcp_search_gradio_docs</code>。</p>
+          <pre tabindex="0"><code>python -X utf8 prepare.py catalog-install --release gradio-docs-search 1.0.0 <!-- gradio-sha256 --> --client-config gradio-mcp.example.json --server gradio --read-only gradio=docs_mcp_search_gradio_docs --output prepared-gradio --format codex</code></pre>
+          <p>查询词会发送给 Gradio 文档服务，原样返回搜索结果。配置模板 SHA-256 <code><!-- gradio-config-sha256 --></code>。</p>
+        </details>
+        <details>
+          <summary>制作为一个 Skill 整包</summary>
+          <p>下载<a href="prepare.py" download>制作脚本</a>、<a href="run.py" download>运行器</a>和<a href="skill-wrap.py" download>组装脚本</a>到同一目录。在 <code>jobs.json</code> 里列出要预制的操作、工具契约和独立回放。可以把公开网址替换成本地 Skill ZIP。</p>
+          <pre tabindex="0"><code>python -X utf8 prepare.py build-skill https://skills.sh/github/awesome-copilot/dotnet-timezone jobs.json --draft-model local-author --output prepared-skill</code></pre>
+          <p>如果已经用 <code>scan</code> 和 <code>capture</code> 准备好工具扫描目录与录制计划，可直接从计划生成操作。重复 <code>--reference</code> 可加入同一个 Skill 的多项操作。</p>
+          <pre tabindex="0"><code>python -X utf8 prepare.py build-skill SKILL_URL --inventory inventory --reference operation plan.json --output prepared-skill</code></pre>
+          <p>若单项操作只接收用户原话，在参考计划中用 <code>request_input</code> 指定唯一的有界文本字段。墨宫会公布无参数入口并绑定原话。其他客户端可通过 MCP 转交原句。</p>
+          <p>用本机已有的 MCP 工具绑定 ZIP 里的操作。下例生成 Pi 配置。已有本机工具扫描时，可用 <code>--inventory inventory</code> 指定扫描目录。</p>
+          <pre tabindex="0"><code>python -X utf8 prepare.py catalog-install --skill dotnet-timezone-prepared.zip --client-config upstream.json --server time --format pi --output installed-skill</code></pre>
+          <p>通过独立验收后，生成可交给网站维护者的发布目录。部署后，用户提交原 Skill 链接即可下载对应的正式包。</p>
+          <pre tabindex="0"><code>python -X utf8 prepare.py publish-skill prepared-skill --output skill-bridges</code></pre>
+        </details>
+        <details id="local-discovery">
+          <summary>在本机制作试用包</summary>
+          <p>把<a href="prepare.py" download>制作脚本</a>、<a href="run.py" download>运行器</a>和<a href="skill-wrap.py" download>组装脚本</a>保存到同一目录。准备一次本机工具扫描和制作模型。</p>
+          <pre tabindex="0"><code>python -X utf8 prepare.py scan --client-config upstream.json --server time --output inventory
+python -X utf8 prepare.py serve-skills --inventory inventory --draft-model local-author --output builds --allow-website</code></pre>
+          <p>启动后，在本页勾选「用本机制作没有线上成品的 Skill」再提交链接。浏览器请求本机访问权限时，可为本站允许。制作记录保存在 <code>builds</code>，也可打开命令打印的本机网页使用。</p>
+        </details>
+        <details>
+          <summary>导出给支持 Agent Skills 的客户端</summary>
+          <p>把<a href="prepare.py" download>制作脚本</a>、<a href="run.py" download>运行器</a>、<a href="packages/datefmt-utc-shanghai-1.0.0.json" download>预制包</a>和已配置的 <code>time-bindings.json</code> 放在项目目录。导出时会检查本机 Time MCP 契约，客户端运行时使用该绑定文件。</p>
+          <pre tabindex="0"><code>python -X utf8 prepare.py export-skill datefmt-utc-shanghai-1.0.0.json --bindings time-bindings.json --sha256 <!-- datefmt-sha256 --> --output .opencode/skills/datefmt-utc-shanghai</code></pre>
+          <p>示例使用 OpenCode 的项目 Skill 目录。现有 Skill 目录需要先移到其他位置。</p>
+        </details>
+        <details>
+          <summary>用现有 Agent 配置运行下载的流程包</summary>
+          <p>保存<a href="prepare.py" download>制作脚本</a>、<a href="run.py" download>运行器</a>和流程包。指定可信配置里已有的服务名，按工具契约摘要生成绑定文件。</p>
+          <pre tabindex="0"><code>python -X utf8 prepare.py bind utc-to-shanghai-1.1.0.json --sha256 <!-- time-sha256 --> --client-config opencode.json --server time --output shanghai-bindings.json
+python -X utf8 run.py run utc-to-shanghai-1.1.0.json --sha256 <!-- time-sha256 --> --bindings shanghai-bindings.json --command "把 UTC 23:55 换成上海时间"</code></pre>
+          <p>已有扫描目录时，可用 <code>--inventory inventory</code> 离线生成相同绑定。</p>
+        </details>
+        <details>
+          <summary>生成 MCP 客户端配置</summary>
+          <p>使用同一份制作脚本、运行器、预制包和本机绑定，生成 OpenCode 配置。将输出的 <code>mcp</code> 项合并到项目的 <code>opencode.json</code>。其他支持 <code>mcpServers</code> 的客户端可使用默认格式。</p>
+          <pre tabindex="0"><code>python -X utf8 prepare.py mcp-config datefmt-utc-shanghai-1.0.0.json --bindings time-bindings.json --sha256 <!-- datefmt-sha256 --> --format opencode</code></pre>
+          <p>Codex 使用 <code>--format codex</code>，将输出的 <code>mcp_servers</code> 表合并到 <code>config.toml</code>。用 <code>bind --client-config</code> 读取现有 Codex TOML 时需要 Python 3.11 或更新版本。</p>
+          <p>已有扫描目录时，用 <code>--inventory</code> 离线生成安装目录，其中包含包、运行器、绑定和客户端配置。将生成的配置合并到客户端，运行时会核对实时工具契约。</p>
+          <pre tabindex="0"><code>python -X utf8 prepare.py mcp-config datefmt-utc-shanghai-1.0.0.json --sha256 <!-- datefmt-sha256 --> --inventory inventory --output prepared-time --format codex</code></pre>
+          <p>重复使用 <code>--also PACKAGE SHA256 INVENTORY</code> 可把多个只读包装进同一个 MCP 入口。每个包保留自己的固定版本和工具绑定。</p>
+          <p>已有 Time 和 Hugging Face MCP 的客户端，可以从官网一次安装两个包。把 <code>config.toml</code> 和服务名换成本机配置中的值。</p>
+          <pre tabindex="0"><code>python -X utf8 prepare.py catalog-install --release datefmt-utc-shanghai 1.0.0 <!-- datefmt-sha256 --> --release huggingface-model-info 1.0.0 <!-- huggingface-sha256 --> --client-config config.toml --server time --server hf --output prepared-tools --format codex</code></pre>
+          <p>也可为每个包指定已有的本机扫描目录。</p>
+          <pre tabindex="0"><code>python -X utf8 prepare.py catalog-install --release datefmt-utc-shanghai 1.0.0 <!-- datefmt-sha256 --> time-inventory --release openclaw-current-weather 1.0.0 <!-- weather-sha256 --> weather-inventory --output prepared-tools --format codex</code></pre>
+        </details>
+        <details>
+          <summary>制作和维护流程包</summary>
+          <p id="prepare-inventory">将<a href="prepare.py" download>制作脚本</a>和<a href="run.py" download>运行器</a>放在同一目录。用 <code>scan</code> 从本地 Skill 目录、<code>.zip</code>、<code>.skill</code> 和只读 MCP 工具生成批次清单。压缩包内的每个 <code>SKILL.md</code> 各生成一个任务，再用 <code>batch</code> 生成制作材料。</p>
+          <pre tabindex="0"><code>python -X utf8 prepare.py scan --client-config opencode.json --server time --output inventory
+python -X utf8 prepare.py batch inventory/jobs.json --output briefs</code></pre>
+          <p>制作时可以让批次根据校验错误重试候选。清单可用 <code>draft_cases</code> 提供修订用的开发回放，最终验收用例留在本机。</p>
+          <p>在任务里填写 <code>title</code> 和 <code>description</code>，可以固定目录和 Agent 所见的标题与描述。</p>
+          <pre tabindex="0"><code>python -X utf8 prepare.py batch inventory/jobs.json --output reviewed --draft-model local-author --draft-port 8080 --draft-retries 2</code></pre>
+          <p>也可用 <code>--draft-url</code> 指定 HTTPS Chat Completions 服务，使用 <code>--draft-token-env</code> 读取本机环境变量中的凭据。</p>
+          <p>从可信客户端配置导入时，指定已配置的服务名。扫描会生成工具契约和本机 <code>bindings.json</code>。</p>
+          <p>离线扫描可用 <code>--tools time=tools-list.json</code> 导入其他 MCP 客户端的工具清单，或用 <code>--contract contract.json</code> 提供已固定的契约。模型只在制作候选时使用，流程包通过独立回放后才会导出。</p>
+          <p>批量制作完整 Skill 时，把<a href="skill-wrap.py" download>组装脚本</a>放在同一目录。使用本机模型与只读工具，每份 Skill 会生成独立的试用 ZIP 和回放记录。</p>
+          <pre tabindex="0"><code>python -X utf8 prepare.py scan market.zip --client-config opencode.json --server time --snapshot-skills --output intake
+python -X utf8 prepare.py build-skills intake/jobs.json --inventory intake --draft-model local-author --output bulk</code></pre>
+          <p>在任务中用 <code>references</code> 把操作 ID 对应到录制计划。每个用例填入独立核对的 <code>result</code>，实跑通过后可生成正式 ZIP。整批都提供计划时可省略 <code>--draft-model</code>。</p>
+          <p>为单个只读工具生成包装时，给扫描加 <code>--passthrough</code>。工具契约决定公开输入，候选通过回放后可直接发布。</p>
+          <p>导入本地 Skill 时加 <code>--snapshot-skills</code>，可把 Skill 和契约一起保存到扫描目录。将目录复制到离线机器后，用 <code>batch</code> 校验快照并继续制作。</p>
+          <p>MCP 服务提供 Skills 扩展时，可一次抓取多个指定 Skill、引用文件和工具契约，把扫描目录复制到离线环境继续制作。</p>
+          <pre tabindex="0"><code>python -X utf8 prepare.py scan --client-config huggingface-mcp.example.json --server hf --mcp-skill hf skill://hf-cli/SKILL.md --mcp-skill hf skill://huggingface-gradio/SKILL.md references/api-signatures.md --output hf-market</code></pre>
+          <p>也可用 <code>scan --openapi</code> 从本地 OpenAPI JSON 选取公开 GET 操作，离线生成 HTTP 配置、绑定、工具契约和任务。</p>
+          <p>从开发者核定的 MCP 调用录制验收数据。<a href="reference.json" download>下载目录列表的参考计划</a>，按授权目录中的文件调整预期结果。也可在批次任务中使用 <code>"reference": {"plan": "reference.json", "bindings": "inventory/bindings.json"}</code>，让 <code>batch</code> 直接录制并验收。录制文件可作为 <code>cases</code> 用于离线验收。</p>
+          <pre tabindex="0"><code>python -X utf8 prepare.py capture reference.json --inventory inventory --output independent-replay.json</code></pre>
+          <p>批次验收后，可以合并多个批次生成自己的静态目录。打开生成的页面，勾选流程即可生成固定版本的安装命令。</p>
+          <pre tabindex="0"><code>python -X utf8 prepare.py catalog reviewed-a reviewed-b --output my-catalog --title "团队预制流程"</code></pre>
+          <p>更新已有包时，在批次清单的 <code>previous</code> 提供旧包、摘要和原回放。用当前工具契约及独立回放验收新版本。</p>
+          <p>制作脚本 SHA-256 <code><!-- author-sha256 --></code></p>
+        </details>
+      </div>
+    </section>
+    </details>
+  </main>
+  <footer class="shell footer">
+    <a href="/">墨宫首页</a>
+  </footer>
+</body>
+</html>

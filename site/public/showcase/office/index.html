@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#081c20">
+  <meta name="description" content="预览墨宫产品介绍 PPTX、Word 上手手册、Excel 验收表和可填写的 PDF。">
+  <title>办公文档 · 墨宫成果展</title>
+  <link rel="icon" href="../assets/mocon-logo.webp" type="image/webp">
+  <link rel="stylesheet" href="../filens/style.css">
+  <link rel="stylesheet" href="../showcase.css">
+  <link rel="stylesheet" href="../scenes.css">
+  <script defer src="../showcase.js"></script>
+</head>
+<body>
+  <a class="skip" href="#content">跳到文档成果</a>
+  <header class="site-header">
+    <nav class="shell scene-nav" aria-label="办公文档导航">
+      <a class="brand" href="/"><img src="../assets/mocon-logo.webp" width="34" height="34" alt="">墨宫</a>
+      <a href="../#cases">返回成果展</a>
+    </nav>
+  </header>
+  <main class="shell scene-body" id="content">
+    <header class="scene-lead" id="slides">
+      <h1>墨宫上手与接力验收</h1>
+      <p>先了解本机和共享工作区，再用手机发起一个任务、交给电脑处理，最后回到手机核对结果。每份样件都可预览、下载和编辑。</p>
+      <nav class="proof-links" aria-label="文档目录">
+        <a href="../#presentation">墨宫产品介绍 PPTX</a><a href="../#office">Word 上手手册</a><a href="#workbook">Excel 接力验收表</a><a href="#form">PDF 节点登记表</a>
+      </nav>
+    </header>
+
+    <section class="case" id="workbook" aria-labelledby="workbook-title">
+      <div class="case-copy">
+        <h2 id="workbook-title">记录接力验收结果</h2>
+        <p>用六项检查跟踪配对、附件、接管、续跑、回读与备份。示例录入四项通过，合计由表内公式计算。下载空白表即可记录自己的试用结果。</p>
+        <blockquote class="scene-prompt">把「接力验收」工作表的 C5:C7 填为 1，C9 填为 1，C11 填入公式「=SUM(C5:C10)」</blockquote>
+        <div class="actions">
+          <a class="button primary" href="../assets/mocon-handoff-checklist.xlsx" download>下载接力验收 XLSX</a>
+          <a class="text-link" href="../assets/mocon-handoff-checklist-template.xlsx" download>下载空白表格</a>
+        </div>
+      </div>
+      <div class="office-preview workbook-preview" data-office="../assets/mocon-handoff-checklist.xlsx">
+        <div class="office-canvas" aria-label="Filens 接力验收工作簿" aria-hidden="true"></div>
+        <div class="scene-proof office-fallback">
+          <table>
+            <caption>Mocon 接力验收</caption>
+            <thead><tr><th scope="col">检查项</th><th scope="col">模拟结果</th><th scope="col">对应证据</th></tr></thead>
+            <tbody>
+              <tr><th scope="row">设备配对</th><td>通过</td><td>配对列表</td></tr>
+              <tr><th scope="row">共享附件</th><td>通过</td><td>附件与来源</td></tr>
+              <tr><th scope="row">电脑接管</th><td>通过</td><td>原会话运行</td></tr>
+              <tr><th scope="row">中断续跑</th><td>待核对</td><td>检查点记录</td></tr>
+              <tr><th scope="row">手机回读</th><td>通过</td><td>产物预览</td></tr>
+              <tr><th scope="row">节点备份</th><td>待核对</td><td>备份路径</td></tr>
+            </tbody>
+            <tfoot><tr><th scope="row">通过项合计</th><td colspan="2">4 / 6</td></tr></tfoot>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <section class="case" id="form" aria-labelledby="form-title">
+      <div class="case-copy">
+        <h2 id="form-title">登记家庭节点与备份位置</h2>
+        <p>登记谁保管共享会话、这次接的是哪个模型、备份存在哪里。节点名称、下拉框和配对复选框都可在 PDF 阅读器里继续填写。</p>
+        <blockquote class="scene-prompt">填写「节点名称」为「Mocon Home Lab」；选择「工作区」为「Shared workspace」；选择「推理服务」为「Ollama」；勾选「已核对配对」；填写「备份位置」为「mocon-backup/」</blockquote>
+        <div class="actions">
+          <a class="button primary" href="../assets/mocon-node-registration.pdf" download>下载已填写 PDF</a>
+          <a class="text-link" href="../assets/mocon-node-registration-blank.pdf" download>下载空白表单</a>
+        </div>
+      </div>
+      <div class="office-preview form-preview" data-office="../assets/mocon-node-registration.pdf">
+        <div class="office-canvas" aria-label="Filens 家庭节点登记表预览" aria-hidden="true"></div>
+        <div class="word-preview office-fallback">
+          <dl><div><dt>节点名称</dt><dd>Mocon Home Lab</dd></div><div><dt>工作区</dt><dd>Shared workspace</dd></div><div><dt>推理服务</dt><dd>Ollama</dd></div><div><dt>已核对配对</dt><dd>已勾选</dd></div><div><dt>备份位置</dt><dd>mocon-backup/</dd></div></dl>
+        </div>
+      </div>
+    </section>
+  </main>
+  <footer class="site-footer"><div class="shell"><a class="brand" href="../">成果展</a><a href="../calendar/">查看日程样件</a></div></footer>
+</body>
+</html>

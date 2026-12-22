@@ -1,0 +1,10 @@
+version = 1
+title = "百炼万相图片生成"
+base_url = "https://dashscope.aliyuncs.com/api/v1"
+location = "cloud"
+api_key_env = "DASHSCOPE_API_KEY"
+image_protocol = "dashscope-wan"
+
+[models.wan-image]
+model = "wan2.6-t2i"
+image_generation = true

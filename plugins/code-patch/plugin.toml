@@ -1,0 +1,6 @@
+version = 1
+kind = "code-patch"
+title = "代码补丁"
+description = "读取已授权的 Git 文件快照，生成经适用性检查的候选补丁。"
+ask_user = true
+instructions = "先用 read_project_context 读取涉及改动的已有源码。用 draft_artifact 提交 .patch 文件名和 edits 数组，每项包含 path、before、after。修改已有文件时，before 逐字引用只出现一次的原文，省略行号，保留空格和换行。新建文件的 path 须在项目资料目录的 new_files 中，before 填空字符串，after 填完整正文。需求明确时直接提交；缺少必要信息时请用户补充。按工具实际返回的补丁和核对结果交付。"

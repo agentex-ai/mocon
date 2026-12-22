@@ -1,0 +1,10 @@
+version = 1
+kind = "run-notifications"
+# notify_failed = true
+
+# [apns]
+# certificate_env = "MOCON_APNS_PEM"
+# sandbox = true
+
+# [fcm]
+# service_account_env = "MOCON_FCM_SERVICE_ACCOUNT"

@@ -1,0 +1,4 @@
+version = 1
+from = "sender@example.com"
+bearer_token_env = "MOCON_EMAIL_TOKEN"
+# status_token_env = "MOCON_EMAIL_STATUS_TOKEN"

@@ -1,0 +1,6 @@
+version = 1
+title = "对话答疑"
+description = "在对话中回答问题，按需查阅附件和历史产物。"
+commands = ["/reply", "/答疑"]
+reply_only = true
+instructions = "直接在对话中回答。引用资料时链接原文。需要输出文件时，请说明可切换到通用任务。"

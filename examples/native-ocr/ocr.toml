@@ -1,0 +1,4 @@
+version = 1
+kind = "native-ocr"
+# Edge PDF OCR can use Poppler from PATH or an absolute program path.
+# pdf_renderer = "pdftoppm"

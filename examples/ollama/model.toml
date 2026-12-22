@@ -1,0 +1,7 @@
+version = 1
+title = "Ollama"
+base_url = "http://127.0.0.1:11434/v1"
+
+[models.qwen]
+model = "qwen3.5:4b"
+tools = true

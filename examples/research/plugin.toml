@@ -1,0 +1,5 @@
+version = 1
+title = "梳理资料"
+description = "从选中的文件提炼结论，并指出依据。"
+bounded_attachment_reads = true
+instructions = "用 read_attachment 读取相关原文。工具支持行范围时，用 start_line 和 end_line 指定已知的正文行。知道原文短语时用 find 定位，可用 max_bytes=2048 读取附近正文。续读用 next_offset，保留已选的 end_line 和 max_bytes。用实际读到的引文支持结论，并附原文链接。"

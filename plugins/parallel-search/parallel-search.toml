@@ -1,0 +1,4 @@
+version = 1
+kind = "parallel-search"
+endpoint = "https://search.parallel.ai/mcp"
+# bearer_token_env = "MOCON_PARALLEL_SEARCH_API_KEY"

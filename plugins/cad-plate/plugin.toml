@@ -1,0 +1,5 @@
+version = 1
+kind = "cad-plate"
+title = "生成板件 DXF"
+description = "从毫米尺寸生成可编辑的板件图，支持四角圆角、安装孔和矩形开窗。"
+instructions = "输入「生成矩形板 DXF：120×80 mm，圆角半径 6 mm，四角孔直径 5 mm，孔中心距相邻边 10 mm，矩形开窗 18×9 mm，开窗距左边 31.5 mm，开窗距下边 14.75 mm」。圆角、安装孔和开窗可省略。"

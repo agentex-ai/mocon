@@ -1,0 +1,4 @@
+version = 1
+kind = "history-backup"
+interval_hours = 24
+keep = 3

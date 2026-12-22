@@ -1,0 +1,34 @@
+{
+  "format": 1,
+  "id": "gradio-docs-search",
+  "version": "1.0.0",
+  "title": "查 Gradio 文档",
+  "description": "搜索 Gradio 文档相关内容。",
+  "inputs": {
+    "query": {
+      "type": "string",
+      "maxLength": 180
+    }
+  },
+  "commands": [
+    "查 Gradio 文档「{query}」"
+  ],
+  "steps": [
+    {
+      "id": "docs",
+      "tool": "mcp.gradio.docs_mcp_search_gradio_docs",
+      "arguments": {
+        "query": {
+          "$input": "query"
+        }
+      },
+      "response": "text",
+      "schema_sha256": "63b0ac482142c92d4b39b5da9c0753d3d8338149f58102f0db627c36bab8b295"
+    }
+  ],
+  "result": {
+    "$step": [
+      "docs"
+    ]
+  }
+}

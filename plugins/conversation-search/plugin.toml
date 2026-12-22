@@ -1,0 +1,8 @@
+version = 1
+kind = "conversation-search"
+title = "回查本段对话"
+description = "按关键词找当前任务早先的决定、约定和回答，返回原文出处。"
+commands = ["/recall", "/回查"]
+recent_turns = 3
+reply_only = true
+instructions = "对话只带近期问答。需要查证原话或更早的细节时，用 search_conversation 搜索可能出现在原文的短语，查不到时试更短或更具体的词。用 Markdown 链接保留命中的 citation。直接在聊天中回答。"

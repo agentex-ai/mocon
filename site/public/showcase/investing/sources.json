@@ -1,0 +1,40 @@
+{
+  "period": [
+    "2025-04-01",
+    "2025-04-30"
+  ],
+  "quote_currency": "USD",
+  "common_close_dates": 21,
+  "series": [
+    {
+      "symbol": "AAPL",
+      "name": "苹果公司",
+      "type": "股票",
+      "source": "Yahoo Finance",
+      "link": "https://finance.yahoo.com/quote/AAPL/history/",
+      "data_link": "https://query1.finance.yahoo.com/v8/finance/chart/AAPL?period1=1743465600&period2=1746057600&interval=1d",
+      "close_timezone": "America/New_York",
+      "samples": 21
+    },
+    {
+      "symbol": "VOO",
+      "name": "Vanguard 标普 500 ETF",
+      "type": "基金",
+      "source": "Yahoo Finance",
+      "link": "https://finance.yahoo.com/quote/VOO/history/",
+      "data_link": "https://query1.finance.yahoo.com/v8/finance/chart/VOO?period1=1743465600&period2=1746057600&interval=1d",
+      "close_timezone": "America/New_York",
+      "samples": 21
+    },
+    {
+      "symbol": "BTC-USD",
+      "name": "比特币",
+      "type": "加密资产",
+      "source": "Coinbase Exchange",
+      "link": "https://docs.cdp.coinbase.com/api-reference/exchange-api/rest-api/products/get-product-candles",
+      "data_link": "https://api.exchange.coinbase.com/products/BTC-USD/candles?granularity=86400&start=2025-04-01T00:00:00Z&end=2025-05-01T00:00:00Z",
+      "close_timezone": "UTC",
+      "samples": 30
+    }
+  ]
+}

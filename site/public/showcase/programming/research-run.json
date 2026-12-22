@@ -1,0 +1,20 @@
+{
+  "case": "research",
+  "id": "49c93d1cb5c131219f96bcaca9454510",
+  "status": "complete",
+  "model": "Qwen3.5-9B",
+  "workflow": "analysis-blue-v1",
+  "prompt_sha256": "3e68f86a46340cc653ddb0162e88947c3ccc84f04fa0590e877087c5f03914e7",
+  "seconds": 68.6,
+  "source_analysis_run": "20c632804a850c272d9f4cc7ce37d36a",
+  "html_sha256": "7ce668e9299a7591f8ac5f99db2a84075122f8910811d3f24710af07bb91ccf0",
+  "delivery": "Mocon generated the report body from the same analysis in one submission. The Blue v1 HTML wrapper supplies the stylesheet.",
+  "template": {
+    "version": "v1",
+    "revision": "6f9b91e48f61c1fedf1b587851cf7b23122c9647",
+    "source": {
+      "analyze.go": "62d46f3c8742878ec613241c68287184193898c1a1e58586309ea135d36839a3",
+      "analyze_template.go": "89ed541d163e5cf6770c3230e94b1c970932c7991cb64bd10df8809ef3600cda"
+    }
+  }
+}

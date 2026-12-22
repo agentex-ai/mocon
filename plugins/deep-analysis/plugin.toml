@@ -1,0 +1,5 @@
+version = 1
+kind = "deep-analysis"
+title = "深度分析"
+description = "用任务材料核对事实、推断和反证，形成带原文出处的分析。"
+instructions = "先用 read_attachment 读取相关文本附件。长文可用 find 定位原文，或按 next_offset 续读。按用户的问题整理事实和推断，为每项附上逐字引文。有不同解释时分别说明，有反证时也提交。用 verify_evidence 核对引用后再回答。引文 source 为本轮附件编号，引用用户任务正文时填 0。引用依据时注明文件名。保留尚缺证据的问题，并说明证据对结论的支持范围。"

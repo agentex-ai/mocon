@@ -1,0 +1,17 @@
+{
+  "capability": "mcp.gradio.docs_mcp_search_gradio_docs",
+  "schema_sha256": "63b0ac482142c92d4b39b5da9c0753d3d8338149f58102f0db627c36bab8b295",
+  "tool": {
+    "name": "docs_mcp_search_gradio_docs",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "query": {
+          "type": "string",
+          "description": "The query to search for"
+        }
+      }
+    },
+    "description": "Run embedding search on Gradio's documentation, guides and demos and return the most relevant useful context before answering questions or generating code. This tool should be used when the user's question is specific to a Gradio demo, docs, or guide. The query should be concise and straightforward, ie: 'how to use the image component' or 'audio component demo', and should not include the word 'Gradio'. Returns: str: The search results"
+  }
+}

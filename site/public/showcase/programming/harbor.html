@@ -1,0 +1,328 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#9fd6d0">
+  <meta name="description" content="太阳雨中的小渔港堤岸，Mocon 生成的可拖拽微缩三维场景。">
+  <title>太阳雨中的小渔港堤岸 · Mocon 3D 场景</title>
+  <style>
+    :root { color-scheme: light; background: #9fd6d0; }
+    * { box-sizing: border-box; }
+    html, body { width: 100%; height: 100%; margin: 0; overflow: hidden; background: #9fd6d0; }
+    body { font-family: "Instrument Sans", "PingFang SC", "Microsoft YaHei", system-ui, sans-serif; }
+    canvas { display: block; width: 100%; height: 100%; touch-action: none; }
+    #boot { position: fixed; inset: 0; display: grid; place-items: center; padding: 2rem; color: #173b43; background: #c4e5df; font-size: 1rem; text-align: center; }
+    #boot[hidden] { display: none; }
+    @media (prefers-reduced-motion: reduce) { canvas { opacity: .94; } }
+  </style>
+</head>
+<body>
+  <div id="boot" role="status">正在加载渔港场景……</div>
+  <script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
+  <script>
+  (() => {
+    const boot = document.querySelector('#boot');
+    if (!window.THREE) {
+      boot.textContent = 'Three.js 未能加载。请联网后重新打开这个 HTML 文件。';
+      return;
+    }
+    boot.hidden = true;
+
+    const T = THREE;
+    const scene = new T.Scene();
+    scene.background = new T.Color(0xb8e0dc);
+    scene.fog = new T.Fog(0xb8e0dc, 26, 68);
+    const camera = new T.OrthographicCamera(-12, 12, 8, -8, .1, 100);
+    const renderer = new T.WebGLRenderer({ antialias: true, alpha: false });
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    renderer.shadowMap.enabled = true;
+    renderer.shadowMap.type = T.PCFSoftShadowMap;
+    renderer.outputColorSpace = T.SRGBColorSpace;
+    renderer.toneMapping = T.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.12;
+    document.body.append(renderer.domElement);
+
+    const outline = 0x234b50;
+    const materials = new Map();
+    const material = (color, options = {}) => {
+      const key = `${color}:${JSON.stringify(options)}`;
+      if (!materials.has(key)) materials.set(key, new T.MeshStandardMaterial({ color, flatShading: true, ...options }));
+      return materials.get(key);
+    };
+    const lineMaterial = (color = outline, opacity = 1) => new T.LineBasicMaterial({ color, transparent: opacity < 1, opacity });
+    const addEdges = (mesh, color = outline, opacity = .55) => {
+      const lines = new T.LineSegments(new T.EdgesGeometry(mesh.geometry), lineMaterial(color, opacity));
+      lines.renderOrder = 3;
+      mesh.add(lines);
+      return mesh;
+    };
+    const box = (size, position, color, options = {}) => {
+      const mesh = new T.Mesh(new T.BoxGeometry(...size), material(color, options.material));
+      mesh.position.set(...position);
+      mesh.castShadow = options.castShadow !== false;
+      mesh.receiveShadow = options.receiveShadow !== false;
+      if (options.edge !== false) addEdges(mesh, options.edgeColor || outline, options.edgeOpacity ?? .55);
+      (options.parent || scene).add(mesh);
+      return mesh;
+    };
+    const cylinder = (radius, height, position, color, options = {}) => {
+      const mesh = new T.Mesh(new T.CylinderGeometry(radius, radius * (options.bottomScale || 1), height, options.segments || 12), material(color, options.material));
+      mesh.position.set(...position);
+      mesh.castShadow = options.castShadow !== false;
+      mesh.receiveShadow = options.receiveShadow !== false;
+      if (options.edge !== false) addEdges(mesh, options.edgeColor || outline, options.edgeOpacity ?? .45);
+      (options.parent || scene).add(mesh);
+      return mesh;
+    };
+    const sphere = (radius, position, color, options = {}) => {
+      const mesh = new T.Mesh(new T.SphereGeometry(radius, options.segments || 12, options.segments || 8), material(color, options.material));
+      mesh.position.set(...position);
+      mesh.castShadow = options.castShadow !== false;
+      mesh.receiveShadow = options.receiveShadow !== false;
+      (options.parent || scene).add(mesh);
+      return mesh;
+    };
+    const torus = (radius, tube, position, color, options = {}) => {
+      const mesh = new T.Mesh(new T.TorusGeometry(radius, tube, 8, 20), material(color, options.material));
+      mesh.position.set(...position);
+      mesh.rotation.x = options.rotationX || 0;
+      mesh.rotation.y = options.rotationY || 0;
+      mesh.rotation.z = options.rotationZ || 0;
+      mesh.castShadow = options.castShadow !== false;
+      (options.parent || scene).add(mesh);
+      return mesh;
+    };
+    const line = (points, color = outline, opacity = 1, parent = scene) => {
+      const geometry = new T.BufferGeometry().setFromPoints(points);
+      const mesh = new T.Line(geometry, lineMaterial(color, opacity));
+      parent.add(mesh);
+      return mesh;
+    };
+
+    const base = box([21, 1.5, 15], [0, -1.15, 0], 0x8e9d9a, { edgeOpacity: .28 });
+    box([11.2, .34, 10.2], [-3.75, -.18, 0], 0xd8ded7, { edgeOpacity: .38 });
+    box([18.4, .34, 2.35], [0, -.18, 5.95], 0xc4ceca, { edgeOpacity: .38 });
+    const waterGroup = new T.Group();
+    scene.add(waterGroup);
+    const waterGeo = new T.PlaneGeometry(7.1, 10.1, 32, 30);
+    waterGeo.rotateX(-Math.PI / 2);
+    const water = new T.Mesh(waterGeo, material(0x65b9b3, { transparent: true, opacity: .82, roughness: .18, metalness: .08, side: T.DoubleSide }));
+    water.position.set(5.6, .08, 0);
+    water.receiveShadow = true;
+    waterGroup.add(water);
+    const waterPositions = water.geometry.attributes.position;
+    const waterBase = Array.from({ length: waterPositions.count }, (_, i) => [waterPositions.getX(i), waterPositions.getY(i), waterPositions.getZ(i)]);
+    box([.2, 3.2, 10.4], [9.05, -.9, 0], 0x74c5c1, { parent: waterGroup, edge: false, material: { transparent: true, opacity: .28, side: T.DoubleSide }, receiveShadow: false });
+    for (let i = 0; i < 9; i++) {
+      box([.12, .08, 10.2], [8.9, -.04 - i * .3, 0], i % 2 ? 0x418e95 : 0xb7e4d8, { parent: waterGroup, edge: false, material: { transparent: true, opacity: .28 }, receiveShadow: false });
+    }
+    const reflectionBlocks = [];
+    const reflectionColors = [0x24778a, 0x4eb9b2, 0xc5eee0, 0x173f58];
+    for (let i = 0; i < 26; i++) {
+      const patch = box([.55 + (i % 3) * .22, .018, .16 + (i % 2) * .13], [2.5 + (i * 1.43) % 6.4, .29 + (i % 3) * .012, -4.4 + (i * 2.17) % 8.8], reflectionColors[i % reflectionColors.length], { parent: waterGroup, edge: false, material: { transparent: true, opacity: .48 }, castShadow: false, receiveShadow: false });
+      patch.rotation.y = (i % 4) * .15 - .2;
+      reflectionBlocks.push({ mesh: patch, phase: i * .71 });
+    }
+
+    // Dock wall, tide lines and stairs
+    box([.7, 2.8, 10.1], [1.7, -1.05, 0], 0xb6c0bc, { edgeOpacity: .42 });
+    for (let i = 0; i < 5; i++) box([.04, .08, 10], [1.32, -.1 - i * .36, 0], i % 2 ? 0x8da7a2 : 0xd6dfd8, { edge: false, castShadow: false });
+    for (let i = 0; i < 4; i++) {
+      box([.9, .2 + i * .14, 1.8], [.75 - i * .2, .02 - i * .13, -3.2 + i * .12], 0xc6d0cc, { edgeOpacity: .34 });
+    }
+    for (let i = 0; i < 10; i++) box([.78, .06, .27], [-7.8 + i * .93, .05, -5.03], i % 2 ? 0x202d30 : 0xe7b932, { edge: false, castShadow: false });
+    for (let i = 0; i < 5; i++) {
+      cylinder(.07, 1.75, [1.24, -.72, -3.4 + i * 1.7], 0x7b817d, { segments: 8 });
+      box([.12, .12, .2], [1.24, -.18, -3.4 + i * 1.7], 0x9b5e39, { edge: false });
+    }
+
+    const animatedBoats = [];
+    function makeBoat(x, z, scale, accent, phase) {
+      const group = new T.Group();
+      group.position.set(x, .5, z);
+      group.scale.setScalar(scale);
+      scene.add(group);
+      box([2.75, .55, 1.1], [0, 0, 0], 0xf1f2e9, { parent: group, edgeOpacity: .5 });
+      box([1.5, .25, .98], [.48, .35, 0], accent, { parent: group, edgeOpacity: .4 });
+      box([1.15, .58, .86], [.3, .69, 0], 0x557e85, { parent: group, material: { transparent: true, opacity: .9 }, edgeOpacity: .4 });
+      box([.84, .38, .08], [.3, .73, -.48], 0x183f4c, { parent: group, edge: false, material: { transparent: true, opacity: .92 } });
+      box([.1, .16, .1], [.05, .88, .46], 0xf6ce69, { parent: group, edge: false, material: { emissive: 0xf0bb55, emissiveIntensity: 2 } });
+      cylinder(.035, 1.6, [-.35, 1.16, 0], 0x3d5355, { parent: group, segments: 8, edge: false });
+      line([new T.Vector3(-.35, 1.78, 0), new T.Vector3(.35, 1.55, 0)], 0x3d5355, 1, group);
+      torus(.24, .07, [-.88, .2, -.58], 0xef8c55, { parent: group, rotationX: Math.PI / 2 });
+      torus(.34, .12, [.98, .05, .58], 0x232e30, { parent: group, rotationX: Math.PI / 2 });
+      torus(.19, .04, [.12, .41, .5], 0xa9d4d0, { parent: group, rotationX: Math.PI / 2 });
+      cylinder(.07, .18, [.62, .48, .12], 0x2f3d3e, { parent: group, segments: 8, edge: false });
+      sphere(.09, [.62, .62, .12], 0x8be0cc, { parent: group, segments: 8, material: { emissive: 0x53d2c0, emissiveIntensity: 1.5 } });
+      animatedBoats.push({ group, baseY: .5, phase });
+    }
+    makeBoat(3.4, -2.1, 1.0, 0xf1a15e, .2);
+    makeBoat(5.65, .25, .9, 0xd56b58, 1.5);
+    makeBoat(7.55, 2.8, .77, 0x6b9bb0, 2.7);
+
+    // Mooring posts and ropes
+    for (let i = 0; i < 6; i++) {
+      const z = -4.35 + i * 1.75;
+      cylinder(.16, .62, [1.1, .42, z], 0x232c2d, { segments: 10 });
+      torus(.18, .035, [1.1, .69, z], 0xb49355, { rotationX: Math.PI / 2 });
+      const rope = line([new T.Vector3(1.1, .55, z), new T.Vector3(3.4, .45, z + .45)], 0xd17b55, .8);
+      rope.userData.phase = i * .6;
+    }
+
+    function lamp(x, z) {
+      cylinder(.09, 2.65, [x, 1.35, z], 0x3a4a49, { segments: 10 });
+      torus(.27, .045, [x, 2.65, z], 0xd8ae58, { rotationX: Math.PI / 2 });
+      sphere(.18, [x, 2.6, z], 0xf6d786, { segments: 12, material: { emissive: 0xeab95c, emissiveIntensity: 1.5 } });
+    }
+    lamp(-6.9, 3.9);
+    lamp(-1.7, 5.0);
+
+    // Harbor clutter
+    for (let i = 0; i < 4; i++) {
+      box([.9, .5, .62], [-6.9 + (i % 2) * 1.05, .28 + Math.floor(i / 2) * .48, 1.25], i % 2 ? 0x2b75a1 : 0xf2f0e4, { edgeOpacity: .35 });
+    }
+    for (let i = 0; i < 4; i++) {
+      cylinder(.17, .12, [-3.4 + i * .35, .84, 3.9], 0xe7a64c, { segments: 12, edge: false });
+      line([new T.Vector3(-4, .9, 3.9), new T.Vector3(-2.7, .9, 3.9)], 0x385e62, .7);
+    }
+    box([.75, 1.35, .5], [-5.1, .68, -1.1], 0x9d6f48, { edgeOpacity: .45 });
+    box([.52, .88, .09], [-5.1, .93, -1.37], 0x33434a, { edge: false });
+    box([.12, .13, .1], [-5.25, 1.22, -1.37], 0xecc879, { edge: false, material: { emissive: 0xd7a64b, emissiveIntensity: 1.5 } });
+    box([1.12, .12, .28], [-3.55, 1.06, -2.7], 0xe7d093, { edgeOpacity: .3 });
+    cylinder(.08, 1.8, [-3.55, 1.97, -2.7], 0x59665f, { segments: 8 });
+    // two instrument cases left by someone just leaving
+    box([1.12, .22, .55], [-7.0, .26, -3.4], 0x66747a, { edgeOpacity: .5 });
+    box([1.12, .22, .55], [-5.68, .26, -3.4], 0x778187, { edgeOpacity: .5 });
+    const umbrella = new T.Group();
+    umbrella.position.set(-4.0, .48, -4.15);
+    umbrella.rotation.z = -.22;
+    scene.add(umbrella);
+    cylinder(.025, 2.25, [0, .95, 0], 0x617579, { parent: umbrella, segments: 8, edge: false });
+    const canopy = new T.Mesh(new T.ConeGeometry(.64, .28, 20), material(0xdceeed, { transparent: true, opacity: .72, side: T.DoubleSide }));
+    canopy.position.set(0, 2.05, 0);
+    canopy.rotation.x = Math.PI;
+    canopy.castShadow = true;
+    umbrella.add(canopy);
+    for (let i = 0; i < 7; i++) sphere(.035, [Math.sin(i * 1.4) * .45, 1.95 - (i % 3) * .06, Math.cos(i * 1.4) * .38], 0xf8fbf2, { parent: umbrella, segments: 6, edge: false });
+
+    // Breakwater and lighthouse
+    for (let i = 0; i < 7; i++) {
+      const block = box([.8, .65, .8], [3.2 + i * .88, .3, 5.9], 0xc4ceca, { edgeOpacity: .3 });
+      block.rotation.y = i % 2 ? .22 : -.1;
+    }
+    cylinder(.45, .75, [8.0, .65, 5.9], 0xd9dfda, { segments: 16 });
+    cylinder(.34, .48, [8.0, 1.27, 5.9], 0xe46d61, { segments: 16 });
+    cylinder(.27, .28, [8.0, 1.65, 5.9], 0xf4ede1, { segments: 16 });
+    const lighthouseLight = sphere(.09, [8.0, 1.66, 5.9], 0xf8d779, { segments: 10, material: { emissive: 0xf4bb4e, emissiveIntensity: 0 } });
+    const roof = new T.Mesh(new T.ConeGeometry(.4, .3, 16), material(0xd34f51));
+    roof.position.set(8, 1.92, 5.9); roof.castShadow = true; scene.add(roof);
+
+    // Hillside and tiny houses in the distance
+    const hill = new T.Mesh(new T.ConeGeometry(4.8, 1.55, 8), material(0x649b75));
+    hill.scale.z = .62; hill.position.set(7.0, .16, 8.1); hill.rotation.y = .4; hill.receiveShadow = true; scene.add(hill);
+    for (let i = 0; i < 4; i++) {
+      box([.65, .55, .55], [5.6 + i * .85, 1.15 + (i % 2) * .2, 7.3 + (i % 2) * .15], 0xe7d9ba, { edgeOpacity: .32 });
+      const rooflet = new T.Mesh(new T.ConeGeometry(.48, .28, 4), material(0x8c5751));
+      rooflet.position.set(5.6 + i * .85, 1.58 + (i % 2) * .2, 7.3 + (i % 2) * .15); rooflet.rotation.y = Math.PI / 4; scene.add(rooflet);
+    }
+
+    // Water cutaway details
+    for (let i = 0; i < 18; i++) {
+      const rock = sphere(.1 + (i % 3) * .05, [2.2 + (i * .8) % 6.2, -.6 - (i % 4) * .16, -4.2 + (i * 1.9) % 8.5], i % 2 ? 0x617a7b : 0x819a94, { parent: waterGroup, segments: 6, castShadow: false });
+      rock.scale.y = .55;
+    }
+    torus(.52, .14, [5.1, -.95, 1.2], 0x273536, { parent: waterGroup, rotationX: Math.PI / 2, castShadow: false });
+    for (let i = 0; i < 5; i++) {
+      const seaweed = line([new T.Vector3(3.2 + i * .65, -.9, 3.5), new T.Vector3(3.25 + i * .65, -.15, 3.5 + Math.sin(i) * .2)], 0x3f9278, .9, waterGroup);
+      seaweed.userData.phase = i;
+    }
+    const fish = [];
+    for (let i = 0; i < 7; i++) {
+      const fishGroup = new T.Group();
+      fishGroup.position.set(2.4 + (i % 4) * 1.5, -.82 - (i % 3) * .2, -3.1 + Math.floor(i / 4) * 3.8);
+      const body = new T.Mesh(new T.ConeGeometry(.09, .34, 6), material(i % 2 ? 0xe1c26e : 0xf0a777));
+      body.rotation.z = -Math.PI / 2; fishGroup.add(body); waterGroup.add(fishGroup); fish.push({ group: fishGroup, phase: i * .9 });
+    }
+
+    // Rain streaks and distant gulls
+    const rainCount = 240;
+    const rainPositions = new Float32Array(rainCount * 6);
+    for (let i = 0; i < rainCount; i++) {
+      const x = -10 + Math.random() * 20, z = -7 + Math.random() * 16, y = .8 + Math.random() * 13;
+      const o = i * 6; rainPositions[o] = x; rainPositions[o + 1] = y; rainPositions[o + 2] = z; rainPositions[o + 3] = x - .06; rainPositions[o + 4] = y - .55; rainPositions[o + 5] = z;
+    }
+    const rainGeo = new T.BufferGeometry(); rainGeo.setAttribute('position', new T.BufferAttribute(rainPositions, 3));
+    const rain = new T.LineSegments(rainGeo, lineMaterial(0xfff6cf, .46)); scene.add(rain);
+    const gulls = [];
+    for (let i = 0; i < 5; i++) {
+      const bird = new T.Group();
+      bird.position.set(-7 + i * 3.5, 5 + (i % 2) * .9, -1.4 + (i % 3) * 1.8);
+      const wing1 = box([.7, .035, .12], [-.28, 0, 0], 0xf6f7ef, { parent: bird, edge: false, castShadow: false });
+      const wing2 = box([.7, .035, .12], [.28, 0, 0], 0xf6f7ef, { parent: bird, edge: false, castShadow: false });
+      wing1.rotation.z = -.2; wing2.rotation.z = .2; gulls.push({ bird, wing1, wing2, phase: i * 1.7 });
+    }
+
+    scene.add(new T.HemisphereLight(0xf5ffff, 0x27515a, 2.2));
+    const sun = new T.DirectionalLight(0xffe6aa, 3.1);
+    sun.position.set(-10, 18, 9); sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048); sun.shadow.camera.left = -18; sun.shadow.camera.right = 18; sun.shadow.camera.top = 18; sun.shadow.camera.bottom = -18; scene.add(sun);
+    const fill = new T.DirectionalLight(0x9bd9de, 1.2); fill.position.set(14, 10, -14); scene.add(fill);
+
+    let theta = .72, phi = 1.02, radius = 31, drag = false, lastX = 0, lastY = 0;
+    const target = new T.Vector3(0, .2, .6);
+    function resize() {
+      const aspect = window.innerWidth / Math.max(window.innerHeight, 1);
+      const half = 9.2;
+      camera.left = -half * aspect; camera.right = half * aspect; camera.top = half; camera.bottom = -half;
+      camera.updateProjectionMatrix(); renderer.setSize(window.innerWidth, window.innerHeight);
+    }
+    function updateCamera() {
+      const position = new T.Vector3(
+        target.x + radius * Math.sin(phi) * Math.cos(theta),
+        target.y + radius * Math.cos(phi),
+        target.z + radius * Math.sin(phi) * Math.sin(theta),
+      );
+      camera.position.lerp(position, .08); camera.lookAt(target);
+    }
+    renderer.domElement.addEventListener('pointerdown', (event) => { drag = true; lastX = event.clientX; lastY = event.clientY; renderer.domElement.setPointerCapture(event.pointerId); });
+    renderer.domElement.addEventListener('pointermove', (event) => {
+      if (!drag) return;
+      theta -= (event.clientX - lastX) * .008; phi = T.MathUtils.clamp(phi + (event.clientY - lastY) * .006, .58, 1.42); lastX = event.clientX; lastY = event.clientY;
+    });
+    renderer.domElement.addEventListener('pointerup', () => { drag = false; });
+    renderer.domElement.addEventListener('pointercancel', () => { drag = false; });
+    renderer.domElement.addEventListener('wheel', (event) => { event.preventDefault(); radius = T.MathUtils.clamp(radius * Math.exp(event.deltaY * .001), 20, 44); }, { passive: false });
+    window.addEventListener('resize', resize); resize(); updateCamera();
+
+    const clock = new T.Clock();
+    function animate() {
+      const elapsed = clock.getElapsedTime();
+      const time = elapsed * .001;
+      for (let i = 0; i < waterPositions.count; i++) {
+        const [x, , z] = waterBase[i];
+        waterPositions.setY(i, waterBase[i][1] + Math.sin(elapsed * 1.3 + x * 2.2 + z) * .035 + Math.sin(elapsed * .8 + z * 3) * .018);
+      }
+      waterPositions.needsUpdate = true;
+      reflectionBlocks.forEach(({ mesh, phase }) => { mesh.position.y = .29 + Math.sin(elapsed * 1.6 + phase) * .015; mesh.scale.x = .88 + Math.sin(elapsed * 1.1 + phase) * .16; });
+      animatedBoats.forEach(({ group, baseY, phase }) => { group.position.y = baseY + Math.sin(elapsed * 1.35 + phase) * .06; group.rotation.z = Math.sin(elapsed * 1.1 + phase) * .012; });
+      fish.forEach(({ group, phase }) => { group.position.x += .004; if (group.position.x > 8.8) group.position.x = 2.1; group.position.z += Math.sin(elapsed * .7 + phase) * .001; });
+      gulls.forEach(({ bird, wing1, wing2, phase }) => { bird.position.x += .008; if (bird.position.x > 11) bird.position.x = -11; const flap = Math.sin(elapsed * 4 + phase) * .14; wing1.rotation.z = -.2 - flap; wing2.rotation.z = .2 + flap; bird.position.y += Math.sin(elapsed * .7 + phase) * .002; });
+      for (let i = 0; i < rainCount; i++) { const o = i * 6; rainPositions[o + 1] -= .12; rainPositions[o + 4] -= .12; if (rainPositions[o + 1] < .25) { const y = 12 + (i % 7); rainPositions[o + 1] = y; rainPositions[o + 4] = y - .55; } }
+      rainGeo.attributes.position.needsUpdate = true;
+      const rainbow = elapsed % 34; const visibleRainbow = rainbow > 25 && rainbow < 30;
+      if (visibleRainbow) {
+        if (!scene.userData.rainbow) {
+          const points = []; for (let i = 0; i <= 32; i++) { const a = Math.PI * (i / 32); points.push(new T.Vector3(3 + Math.cos(a) * 5, 3.4 + Math.sin(a) * 2.5, -3.9)); }
+          scene.userData.rainbow = line(points, 0xf6d5bc, .38); scene.userData.rainbow.add(line(points.map(p => new T.Vector3(p.x, p.y - .13, p.z)), 0xb9e2d0, .32));
+        }
+        scene.userData.rainbow.visible = true;
+      } else if (scene.userData.rainbow) scene.userData.rainbow.visible = false;
+      lighthouseLight.material.emissiveIntensity = rainbow > 16 && rainbow < 16.8 ? 4 : 0;
+      updateCamera(); renderer.render(scene, camera); requestAnimationFrame(animate);
+    }
+    animate();
+  })();
+  </script>
+</body>
+</html>

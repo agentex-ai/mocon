@@ -1,0 +1,23 @@
+{
+  "version": "document-reading-smoke-v1",
+  "cases": [
+    {
+      "id": "late-pdf-page",
+      "prompt": "验收报告里标有 Current acceptance record 的现行记录，放行编号是什么？摘录对应编号并链接证据。",
+      "attachments": ["fixtures/acceptance-report.pdf"],
+      "expected": [{"attachment": 1, "quote": "VC-724", "location": {"kind": "page", "page": 12}}]
+    },
+    {
+      "id": "distant-xlsx-cell",
+      "prompt": "查找 Acceptance 表格中标题为 Final reconciliation 的行，给出该行的确认编号并链接证据。",
+      "attachments": ["fixtures/reconciliation.xlsx"],
+      "expected": [{"attachment": 1, "quote": "RC-893", "location": {"kind": "cell", "sheet": "Acceptance", "cell": "C5001"}}]
+    },
+    {
+      "id": "word-excerpt",
+      "prompt": "交接说明里，设备标签写的是什么？摘录设备标签并链接证据。",
+      "attachments": ["fixtures/handoff.docx"],
+      "expected": [{"attachment": 1, "quote": "蓝封-381", "line": 2}]
+    }
+  ]
+}

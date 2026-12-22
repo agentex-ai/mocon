@@ -1,0 +1,14 @@
+version = 1
+title = "百炼万相视频生成"
+base_url = "https://dashscope.aliyuncs.com/api/v1"
+location = "cloud"
+api_key_env = "DASHSCOPE_API_KEY"
+media_protocol = "dashscope-wan"
+
+[models.wan-text]
+model = "wan2.7-t2v"
+video_generation = "text"
+
+[models.wan-image]
+model = "wan2.6-i2v-flash"
+video_generation = "image"

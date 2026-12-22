@@ -1,0 +1,10 @@
+version = 1
+max_p95_elapsed_ms = 5000
+max_p95_increase_percent = 15.0
+
+# 报价评测可另外限制上游请求、工具定义大小和平均交付成本。
+# [quote]
+# max_requests_per_trial = 8
+# max_tool_schema_bytes = 4096
+# max_cost_per_correct_comparison = 0.05
+# currency = "CNY"

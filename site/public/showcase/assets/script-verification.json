@@ -1,0 +1,27 @@
+{
+  "workflow": "software",
+  "delivered": "invoice.js",
+  "download_after_restart_sha256": "58674a0da9ca16232da41f613d0ae7c0719d262720bd19957f7a2b5fa7868851",
+  "cases_verified": 2,
+  "provider_calls": 4,
+  "provider": "local deterministic fixture",
+  "end_to_end_ms": 10422,
+  "rejections": [
+    "工具失败：请提交 JavaScript 源码（.js）",
+    "工具失败：源码运行验证失败：第 2 条脚本验收预期返回 {\"amount\":0,\"count\":0}，实际返回 {\"amount\":50,\"count\":2}"
+  ],
+  "additional_nodejs_case": {
+    "input": [
+      [
+        9,
+        12,
+        14
+      ],
+      5
+    ],
+    "result": {
+      "count": 3,
+      "amount": 40
+    }
+  }
+}

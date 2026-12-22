@@ -1,0 +1,4 @@
+version = 1
+kind = "voice-wake"
+trigger = "你好墨控"
+locale = "zh-CN"

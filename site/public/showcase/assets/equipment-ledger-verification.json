@@ -1,0 +1,14 @@
+{
+  "artifact": "共享设备台账.zip",
+  "sha256": "ea4aa2dde1c2e831de720c7f002fe917cd8589125e243cb7de903dcc17fc2377",
+  "acceptance_steps": 3,
+  "local_storage_only_candidate_rejected": true,
+  "browser_contexts_share_records": [
+    "SP-42",
+    "QA-18"
+  ],
+  "records_survive_service_restart_on_another_port": true,
+  "other_project_starts_with_initial_data": true,
+  "acceptance_data_isolated_from_profile": true,
+  "generation_used_a_fixture_model": true
+}

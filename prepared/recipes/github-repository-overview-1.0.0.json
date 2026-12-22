@@ -1,0 +1,81 @@
+{
+  "format": 1,
+  "id": "github-repository-overview",
+  "version": "1.0.0",
+  "title": "查看 GitHub 公开仓库信息",
+  "description": "通过 GitHub REST API 查询公开仓库的描述、地址、默认分支和许可证。",
+  "inputs": {
+    "owner": {
+      "type": "string",
+      "description": "仓库所有者",
+      "maxLength": 100
+    },
+    "repo": {
+      "type": "string",
+      "description": "仓库名",
+      "maxLength": 100
+    }
+  },
+  "commands": [
+    "查看 GitHub「{owner}/{repo}」的仓库信息"
+  ],
+  "steps": [
+    {
+      "id": "repository",
+      "tool": "mcp.github.repos-get-4b1f225947",
+      "schema_sha256": "42b29d80c20c0f897876c73b7cd0c2122c9735747248276816a32f576f2942a8",
+      "arguments": {
+        "owner": {
+          "$input": "owner"
+        },
+        "repo": {
+          "$input": "repo"
+        }
+      }
+    }
+  ],
+  "result": {
+    "repository": {
+      "$step": [
+        "repository",
+        "data",
+        "full_name"
+      ]
+    },
+    "description": {
+      "$step": [
+        "repository",
+        "data",
+        "description"
+      ]
+    },
+    "url": {
+      "$step": [
+        "repository",
+        "data",
+        "html_url"
+      ]
+    },
+    "default_branch": {
+      "$step": [
+        "repository",
+        "data",
+        "default_branch"
+      ]
+    },
+    "visibility": {
+      "$step": [
+        "repository",
+        "data",
+        "visibility"
+      ]
+    },
+    "license": {
+      "$step": [
+        "repository",
+        "data",
+        "license"
+      ]
+    }
+  }
+}

@@ -1,0 +1,24 @@
+[package]
+name = "mocon-plugin-market"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+
+[dependencies]
+anyhow.workspace = true
+base64 = "0.22"
+mocon-harness = { path = "../mocon-harness" }
+mocon-kernel = { path = "../mocon-kernel" }
+mocon-protocol = { path = "../mocon-protocol" }
+mocon-sdk = { path = "../mocon-sdk" }
+ring = "0.17"
+serde.workspace = true
+serde_json.workspace = true
+sha2 = "0.10"
+tokio = { workspace = true, features = ["rt-multi-thread", "time"] }
+toml.workspace = true
+wat = "1"
+
+[dev-dependencies]
+tempfile = "3"

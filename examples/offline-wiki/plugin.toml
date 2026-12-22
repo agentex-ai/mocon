@@ -1,0 +1,9 @@
+version = 1
+kind = "offline-wiki"
+title = "离线 Wiki"
+description = "从本机 Kiwix 文集查找资料并核对原文引用。"
+instructions = "用 wiki_lookup 搜索与问题有关的条目。用 verify_evidence 核对结论和逐字引文，source 使用 wiki_lookup 返回的编号。根据已核对的证据回答，证据不足时说明缺口。"
+
+[wiki]
+base_url = "http://127.0.0.1:8080/"
+book = "replace-with-kiwix-book-name"

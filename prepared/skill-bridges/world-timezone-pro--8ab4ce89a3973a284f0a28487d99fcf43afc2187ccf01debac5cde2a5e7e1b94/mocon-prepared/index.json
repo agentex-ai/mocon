@@ -1,0 +1,20 @@
+{
+  "format": 1,
+  "packages": [
+    {
+      "id": "convert-todays-time",
+      "version": "1.0.0",
+      "path": "packages/convert-todays-time-1.0.0.json",
+      "sha256": "13a0765c5a29be9cc8c92b014345bfd72676c38346b50150a407140b1ce33dee",
+      "description": "Convert a time on today's date in the source zone to another IANA time zone. Returns dated source and target times.",
+      "clock_input": "time"
+    },
+    {
+      "id": "local-time-now",
+      "version": "1.0.0",
+      "path": "packages/local-time-now-1.0.0.json",
+      "sha256": "c9726bf8537a7d5d3fd4eeb8f39752ec9c0fd95b6105c110a8e61ca32c37633d",
+      "description": "Read the current local date and time with its UTC offset for a named IANA time zone."
+    }
+  ]
+}

@@ -1,0 +1,12 @@
+version = 1
+kind = "workflow-webhook"
+
+[[triggers]]
+name = "intake"
+# enabled = false
+token_env = "MOCON_INTAKE_WEBHOOK_TOKEN"
+prompt = "读取本次事件附件，整理事件来源、时间和待办。"
+# workflow = "interactive-table"
+# model = "local"
+# match = { "/type" = "invoice.paid", "/data/approved" = true }
+# queue = true

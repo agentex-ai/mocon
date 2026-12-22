@@ -1,0 +1,22 @@
+cmake_minimum_required(VERSION 3.20)
+project(mocon-valen-worker LANGUAGES CXX)
+
+set(LLAMA_CPP_SOURCE "" CACHE PATH "Local llama.cpp source checkout")
+if(NOT EXISTS "${LLAMA_CPP_SOURCE}/include/llama.h")
+    message(FATAL_ERROR "Set LLAMA_CPP_SOURCE to a llama.cpp source checkout")
+endif()
+
+set(BUILD_SHARED_LIBS OFF CACHE BOOL "Build shared libraries")
+set(CMAKE_MSVC_RUNTIME_LIBRARY "MultiThreaded$<$<CONFIG:Debug>:Debug>" CACHE STRING "MSVC runtime library")
+set(LLAMA_BUILD_COMMON OFF)
+set(LLAMA_BUILD_TESTS OFF)
+set(LLAMA_BUILD_TOOLS OFF)
+set(LLAMA_BUILD_EXAMPLES OFF)
+set(LLAMA_BUILD_SERVER OFF)
+set(LLAMA_BUILD_MTMD OFF)
+add_subdirectory("${LLAMA_CPP_SOURCE}" llama EXCLUDE_FROM_ALL)
+
+add_executable(mocon-valen-worker main.cpp)
+target_compile_features(mocon-valen-worker PRIVATE cxx_std_17)
+target_compile_options(mocon-valen-worker PRIVATE "$<$<CXX_COMPILER_ID:MSVC>:/utf-8>")
+target_link_libraries(mocon-valen-worker PRIVATE llama)

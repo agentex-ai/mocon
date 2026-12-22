@@ -1,0 +1,35 @@
+{
+  "format": 1,
+  "id": "mcp-git-working-tree-status",
+  "version": "1.0.0",
+  "title": "查看 Git 工作区状态",
+  "description": "查看授权 Git 仓库的工作区状态，保留 Git MCP 返回的原文。",
+  "inputs": {
+    "path": {
+      "type": "string",
+      "maxLength": 900,
+      "description": "授权 Git 仓库路径"
+    }
+  },
+  "commands": [
+    "查看 Git「{path}」的状态"
+  ],
+  "steps": [
+    {
+      "id": "status",
+      "tool": "mcp.git.git_status",
+      "schema_sha256": "13741bd1ca0295d5118ce0c152216472fb7f2b8730f721b053a56f4f0c4f27ab",
+      "response": "text",
+      "arguments": {
+        "repo_path": {
+          "$input": "path"
+        }
+      }
+    }
+  ],
+  "result": {
+    "$step": [
+      "status"
+    ]
+  }
+}

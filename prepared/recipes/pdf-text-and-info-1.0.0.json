@@ -1,0 +1,53 @@
+{
+  "format": 1,
+  "id": "pdf-text-and-info",
+  "version": "1.0.0",
+  "title": "提取PDF正文与元数据",
+  "description": "使用固定的 Poppler 合约，读取指定 PDF 文件的正文文本和元数据信息。",
+  "inputs": {
+    "file": {
+      "type": "string",
+      "description": "本地 PDF 目录下的相对文件路径",
+      "maxLength": 500
+    }
+  },
+  "steps": [
+    {
+      "id": "text",
+      "tool": "mcp.pdf.text",
+      "arguments": {
+        "file": {
+          "$input": "file"
+        }
+      },
+      "schema_sha256": "88eb804bcffd00b49218d0d343863b0588683c72c25f77f3be3ae6828ebff45f"
+    },
+    {
+      "id": "info",
+      "tool": "mcp.pdf.info",
+      "arguments": {
+        "file": {
+          "$input": "file"
+        }
+      },
+      "schema_sha256": "e7c0ed59615748aa907343b919f6d3440215d28d60082c781eeba3b979a507d8"
+    }
+  ],
+  "commands": [
+    "提取 PDF「{file}」的正文和信息"
+  ],
+  "result": {
+    "text": {
+      "$step": [
+        "text",
+        "text"
+      ]
+    },
+    "info": {
+      "$step": [
+        "info",
+        "text"
+      ]
+    }
+  }
+}

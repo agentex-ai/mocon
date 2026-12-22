@@ -1,0 +1,130 @@
+{
+  "capability": "mcp.time.convert",
+  "schema_sha256": "34ea7107627001e609f84a28ed9dd148e28024b2936b62682ba17bb2ac86b8f6",
+  "tool": {
+    "annotations": {
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false,
+      "readOnlyHint": true
+    },
+    "description": "Convert time between timezones",
+    "inputSchema": {
+      "properties": {
+        "source_timezone": {
+          "default": "UTC",
+          "description": "Source IANA timezone name (e.g., 'America/New_York', 'Europe/London'). Optional: defaults to the server's local timezone, 'UTC', when omitted.",
+          "title": "Source Timezone",
+          "type": "string"
+        },
+        "target_timezone": {
+          "default": "UTC",
+          "description": "Target IANA timezone name (e.g., 'Asia/Tokyo', 'America/San_Francisco'). Optional: defaults to the server's local timezone, 'UTC', when omitted.",
+          "title": "Target Timezone",
+          "type": "string"
+        },
+        "time": {
+          "description": "Time to convert in 24-hour format (HH:MM)",
+          "title": "Time",
+          "type": "string"
+        }
+      },
+      "required": [
+        "time"
+      ],
+      "title": "convert_timeArguments",
+      "type": "object"
+    },
+    "name": "convert_time",
+    "outputSchema": {
+      "$defs": {
+        "LaterOccurrence": {
+          "description": "The second reading of an ambiguous source time (#5196).",
+          "properties": {
+            "note": {
+              "title": "Note",
+              "type": "string"
+            },
+            "source": {
+              "$ref": "#/$defs/TimeResult"
+            },
+            "target": {
+              "$ref": "#/$defs/TimeResult"
+            },
+            "time_difference": {
+              "title": "Time Difference",
+              "type": "string"
+            }
+          },
+          "required": [
+            "note",
+            "source",
+            "target",
+            "time_difference"
+          ],
+          "title": "LaterOccurrence",
+          "type": "object"
+        },
+        "TimeResult": {
+          "properties": {
+            "datetime": {
+              "title": "Datetime",
+              "type": "string"
+            },
+            "day_of_week": {
+              "title": "Day Of Week",
+              "type": "string"
+            },
+            "is_dst": {
+              "title": "Is Dst",
+              "type": "boolean"
+            },
+            "timezone": {
+              "title": "Timezone",
+              "type": "string"
+            }
+          },
+          "required": [
+            "timezone",
+            "datetime",
+            "day_of_week",
+            "is_dst"
+          ],
+          "title": "TimeResult",
+          "type": "object"
+        }
+      },
+      "properties": {
+        "later_occurrence": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/LaterOccurrence"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Set only when the source time occurs twice on this date because a clock change repeats it (a DST fall-back): the same conversion at its second occurrence. source and target are the first."
+        },
+        "source": {
+          "$ref": "#/$defs/TimeResult"
+        },
+        "target": {
+          "$ref": "#/$defs/TimeResult"
+        },
+        "time_difference": {
+          "title": "Time Difference",
+          "type": "string"
+        }
+      },
+      "required": [
+        "source",
+        "target",
+        "time_difference"
+      ],
+      "title": "TimeConversionResult",
+      "type": "object"
+    }
+  }
+}

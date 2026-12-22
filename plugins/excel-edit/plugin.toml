@@ -1,0 +1,5 @@
+version = 1
+kind = "excel-edit"
+title = "修改 Excel 单元格"
+description = "按工作表名批量填值、清空或填写汇总公式，回读后交付可编辑副本。"
+instructions = "添加一份 .xlsx 文件，输入「把『库存』工作表的 C5:C15 填为 42，D5 填入公式『=SUM(C5:C15)』」。填入公式或文字时用引号括起内容，切换工作表时重新指定名称。"

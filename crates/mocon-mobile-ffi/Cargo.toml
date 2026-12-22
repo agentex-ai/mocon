@@ -1,0 +1,24 @@
+[package]
+name = "mocon-mobile-ffi"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+
+[lib]
+crate-type = ["rlib", "staticlib"]
+
+[dependencies]
+anyhow.workspace = true
+base64 = "0.22"
+mocon-fabric = { path = "../mocon-fabric" }
+mocon-protocol = { path = "../mocon-protocol" }
+reqwest = { version = "0.12", default-features = false, features = ["json", "rustls-tls-native-roots"] }
+rustls = { version = "0.23", default-features = false, features = ["ring", "std", "tls12"] }
+rustls-pki-types = "1.16"
+serde.workspace = true
+serde_json.workspace = true
+sha2 = "0.10"
+subtle = "2.6"
+tokio = { workspace = true, features = ["rt", "time"] }
+url = "2.5"

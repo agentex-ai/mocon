@@ -1,0 +1,11 @@
+{
+  "version": 1,
+  "bindings": {
+    "mcp.weather.current": {
+      "program": "C:/Python311/python.exe",
+      "args": ["-I", "-S", "-X", "utf8", "run.py", "http-get-mcp", "weather-http.json"],
+      "tool": "current_weather",
+      "read_only": true
+    }
+  }
+}

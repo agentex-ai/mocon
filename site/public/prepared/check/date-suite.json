@@ -1,0 +1,192 @@
+{
+  "format": 1,
+  "kind": "date",
+  "quick": [
+    1,
+    4,
+    11
+  ],
+  "before": {
+    "instructions": "---\nname: datefmt-lite\ndescription: Convert and format dates/times with zero external APIs — ISO 8601, Unix epoch, RFC 2822, and timezone conversion using only the local `date` binary and TZ database. Use when you need quick timestamp formatting, epoch conversion, duration arithmetic, or \"what time is it in <city>\" math without network calls.\nmetadata:\n  license: MIT\n---\n\n# datefmt-lite\n\nSmall, dependency-free toolkit for turning one timestamp format into another.\nEverything runs locally through GNU coreutils `date` and the TZ database\n(`/usr/share/zoneinfo`). No curl, no API keys, no network.\n\n## When to use\n\n- Convert between ISO 8601 ↔ Unix epoch ↔ RFC 2822\n- \"What time is 2026-09-06 08:28 GMT+8 in UTC / Los Angeles?\"\n- Add or subtract durations from a date\n- Sanity-check cron expressions against real weekdays\n- Any shell environment where installing a library is overkill\n\n## Prerequisites\n\n- GNU coreutils `date` (Linux default; macOS: `brew install coreutils`,\n  use `gdate` or prefix commands with `g`).\n- TZ database present (`ls /usr/share/zoneinfo` should list regions).\n\n## Core recipes\n\n### 1. Now in common formats\n\n```bash\ndate +%s                       # Unix epoch seconds (handy for logs)\ndate -u +\"%Y-%m-%dT%H:%M:%SZ\"  # ISO 8601 UTC (sortable, unambiguous)\ndate -R                        # RFC 2822 (email/HTTP headers)\n```\n\n### 2. Parse \"ISO string → epoch\"\n\n```bash\ndate -u -d \"2026-09-06T08:28:00+08:00\" +%s      # → 1788654480 (GNU date)\n# Reading an epoch back into a human form:\ndate -u -d \"@1788654480\"                        # → Sun Sep  6 00:28:00 UTC 2026\n```\n\n### 3. Timezone conversion without computing offsets yourself\n\nPick any zone name from `timedatectl list-timezones` or `/usr/share/zoneinfo`.\n\n```bash\n# \"2026-09-06 08:28 GMT+8\" expressed in three other zones:\nTZ=America/Los_Angeles date -d \"2026-09-06 08:28 +0800\"\n# Sat Sep  5 17:28:00 PDT 2026\nTZ=Europe/Berlin         date -d \"2026-09-06 08:28 +0800\"\nTZ=Australia/Sydney      date -d \"2026-09-06 08:28 +0800\"\n```\n\nThe trick: `TZ=... date` re-renders the *same instant* in the target zone,\nso you never add/subtract offsets by hand (DST handled automatically).\n\n### 4. Duration arithmetic\n\n```bash\ndate -d \"2026-09-06 + 45 days\" +%F          # add 45 days  → 2026-10-21\ndate -d \"2026-09-06 08:28 - 3 hours\" +%s    # subtract 3h → epoch\necho $(( $(date -d \"2026-10-01\" +%s) - $(date -d \"2026-09-06\" +%s) ))\n# seconds between two dates (divide by 86400 for days)\n```\n\n### 5. Cron-expression sanity check\n\nBefore scheduling `30 2 * * 1-5`, confirm the weekday names for the run dates:\n\n```bash\nfor d in 2026-09-07 2026-09-08 2026-09-12; do\n  echo \"$d -> $(date -d \"$d\" +%A) $([ \"$(date -d \"$d\" +%u)\" -le 5 ] && echo weekday || echo Weekend)\"\ndone\n```\n\n## Common mistakes to avoid\n\n- **Writing `TZ=Asia/Shanghai date` instead of converting a moment.**\n  That renders *now*, not a timestamp you were holding. Use `date -d \"<ts>\"`.\n- Forgetting `-u` when logging. Local-zone strings in logs sort wrong\n  across DST boundaries and confuse anyone not in your zone.\n- Relying on `%F` alone — always include zone or epoch when persisting.\n\n## Verification one-liner\n\nRound-trip check that your toolchain parses what it emits:\n\n```bash\ne=$(date +%s); iso=$(date -u -d \"@$e\" +\"%Y-%m-%dT%H:%M:%SZ\"); \\\n  back=$(date -u -d \"$iso\" +%s); [ \"$e\" = \"$back\" ] && echo \"OK\"\n```\n\nIf this prints `OK`, your `date` build handles ISO 8601 correctly.\n",
+    "tools": [
+      {
+        "type": "function",
+        "function": {
+          "name": "datefmt_iso_check",
+          "description": "Convert ISO 8601 with an offset into Unix seconds and UTC.",
+          "parameters": {
+            "type": "object",
+            "properties": {
+              "timestamp": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "timestamp"
+            ],
+            "additionalProperties": false
+          }
+        }
+      },
+      {
+        "type": "function",
+        "function": {
+          "name": "datefmt_add_days",
+          "description": "Add signed days to YYYY-MM-DD. Negative days move backward.",
+          "parameters": {
+            "type": "object",
+            "properties": {
+              "day": {
+                "type": "string"
+              },
+              "days": {
+                "type": "integer"
+              }
+            },
+            "required": [
+              "day",
+              "days"
+            ],
+            "additionalProperties": false
+          }
+        }
+      }
+    ]
+  },
+  "after": {
+    "instructions": "日期和时间换算、时区、日期加减与星期核对。执行用户原话。 Call skill_datefmt_request once with {}. The host supplies the original sentence.",
+    "tools": [
+      {
+        "type": "function",
+        "function": {
+          "name": "skill_datefmt_request",
+          "description": "日期和时间换算、时区、日期加减与星期核对。执行用户原话。 宿主传入本轮用户原话。",
+          "parameters": {
+            "type": "object",
+            "properties": {},
+            "required": [],
+            "additionalProperties": false
+          }
+        }
+      }
+    ]
+  },
+  "cases": [
+    {
+      "request": "把 2026-09-15T07:42:00+05:30 换成 Unix 秒，顺便给 UTC 时间",
+      "expected": {
+        "epoch": 1789438320,
+        "utc": "2026-09-15T02:12:00Z"
+      },
+      "verified": {
+        "epoch": 1789438320,
+        "utc": "2026-09-15T02:12:00Z"
+      }
+    },
+    {
+      "request": "想核对 2024-02-29T23:55:00-03:30 对应的 UTC 和时间戳",
+      "expected": {
+        "epoch": 1709263500,
+        "utc": "2024-03-01T03:25:00Z"
+      },
+      "verified": {
+        "epoch": 1709263500,
+        "utc": "2024-03-01T03:25:00Z"
+      }
+    },
+    {
+      "request": "日志里是 1969-12-31T23:59:59Z，转成 epoch 后再换回 UTC",
+      "expected": {
+        "epoch": -1,
+        "utc": "1969-12-31T23:59:59Z"
+      },
+      "verified": {
+        "epoch": -1,
+        "utc": "1969-12-31T23:59:59Z"
+      }
+    },
+    {
+      "request": "ISO 8601 的 2026-09-06T08:28:00+08:00，到底是哪个 Unix 秒和 UTC？",
+      "expected": {
+        "epoch": 1788654480,
+        "utc": "2026-09-06T00:28:00Z"
+      },
+      "verified": {
+        "epoch": 1788654480,
+        "utc": "2026-09-06T00:28:00Z"
+      }
+    },
+    {
+      "request": "2024-03-01 往回数一天是哪天？",
+      "expected": {
+        "day": "2024-02-29"
+      },
+      "verified": {
+        "day": "2024-02-29"
+      }
+    },
+    {
+      "request": "把 2025-12-30 往后推三天",
+      "expected": {
+        "day": "2026-01-02"
+      },
+      "verified": {
+        "day": "2026-01-02"
+      }
+    },
+    {
+      "request": "从 2024-02-28 后延 2 天",
+      "expected": {
+        "day": "2024-03-01"
+      },
+      "verified": {
+        "day": "2024-03-01"
+      }
+    },
+    {
+      "request": "以 2027-01-02 为起点，往前挪三天",
+      "expected": {
+        "day": "2026-12-30"
+      },
+      "verified": {
+        "day": "2026-12-30"
+      }
+    },
+    {
+      "request": "2024-02-29 之后第十天是什么日期？",
+      "expected": {
+        "day": "2024-03-10"
+      },
+      "verified": {
+        "day": "2024-03-10"
+      }
+    },
+    {
+      "request": "从 2026-01-01 倒推十五天",
+      "expected": {
+        "day": "2025-12-17"
+      },
+      "verified": {
+        "day": "2025-12-17"
+      }
+    },
+    {
+      "request": "What date is 3 days before 2030-03-01?",
+      "expected": {
+        "day": "2030-02-26"
+      },
+      "verified": {
+        "day": "2030-02-26"
+      }
+    },
+    {
+      "request": "起点是 2026-05-01，算一下二十一天之后",
+      "expected": {
+        "day": "2026-05-22"
+      },
+      "verified": {
+        "day": "2026-05-22"
+      }
+    }
+  ]
+}

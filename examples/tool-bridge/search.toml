@@ -1,0 +1,22 @@
+name = "search_by_command"
+target = "mocon-web-search/search"
+description = "搜索公开资料，返回结果和来源链接。"
+example = "搜索验收期限，最多5条"
+patterns = ["搜索{query}，最多{limit}条", "查找{query}，最多{limit}条"]
+required = ["query", "limit", "locale"]
+
+[fixed]
+locale = "zh-CN"
+
+[fields.query]
+type = "string"
+max_bytes = 2000
+
+[fields.limit]
+type = "integer"
+minimum = 1
+maximum = 10
+
+[fields.locale]
+type = "string"
+enum = ["zh-CN"]

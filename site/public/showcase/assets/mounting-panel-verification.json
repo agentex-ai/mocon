@@ -1,0 +1,39 @@
+{
+  "width_mm": 100.0,
+  "height_mm": 60.0,
+  "pcb_thickness_mm": 1.6,
+  "corner_radius_mm": 5,
+  "window_mm": {
+    "width": 18,
+    "height": 16,
+    "left": 64,
+    "bottom": 22
+  },
+  "non_plated_holes": {
+    "diameter_mm": 3.2,
+    "count": 4,
+    "inset_mm": 7
+  },
+  "requests": [
+    "请帮我生成矩形板 DXF：100×60 mm，圆角半径 5 mm，四角孔直径 3.2 mm，孔中心距边 7 mm，矩形开窗 18×16 mm，开窗距左边 64 mm，开窗距下边 22 mm",
+    "生成 KiCad 板框：100×60 mm，板厚 1.6 mm，圆角半径 5 mm，四角孔直径 3.2 mm，孔中心距边 7 mm，矩形开窗 18×16 mm，开窗距左边 64 mm，开窗距下边 22 mm"
+  ],
+  "librecad_print_scale": "1:1",
+  "kicad_version": "10.0.5",
+  "drc_violations": 0,
+  "edge_cuts_segment_and_arc_match": true,
+  "rejected_tangency": true,
+  "project": "Mocon Home Node - LAN panel",
+  "annotation_layers": {
+    "dxf": "ANNOTATIONS",
+    "kicad": "Dwgs.User"
+  },
+  "edge_equal_to_cli_before_annotations": true,
+  "geometry_unchanged_after_annotations": true,
+  "sha256": {
+    "mounting-panel.dxf": "d537a384bec39ab87f193fcd17d25168f1697de94422ebc134ce9f3d417d7869",
+    "mounting-panel.kicad_pcb": "87116b687d75de0da6f985f4eeefc2122b6b62ab8b5ec9f4fde9fbab50aef4ca",
+    "mounting-panel-1-to-1.pdf": "7c7c95f8b0806a91d400f6f3cb16024f950ac313ec869d31a98d586122a35c47",
+    "mounting-panel.webp": "5e98450d18cce73689a78b94a00c2e7865fada8ce6c7316e7b573d284f57415c"
+  }
+}

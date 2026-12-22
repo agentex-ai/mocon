@@ -1,0 +1,44 @@
+[
+  {
+    "name": "note.txt",
+    "command": "列出目录「sample」的内容",
+    "inputs": {
+      "path": "sample"
+    },
+    "calls": [
+      {
+        "tool": "mcp.filesystem.list_directory",
+        "arguments": {
+          "path": "sample"
+        },
+        "returns": {
+          "content": "[FILE] note.txt"
+        }
+      }
+    ],
+    "result": {
+      "content": "[FILE] note.txt"
+    }
+  },
+  {
+    "name": "receipt.txt",
+    "command": "列出目录「测试 资料」的内容",
+    "inputs": {
+      "path": "测试 资料"
+    },
+    "calls": [
+      {
+        "tool": "mcp.filesystem.list_directory",
+        "arguments": {
+          "path": "测试 资料"
+        },
+        "returns": {
+          "content": "[FILE] receipt.txt"
+        }
+      }
+    ],
+    "result": {
+      "content": "[FILE] receipt.txt"
+    }
+  }
+]

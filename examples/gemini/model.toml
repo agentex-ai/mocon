@@ -1,0 +1,11 @@
+version = 1
+title = "Gemini GenerateContent"
+protocol = "gemini"
+base_url = "https://generativelanguage.googleapis.com/v1beta"
+location = "cloud"
+api_key_env = "GEMINI_API_KEY"
+
+[models.flash]
+model = "gemini-3-flash-preview"
+tools = true
+vision = true

@@ -1,0 +1,713 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <title>Mocon 墨宫手机端 · 已连 Agentex 家庭 AI 中枢 (:9527)</title>
+  <style>
+    :root {
+      --bg: #08120f;
+      --card: #10211c;
+      --border: #1e3c32;
+      --ink: #eaf7f1;
+      --note: #8fb4a4;
+      --accent: #53d796;
+      --accent-ink: #04150d;
+      --danger: #f06d6d;
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    body {
+      margin: 0; padding: env(safe-area-inset-top, 14px) 16px env(safe-area-inset-bottom, 24px);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg); color: var(--ink); line-height: 1.45;
+    }
+    .hdr { display: flex; align-items: center; justify-content: space-between; padding: 10px 0 14px; }
+    .brand { font-size: 19px; font-weight: 700; letter-spacing: 0.2px; }
+    .badge {
+      font-size: 12px; padding: 4px 10px; border-radius: 999px;
+      background: #142c24; border: 1px solid var(--border); color: var(--accent);
+    }
+    .card {
+      background: var(--card); border: 1px solid var(--border); border-radius: 18px;
+      padding: 16px; margin-bottom: 14px;
+    }
+    h2 { margin: 0 0 6px; font-size: 17px; }
+    p.sub { margin: 0 0 12px; font-size: 13px; color: var(--note); }
+    input, textarea {
+      width: 100%; background: #091511; color: var(--ink); border: 1px solid var(--border);
+      border-radius: 12px; padding: 12px 14px; font-size: 16px; margin-bottom: 10px; outline: none;
+    }
+    input.code-input {
+      text-align: center; font-size: 24px; font-weight: 700; letter-spacing: 4px;
+    }
+    button {
+      width: 100%; border: none; border-radius: 14px; padding: 13px 16px;
+      font-size: 15px; font-weight: 600; cursor: pointer; margin-bottom: 8px;
+    }
+    button.primary { background: var(--accent); color: var(--accent-ink); }
+    button.secondary { background: #163027; color: var(--ink); border: 1px solid var(--border); }
+    button.danger { background: #38181b; color: #ffb3b3; border: 1px solid #69282e; }
+    .row { display: flex; gap: 8px; }
+    .row > button { flex: 1; margin-bottom: 0; }
+    .phrase {
+      text-align: center; font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 22px; font-weight: 700; color: var(--accent); padding: 12px;
+      background: #091612; border-radius: 12px; border: 1px dashed var(--border); margin: 10px 0;
+    }
+    .item {
+      padding: 12px; border-radius: 12px; background: #0a1713; border: 1px solid var(--border);
+      margin-bottom: 10px;
+    }
+    .item-title { font-weight: 600; font-size: 15px; margin-bottom: 4px; }
+    .item-meta { font-size: 12px; color: var(--note); margin-bottom: 8px; word-break: break-all; }
+    .reply {
+      white-space: pre-wrap; font-size: 14px; color: #d5efe3; background: #0d1d18;
+      padding: 10px 12px; border-radius: 10px; margin-top: 8px;
+    }
+    .status { font-size: 13px; color: #ffd479; margin: 6px 0 10px; min-height: 18px; }
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+  <div class="hdr">
+    <div class="brand">墨宫 Mocon · Agentex 中枢</div>
+    <div id="conn-badge" class="badge">Unpaired</div>
+  </div>
+  <div id="status-bar" class="status"></div>
+
+  <!-- Pairing Panel -->
+  <div id="pair-panel">
+    <div class="card">
+      <h2>免扫码 6 位短码配对</h2>
+      <p class="sub">输入家庭 NAS / 桌面节点上的 6 位配对码，完成 X25519 前向保密与 TLS 证书指纹静默钉扎。</p>
+      <input id="dev-name" type="text" placeholder="设备名称" />
+      <input id="short-code" class="code-input" type="tel" maxlength="7" placeholder="482-915" />
+      <button class="primary" onclick="pairWithShortCode()">6 位短码安全连接</button>
+    </div>
+
+    <div class="card">
+      <h2>同网免输码 · 一键敲门入网</h2>
+      <p class="sub">无需输入任何数字，向集群发起敲门请求，在任意已配对手机/电脑上核对双词短语一键放行。</p>
+      <button id="btn-knock" class="secondary" onclick="startPeerKnock()">发起一键敲门 (Peer Knock)</button>
+      <div id="knock-wait" class="hidden">
+        <div id="knock-phrase" class="phrase">---</div>
+        <p class="sub" style="text-align:center;margin-bottom:0;">请在已配对设备上确认上述视觉短语并点击「批准」…</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Connected Workspace Panel -->
+  <div id="work-panel" class="hidden">
+    <div class="card">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+        <h2 style="margin:0;">哨兵审批 · 取证 · 预算告警</h2>
+        <button class="secondary" style="width:auto;padding:6px 12px;margin:0;font-size:12px;" onclick="refreshWorkspace()">刷新</button>
+      </div>
+      <div id="inbox-list"><p class="sub" style="margin:0;">暂无待办审批、端侧取证或预算告警</p></div>
+    </div>
+
+    <div class="card">
+      <h2>语音闪念与共享工作区任务</h2>
+      <textarea id="task-prompt" rows="3" placeholder="点击语音闪念口述指令，或输入跨端协作 / 私有知识库检索任务…"></textarea>
+      <div class="row">
+        <button id="btn-voice" class="secondary" onclick="toggleVoiceCapture()">🎙️ 语音闪念</button>
+        <button class="primary" onclick="submitSharedRun()">发送至家庭 BYOC 节点</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>端侧小模型算力入池 (On-Device Worker)</h2>
+      <p class="sub">将本机 NPU / MLX / MediaPipe 小模型注册进个人 BYOC 零边际成本算力池（手机反向拉取队列，免端口入站）。</p>
+      <input id="edge-model-id" type="text" value="gemma-3-4b-npu" placeholder="端侧模型 ID (例如 gemma-3-4b-npu / qwen2.5-3b-mlx)" />
+      <button class="secondary" onclick="registerEdgeWorker()">一键注册本机端侧算力</button>
+    </div>
+
+    <div class="card">
+      <h2>共享会话记录</h2>
+      <div id="tasks-list"></div>
+    </div>
+
+    <div class="card">
+      <h2>已钉扎节点凭据</h2>
+      <div id="cred-meta" class="item-meta"></div>
+      <button class="danger" onclick="unpairDevice()">解除本机配对</button>
+    </div>
+  </div>
+
+<script>
+const STORAGE_KEY = "mocon_byoc_mobile_cred_v1";
+const P25519 = (1n << 255n) - 19n;
+const P1305 = (1n << 130n) - 5n;
+
+function setStatus(msg) { document.getElementById("status-bar").textContent = msg || ""; }
+function defaultDeviceName() {
+  const ua = navigator.userAgent || "";
+  if (/iPhone/.test(ua)) return "iPhone Safari";
+  if (/iPad/.test(ua)) return "iPad Safari";
+  if (/Android/.test(ua)) return "Android Browser";
+  return "Mobile Web Client";
+}
+document.getElementById("dev-name").value = defaultDeviceName();
+
+function b64urlEncode(bytes) {
+  let bin = "";
+  for (let i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
+  return btoa(bin).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+}
+function b64urlDecode(str) {
+  let s = str.replace(/-/g, "+").replace(/_/g, "/");
+  while (s.length % 4) s += "=";
+  const bin = atob(s);
+  const out = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
+  return out;
+}
+function hexEncode(bytes) {
+  return Array.from(bytes).map(b => b.toString(16).padStart(2, "0")).join("");
+}
+function utf8(s) { return new TextEncoder().encode(s); }
+
+// --- Pure-JS RFC 7748 X25519 (BigInt) ---
+function modP(a) { const r = a % P25519; return r < 0n ? r + P25519 : r; }
+function modPowP(base, exp) {
+  let res = 1n, b = modP(base), e = exp;
+  while (e > 0n) {
+    if (e & 1n) res = (res * b) % P25519;
+    b = (b * b) % P25519;
+    e >>= 1n;
+  }
+  return res;
+}
+function x25519(scalarBytes, uBytes) {
+  const k = new Uint8Array(scalarBytes);
+  k[0] &= 248; k[31] &= 127; k[31] |= 64;
+  const uArr = new Uint8Array(uBytes);
+  uArr[31] &= 127;
+  let kBig = 0n, u = 0n;
+  for (let i = 0; i < 32; i++) {
+    kBig |= BigInt(k[i]) << (8n * BigInt(i));
+    u |= BigInt(uArr[i]) << (8n * BigInt(i));
+  }
+  let x1 = u, x2 = 1n, z2 = 0n, x3 = u, z3 = 1n, swap = 0n;
+  for (let t = 254n; t >= 0n; t--) {
+    const kt = (kBig >> t) & 1n;
+    swap ^= kt;
+    if (swap) { [x2, x3] = [x3, x2]; [z2, z3] = [z3, z2]; }
+    swap = kt;
+    const A = modP(x2 + z2), AA = modP(A * A);
+    const B = modP(x2 - z2), BB = modP(B * B);
+    const E = modP(AA - BB);
+    const C = modP(x3 + z3), D = modP(x3 - z3);
+    const DA = modP(D * A), CB = modP(C * B);
+    x3 = modP((DA + CB) * (DA + CB));
+    z3 = modP(x1 * modP((DA - CB) * (DA - CB)));
+    x2 = modP(AA * BB);
+    z2 = modP(E * modP(AA + 121665n * E));
+  }
+  if (swap) { [x2, x3] = [x3, x2]; [z2, z3] = [z3, z2]; }
+  const res = modP(x2 * modPowP(z2, P25519 - 2n));
+  const out = new Uint8Array(32);
+  for (let i = 0; i < 32; i++) out[i] = Number((res >> (8n * BigInt(i))) & 0xffn);
+  return out;
+}
+function generateX25519Keypair() {
+  const priv = new Uint8Array(32);
+  crypto.getRandomValues(priv);
+  const base9 = new Uint8Array(32); base9[0] = 9;
+  const pub = x25519(priv, base9);
+  return { priv, pub };
+}
+
+// --- Pure-JS RFC 8439 ChaCha20-Poly1305 Open ---
+function rotl32(v, c) { return ((v << c) | (v >>> (32 - c))) >>> 0; }
+function qr(s, a, b, c, d) {
+  s[a] = (s[a] + s[b]) >>> 0; s[d] = rotl32(s[d] ^ s[a], 16);
+  s[c] = (s[c] + s[d]) >>> 0; s[b] = rotl32(s[b] ^ s[c], 12);
+  s[a] = (s[a] + s[b]) >>> 0; s[d] = rotl32(s[d] ^ s[a], 8);
+  s[c] = (s[c] + s[d]) >>> 0; s[b] = rotl32(s[b] ^ s[c], 7);
+}
+function chacha20Block(key32, counter, nonce12) {
+  const st = new Uint32Array(16);
+  st[0] = 0x61707865; st[1] = 0x3320646e; st[2] = 0x79622d32; st[3] = 0x6b206574;
+  const kv = new DataView(key32.buffer, key32.byteOffset, 32);
+  for (let i = 0; i < 8; i++) st[4 + i] = kv.getUint32(i * 4, true);
+  st[12] = counter >>> 0;
+  const nv = new DataView(nonce12.buffer, nonce12.byteOffset, 12);
+  for (let i = 0; i < 3; i++) st[13 + i] = nv.getUint32(i * 4, true);
+  const w = new Uint32Array(st);
+  for (let i = 0; i < 10; i++) {
+    qr(w,0,4,8,12); qr(w,1,5,9,13); qr(w,2,6,10,14); qr(w,3,7,11,15);
+    qr(w,0,5,10,15); qr(w,1,6,11,12); qr(w,2,7,8,13); qr(w,3,4,9,14);
+  }
+  const out = new Uint8Array(64);
+  const ov = new DataView(out.buffer);
+  for (let i = 0; i < 16; i++) ov.setUint32(i * 4, (w[i] + st[i]) >>> 0, true);
+  return out;
+}
+function poly1305Mac(otk32, macData) {
+  let r = 0n, s = 0n;
+  for (let i = 0; i < 16; i++) {
+    r |= BigInt(otk32[i]) << (8n * BigInt(i));
+    s |= BigInt(otk32[16 + i]) << (8n * BigInt(i));
+  }
+  r &= 0x0ffffffc0ffffffc0ffffffc0fffffffn;
+  let acc = 0n;
+  for (let off = 0; off < macData.length; off += 16) {
+    const chunk = macData.subarray(off, Math.min(off + 16, macData.length));
+    let n = 0n;
+    for (let i = 0; i < chunk.length; i++) n |= BigInt(chunk[i]) << (8n * BigInt(i));
+    n += 1n << (8n * BigInt(chunk.length));
+    acc = ((acc + n) * r) % P1305;
+  }
+  const tagBig = (acc + s) & ((1n << 128n) - 1n);
+  const tag = new Uint8Array(16);
+  for (let i = 0; i < 16; i++) tag[i] = Number((tagBig >> (8n * BigInt(i))) & 0xffn);
+  return tag;
+}
+function chacha20Poly1305Open(key32, nonce12, aad, sealed) {
+  if (sealed.length < 16) throw new Error("Ciphertext too short");
+  const ct = sealed.subarray(0, sealed.length - 16);
+  const tag = sealed.subarray(sealed.length - 16);
+  const otk = chacha20Block(key32, 0, nonce12).subarray(0, 32);
+  const pad16 = len => (16 - (len % 16)) % 16;
+  const macBuf = new Uint8Array(aad.length + pad16(aad.length) + ct.length + pad16(ct.length) + 16);
+  macBuf.set(aad, 0);
+  let pos = aad.length + pad16(aad.length);
+  macBuf.set(ct, pos);
+  pos += ct.length + pad16(ct.length);
+  const lv = new DataView(macBuf.buffer, pos, 16);
+  lv.setUint32(0, aad.length >>> 0, true);
+  lv.setUint32(8, ct.length >>> 0, true);
+  const expected = poly1305Mac(otk, macBuf);
+  let diff = 0;
+  for (let i = 0; i < 16; i++) diff |= expected[i] ^ tag[i];
+  if (diff !== 0) throw new Error("AEAD verification failed (wrong code or certificate mismatch)");
+  const pt = new Uint8Array(ct.length);
+  for (let off = 0, blk = 1; off < ct.length; off += 64, blk++) {
+    const ks = chacha20Block(key32, blk, nonce12);
+    const n = Math.min(64, ct.length - off);
+    for (let i = 0; i < n; i++) pt[off + i] = ct[off + i] ^ ks[i];
+  }
+  return new TextDecoder().decode(pt);
+}
+
+// --- WebCrypto SHA-256 / HMAC-SHA256 / PBKDF2 / HKDF ---
+async function sha256Hex(str) {
+  const buf = await crypto.subtle.digest("SHA-256", utf8(str));
+  return hexEncode(new Uint8Array(buf));
+}
+async function hmacSha256(keyBytes, msgBytes) {
+  const k = await crypto.subtle.importKey("raw", keyBytes, { name: "HMAC", hash: "SHA-256" }, false, ["sign"]);
+  return new Uint8Array(await crypto.subtle.sign("HMAC", k, msgBytes));
+}
+async function pbkdf2SasKey(digits, clientNonce) {
+  const baseKey = await crypto.subtle.importKey("raw", utf8(digits), "PBKDF2", false, ["deriveBits"]);
+  const bits = await crypto.subtle.deriveBits(
+    { name: "PBKDF2", hash: "SHA-256", salt: utf8("mocon-sas-pbkdf2-v1|" + clientNonce), iterations: 60000 },
+    baseKey, 256
+  );
+  return new Uint8Array(bits);
+}
+async function hkdfSha256(saltBytes, ikmBytes, infoStr) {
+  const prk = await hmacSha256(saltBytes, ikmBytes);
+  const info = utf8(infoStr);
+  const msg = new Uint8Array(info.length + 1);
+  msg.set(info, 0); msg[info.length] = 1;
+  return await hmacSha256(prk, msg);
+}
+
+async function fetchHubHello() {
+  const r = await fetch("/v1/pair/hello");
+  return await r.json();
+}
+
+async function pairWithShortCode() {
+  try {
+    const raw = document.getElementById("short-code").value.replace(/[\s-]/g, "");
+    if (!/^\d{6}$/.test(raw)) { setStatus("请输入 6 位数字配对短码"); return; }
+    const displayName = document.getElementById("dev-name").value.trim() || defaultDeviceName();
+    setStatus("正在执行 X25519 + 60,000 轮 PBKDF2 信道绑定握手…");
+
+    const hello = await fetchHubHello();
+    const fp = hello.hub_cert_fingerprint || "";
+    const channelMode = (location.protocol === "https:" && fp) ? "tls-x509" : "relay-e2ee";
+    const channelLabel = channelMode === "tls-x509" ? ("tls-x509|" + fp) : "relay-e2ee";
+
+    const rnd = new Uint8Array(16); crypto.getRandomValues(rnd);
+    const clientNonce = "scn_" + b64urlEncode(rnd);
+    const kp = generateX25519Keypair();
+    const clientPkB64 = b64urlEncode(kp.pub);
+    const rendezvousTag = await sha256Hex("mocon-rendezvous-tag-v1|" + raw);
+    const sasKey = await pbkdf2SasKey(raw, clientNonce);
+    const proofMsg = `mocon-sas-client-v1|${channelLabel}|${clientNonce}|${clientPkB64}|${displayName}`;
+    const proofHex = hexEncode(await hmacSha256(sasKey, utf8(proofMsg)));
+
+    const resp = await fetch("/v1/pair/short-code", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        rendezvous_tag: rendezvousTag,
+        client_nonce: clientNonce,
+        client_x25519_pk_b64: clientPkB64,
+        channel_mode: channelMode,
+        client_proof_hmac_hex: proofHex,
+        display_name: displayName,
+        role: "mobile-ios",
+        capabilities: ["mobile-web", "hitl-approver", "camera", "microphone", "on-device-npu"]
+      })
+    });
+    const body = await resp.json();
+    if (!resp.ok) throw new Error(body.error || ("HTTP " + resp.status));
+
+    const hubPk = b64urlDecode(body.hub_x25519_pk_b64);
+    const ecdh = x25519(kp.priv, hubPk);
+    const ikm = new Uint8Array(64); ikm.set(ecdh, 0); ikm.set(sasKey, 32);
+    const aeadKey = await hkdfSha256(utf8(clientNonce), ikm, "mocon-sas-x25519-aead-v1");
+    const aad = utf8(`mocon-sas-seal-v1|${channelLabel}|${clientNonce}`);
+    const plain = chacha20Poly1305Open(aeadKey, b64urlDecode(body.nonce_b64), aad, b64urlDecode(body.ciphertext_b64));
+    const secret = JSON.parse(plain);
+    if (channelMode === "tls-x509" && secret.hub_cert_fingerprint !== fp) {
+      throw new Error("TLS X.509 fingerprint mismatch!");
+    }
+    saveCredential(secret);
+    setStatus("6 位短码配对成功，已自动钉扎节点 X.509 指纹！");
+    enterWorkspace();
+  } catch (e) {
+    setStatus("配对失败: " + (e.message || e));
+  }
+}
+
+let knockTimer = null;
+async function startPeerKnock() {
+  try {
+    const displayName = document.getElementById("dev-name").value.trim() || defaultDeviceName();
+    const hello = await fetchHubHello();
+    const fp = hello.hub_cert_fingerprint || "";
+    const channelMode = (location.protocol === "https:" && fp) ? "tls-x509" : "relay-e2ee";
+    const channelLabel = channelMode === "tls-x509" ? ("tls-x509|" + fp) : "relay-e2ee";
+    const kp = generateX25519Keypair();
+    const clientPkB64 = b64urlEncode(kp.pub);
+
+    const resp = await fetch("/v1/pair/knock", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        client_x25519_pk_b64: clientPkB64,
+        channel_mode: channelMode,
+        display_name: displayName,
+        role: "mobile-ios",
+        capabilities: ["mobile-web", "hitl-approver", "camera", "microphone", "on-device-npu"]
+      })
+    });
+    const ticket = await resp.json();
+    if (!resp.ok) throw new Error(ticket.error || ("HTTP " + resp.status));
+
+    document.getElementById("knock-wait").classList.remove("hidden");
+    document.getElementById("knock-phrase").textContent = ticket.visual_phrase;
+    setStatus("敲门请求已发送，等待同伴设备一键批准…");
+
+    if (knockTimer) clearInterval(knockTimer);
+    knockTimer = setInterval(async () => {
+      try {
+        const pr = await fetch("/v1/pair/knock/" + encodeURIComponent(ticket.knock_id));
+        const st = await pr.json();
+        if (st.status === "approved") {
+          clearInterval(knockTimer);
+          const ecdh = x25519(kp.priv, b64urlDecode(st.sealed.hub_x25519_pk_b64));
+          const aeadKey = await hkdfSha256(
+            utf8(`${channelLabel}|${ticket.knock_id}`), ecdh, "mocon-knock-x25519-aead-v1"
+          );
+          const aad = utf8(`mocon-knock-seal-v1|${channelLabel}|${ticket.knock_id}`);
+          const plain = chacha20Poly1305Open(
+            aeadKey, b64urlDecode(st.sealed.nonce_b64), aad, b64urlDecode(st.sealed.ciphertext_b64)
+          );
+          const secret = JSON.parse(plain);
+          saveCredential(secret);
+          setStatus("已获同伴设备 (" + st.decided_by_device_id + ") 一键放行！");
+          enterWorkspace();
+        } else if (st.status === "denied") {
+          clearInterval(knockTimer);
+          setStatus("敲门请求已被拒绝");
+        }
+      } catch (_) {}
+    }, 1500);
+  } catch (e) {
+    setStatus("敲门失败: " + (e.message || e));
+  }
+}
+
+function saveCredential(secret) {
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(secret));
+}
+function loadCredential() {
+  try { return JSON.parse(localStorage.getItem(STORAGE_KEY) || "null"); } catch (_) { return null; }
+}
+function unpairDevice() {
+  localStorage.removeItem(STORAGE_KEY);
+  location.reload();
+}
+
+async function authedFetch(path, opts = {}) {
+  const cred = loadCredential();
+  if (!cred) throw new Error("Not paired");
+  const headers = Object.assign({ "Authorization": "Bearer " + cred.device_bearer_token }, opts.headers || {});
+  return await fetch(path, Object.assign({}, opts, { headers }));
+}
+
+async function enterWorkspace() {
+  const cred = loadCredential();
+  if (!cred) return;
+  document.getElementById("pair-panel").classList.add("hidden");
+  document.getElementById("work-panel").classList.remove("hidden");
+  document.getElementById("conn-badge").textContent = cred.device_id;
+  document.getElementById("cred-meta").textContent =
+    `Device: ${cred.device_id} · Cluster: ${cred.cluster_id}\nPinned X.509: ${cred.hub_cert_fingerprint}`;
+  await refreshWorkspace();
+}
+
+async function refreshWorkspace() {
+  try {
+    const ir = await authedFetch("/v1/mobile/inbox");
+    if (ir.status === 401) { unpairDevice(); return; }
+    const inbox = await ir.json();
+    const box = document.getElementById("inbox-list");
+    const items = [];
+    for (const k of (inbox.pending_device_knocks || [])) {
+      items.push(`<div class="item">
+        <div class="item-title">新设备敲门: ${escapeHtml(k.display_name)}</div>
+        <div class="phrase" style="font-size:18px;padding:8px;">${escapeHtml(k.visual_phrase)}</div>
+        <div class="row">
+          <button class="primary" onclick="decideKnock('${k.knock_id}', true)">批准入网</button>
+          <button class="danger" onclick="decideKnock('${k.knock_id}', false)">拒绝</button>
+        </div>
+      </div>`);
+    }
+    for (const a of (inbox.pending_approvals || [])) {
+      items.push(`<div class="item">
+        <div class="item-title">HITL 审批 #${a.id}: ${escapeHtml(a.action || "高风险操作")}</div>
+        <div class="item-meta">${escapeHtml(a.reason || "")}</div>
+        <div class="row">
+          <button class="primary" onclick="decideApproval(${a.id}, true)">批准执行</button>
+          <button class="danger" onclick="decideApproval(${a.id}, false)">拦截</button>
+        </div>
+      </div>`);
+    }
+    for (const c of (inbox.device_capture_tickets || [])) {
+      const mod = escapeHtml(c.capture_modality || "camera");
+      const rid = escapeHtml(c.run_id);
+      items.push(`<div class="item">
+        <div class="item-title">📸 端侧感知取证 (${mod}): ${escapeHtml(c.title || rid)}</div>
+        <div class="item-meta">${escapeHtml(c.prompt || "请使用手机相机/麦克风采集现场证据并回传")} · Run: ${rid}</div>
+        <input id="cap-file-${rid}" type="file" accept="image/*,audio/*" capture="environment" />
+        <input id="cap-note-${rid}" type="text" placeholder="补充现场说明 / 备注…" />
+        <button class="primary" onclick="submitDeviceCapture('${rid}', '${mod}')">回传取证并恢复 3A 租约运行</button>
+      </div>`);
+    }
+    for (const b of (inbox.budget_alerts || []).slice(-5).reverse()) {
+      const spentUsd = ((b.spent_micros || 0) / 1000000).toFixed(2);
+      const capUsd = ((b.budget_micros || 0) / 1000000).toFixed(2);
+      const borderCol = b.level === "circuit-breaker" ? "#69282e" : "var(--border)";
+      items.push(`<div class="item" style="border-color:${borderCol};">
+        <div class="item-title">💰 预算阈值哨兵 (${escapeHtml(b.level || "warning")}): ${escapeHtml(b.label || b.key_id)}</div>
+        <div class="item-meta">${escapeHtml(b.window || "daily")} 预算已用 ${escapeHtml(b.utilization_percent)}% ($${spentUsd} / $${capUsd})</div>
+      </div>`);
+    }
+    box.innerHTML = items.length ? items.join("") : '<p class="sub" style="margin:0;">暂无待办审批、端侧取证或预算告警</p>';
+
+    const tr = await authedFetch("/v1/tasks");
+    const tdata = await tr.json();
+    const tbox = document.getElementById("tasks-list");
+    const tasks = tdata.tasks || [];
+    if (!tasks.length) {
+      tbox.innerHTML = '<p class="sub" style="margin:0;">暂无共享任务，可在上方直接发起第一条任务。</p>';
+    } else {
+      tbox.innerHTML = tasks.map(t => `<div class="item">
+        <div class="item-title">${escapeHtml(t.title)}</div>
+        <div class="item-meta">ID: ${t.id}</div>
+        ${t.latest_reply ? `<div class="reply">${escapeHtml(t.latest_reply)}</div>` : ""}
+      </div>`).join("");
+    }
+  } catch (e) {
+    setStatus("同步异常: " + (e.message || e));
+  }
+}
+
+async function decideKnock(knockId, approve) {
+  await authedFetch("/v1/mobile/respond", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ knock_id: knockId, approve })
+  });
+  setStatus(approve ? "已批准新设备入网" : "已拒绝敲门请求");
+  await refreshWorkspace();
+}
+
+async function decideApproval(id, approve) {
+  await authedFetch("/v1/mobile/respond", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ approval_id: id, approve })
+  });
+  setStatus(approve ? "已批准操作 #" + id : "已拦截操作 #" + id);
+  await refreshWorkspace();
+}
+
+async function submitDeviceCapture(runId, modality) {
+  try {
+    const fileEl = document.getElementById("cap-file-" + runId);
+    const noteEl = document.getElementById("cap-note-" + runId);
+    const note = noteEl ? noteEl.value.trim() : "";
+    const file = fileEl && fileEl.files && fileEl.files[0] ? fileEl.files[0] : null;
+    let blobSha256 = null;
+    let fileName = null;
+    let sizeBytes = 0;
+
+    if (file) {
+      setStatus("正在分片上传加密取证媒体至家庭 CAS 存储…");
+      const rawBuf = new Uint8Array(await file.arrayBuffer());
+      const digestBuf = await crypto.subtle.digest("SHA-256", rawBuf);
+      blobSha256 = hexEncode(new Uint8Array(digestBuf));
+      fileName = file.name || ("capture-" + Date.now());
+      sizeBytes = rawBuf.length;
+      const rnd = new Uint8Array(8); crypto.getRandomValues(rnd);
+      const uploadId = "cap_" + b64urlEncode(rnd);
+
+      const initResp = await authedFetch("/v1/workspace/upload/init", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          upload_id: uploadId,
+          file_name: fileName,
+          mime_type: file.type || "application/octet-stream",
+          total_bytes: sizeBytes,
+          expected_sha256: blobSha256,
+          run_id: runId
+        })
+      });
+      if (!initResp.ok) throw new Error("CAS upload init failed");
+
+      const CHUNK = 256 * 1024;
+      for (let off = 0; off < rawBuf.length; off += CHUNK) {
+        const slice = rawBuf.subarray(off, Math.min(off + CHUNK, rawBuf.length));
+        const cr = await authedFetch("/v1/workspace/upload/" + encodeURIComponent(uploadId) + "/chunk", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ offset: off, chunk_b64: b64urlEncode(slice) })
+        });
+        if (!cr.ok) throw new Error("CAS upload chunk failed at offset " + off);
+      }
+      const fin = await authedFetch("/v1/workspace/upload/" + encodeURIComponent(uploadId) + "/complete", {
+        method: "POST"
+      });
+      if (!fin.ok) throw new Error("CAS upload finalize failed");
+    }
+
+    const r = await authedFetch("/v1/mobile/respond", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        run_id: runId,
+        capture_payload: {
+          modality,
+          note,
+          file_name: fileName,
+          size_bytes: sizeBytes,
+          blob_sha256: blobSha256
+        }
+      })
+    });
+    const body = await r.json();
+    if (!r.ok) throw new Error(body.error || ("HTTP " + r.status));
+    setStatus("取证回传成功，3A 跨端运行 #" + runId + " 已恢复执行！");
+    await refreshWorkspace();
+  } catch (e) {
+    setStatus("取证回传失败: " + (e.message || e));
+  }
+}
+
+let activeSpeechRec = null;
+function toggleVoiceCapture() {
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if (!SR) {
+    setStatus("当前浏览器未开启 Web Speech 语音转写，请使用系统输入法麦克风");
+    document.getElementById("task-prompt").focus();
+    return;
+  }
+  const btn = document.getElementById("btn-voice");
+  if (activeSpeechRec) {
+    activeSpeechRec.stop();
+    activeSpeechRec = null;
+    btn.textContent = "🎙️ 语音闪念";
+    return;
+  }
+  const rec = new SR();
+  rec.lang = "zh-CN";
+  rec.interimResults = false;
+  rec.maxAlternatives = 1;
+  activeSpeechRec = rec;
+  btn.textContent = "⏹️ 停止录音";
+  setStatus("正在聆听语音闪念…");
+  rec.onresult = ev => {
+    const text = ev.results && ev.results[0] && ev.results[0][0] ? ev.results[0][0].transcript : "";
+    if (text) {
+      const box = document.getElementById("task-prompt");
+      box.value = box.value ? (box.value + " " + text) : text;
+      setStatus("语音已转写，点击发送即可投递至家庭 BYOC 节点");
+    }
+  };
+  rec.onerror = ev => { setStatus("语音识别提示: " + (ev.error || "未知错误")); };
+  rec.onend = () => { activeSpeechRec = null; btn.textContent = "🎙️ 语音闪念"; };
+  rec.start();
+}
+
+async function registerEdgeWorker() {
+  try {
+    const modelId = document.getElementById("edge-model-id").value.trim();
+    if (!modelId) { setStatus("请输入要暴露入池的端侧小模型 ID"); return; }
+    const r = await authedFetch("/v1/mobile/compute/register", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        model_id: modelId,
+        context_window: 16384,
+        vision: true
+      })
+    });
+    const body = await r.json();
+    if (!r.ok) throw new Error(body.error || ("HTTP " + r.status));
+    setStatus("端侧小模型 (" + modelId + ") 已加入 Tier-1 零成本算力池！");
+  } catch (e) {
+    setStatus("注册端侧算力失败: " + (e.message || e));
+  }
+}
+
+async function submitSharedRun() {
+  const input = document.getElementById("task-prompt");
+  const prompt = input.value.trim();
+  if (!prompt) return;
+  setStatus("正在提交至家庭 BYOC 节点…");
+  const r = await authedFetch("/v1/runs", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ prompt, generic: true })
+  });
+  const body = await r.json();
+  if (!r.ok) { setStatus("提交失败: " + (body.error || r.status)); return; }
+  input.value = "";
+  setStatus("任务已完成并同步至全部已配对设备！");
+  await refreshWorkspace();
+}
+
+function escapeHtml(s) {
+  return String(s || "").replace(/[&<>"']/g, c => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c]));
+}
+
+if (loadCredential()) {
+  enterWorkspace();
+  setInterval(() => { if (loadCredential()) refreshWorkspace(); }, 5000);
+}
+</script>
+</body>
+</html>

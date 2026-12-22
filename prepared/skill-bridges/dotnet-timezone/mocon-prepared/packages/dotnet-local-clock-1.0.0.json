@@ -1,0 +1,31 @@
+{
+  "format": 1,
+  "id": "dotnet-local-clock",
+  "version": "1.0.0",
+  "title": "指定时区的现在时间",
+  "description": "查询指定 IANA 时区此刻的本地 ISO 时间及 UTC 偏移。",
+  "inputs": {
+    "timezone": {
+      "type": "string",
+      "maxLength": 64
+    }
+  },
+  "steps": [
+    {
+      "id": "read",
+      "tool": "mcp.time.now",
+      "arguments": {
+        "timezone": {
+          "$input": "timezone"
+        }
+      },
+      "schema_sha256": "7824c327c36296dc9c93b5387f2c77bcac21605da1d8636c5b9cfca4102edc73"
+    }
+  ],
+  "result": {
+    "$step": [
+      "read",
+      "datetime"
+    ]
+  }
+}

@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#081c20">
+  <meta name="description" content="搜索 50 份原始设备验收资料，在网页中定位原文，并下载共享台账项目。">
+  <title>设备交接资料 · 墨宫成果展</title>
+  <link rel="icon" href="../assets/mocon-logo.webp" type="image/webp">
+  <link rel="stylesheet" href="../showcase.css">
+  <link rel="stylesheet" href="../scenes.css">
+  <script defer src="../showcase.js"></script>
+</head>
+<body>
+  <a class="skip" href="#content">跳到交接资料</a>
+  <header class="site-header">
+    <nav class="shell scene-nav" aria-label="交接资料导航">
+      <a class="brand" href="/"><img src="../assets/mocon-logo.webp" width="34" height="34" alt="">墨宫</a>
+      <a href="../#cases">返回成果展</a>
+    </nav>
+  </header>
+  <main class="shell scene-body" id="content">
+    <header class="scene-lead">
+      <h1>交接资料，找到原文</h1>
+      <p>把 50 份验收资料汇成可离线打开的知识库，再用共享台账接着登记设备。下面可以直接搜索并打开来源。</p>
+    </header>
+    <section class="case" id="search" aria-labelledby="search-title">
+      <div class="case-copy">
+        <h2 id="search-title">从编号查到第 2 行</h2>
+        <p>在搜索框输入 <code>LIBRARY-49</code>，打开搜索结果，核对《记录49.txt》里的原文。</p>
+        <div class="actions">
+          <a class="button primary" href="../assets/equipment-library.html">全屏打开知识库</a>
+          <a class="text-link" href="../assets/equipment-library.html" download>下载离线 HTML</a>
+          <a class="text-link" href="../assets/knowledge-verification.json">查看离线验收</a>
+        </div>
+      </div>
+      <iframe class="demo-frame" src="../assets/equipment-library.html" title="可搜索的设备验收知识库" sandbox="allow-scripts allow-forms"></iframe>
+    </section>
+    <section class="case" id="register" aria-labelledby="register-title">
+      <div class="case-copy">
+        <h2 id="register-title">两端共用同一份台账</h2>
+        <p>录屏演示在一个浏览器登记设备，另一个浏览器马上查到同一条记录。把项目 ZIP 导入墨宫后，可以继续录入和筛选。</p>
+        <div class="actions"><a class="button primary" href="../assets/equipment-ledger.zip" download>下载台账项目 ZIP</a><a class="text-link" href="../assets/equipment-ledger-verification.json">查看共享验收</a></div>
+      </div>
+      <video class="ledger-video" width="1280" height="720" controls playsinline preload="none" poster="../assets/equipment-ledger.webp" aria-label="两个浏览器登记并回读设备台账的实测录屏">
+        <source src="../assets/equipment-ledger.mp4" type="video/mp4">
+        <a href="../assets/equipment-ledger.mp4" download>下载台账录屏</a>
+      </video>
+    </section>
+  </main>
+  <footer class="site-footer"><div class="shell"><a class="brand" href="../">成果展</a><a href="../office/">查看办公文档样件</a></div></footer>
+</body>
+</html>

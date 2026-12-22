@@ -1,0 +1,5 @@
+version = 1
+title = "项目验收示例"
+revision = "v1"
+workflows = ["draft", "multi-source-research"]
+files = ["acceptance.md"]

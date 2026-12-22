@@ -1,0 +1,40 @@
+{
+  "format": 1,
+  "id": "huggingface-model-info",
+  "version": "1.0.0",
+  "title": "查询 Hugging Face 模型信息",
+  "description": "使用 Hugging Face MCP 工具获取指定公共模型的详细信息。",
+  "inputs": {
+    "model": {
+      "type": "string",
+      "maxLength": 160
+    }
+  },
+  "commands": [
+    "查看 Hugging Face 模型「{model}」的信息"
+  ],
+  "steps": [
+    {
+      "id": "details",
+      "tool": "mcp.hf.hub_repo_details",
+      "response": "text",
+      "arguments": {
+        "repo_ids": [
+          {
+            "$input": "model"
+          }
+        ],
+        "repo_type": "model",
+        "operations": [
+          "overview"
+        ]
+      },
+      "schema_sha256": "d5a3ba4fe4867cca5ece00eb7fc607a31a9e25f15110564e4b85bf17cc01fe95"
+    }
+  ],
+  "result": {
+    "$step": [
+      "details"
+    ]
+  }
+}

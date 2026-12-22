@@ -1,0 +1,425 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="墨宫是一款会话数据由你掌管的 AI 助手。会话保存在你自己的手机、电脑、NAS 或服务器上，配对设备可以从同一会话接着做。">
+  <meta name="theme-color" content="#ffffff">
+  <title>墨宫 Mocon · 会话由你掌管的 AI 助手</title>
+  <link rel="canonical" href="https://mocon.cc/">
+  <link rel="alternate" hreflang="zh-CN" href="https://mocon.cc/">
+  <link rel="alternate" hreflang="en" href="https://mocon.cc/en/">
+  <link rel="alternate" hreflang="x-default" href="https://mocon.cc/">
+  <link rel="icon" type="image/png" href="/media/mocon-logo.png">
+  <link rel="stylesheet" href="/styles.css">
+  <script src="/home.js" defer></script>
+</head>
+<body class="home">
+  <a class="skip" href="#main">跳到正文</a>
+  <header class="header">
+    <div class="shell header-inner">
+      <a class="brand" href="/" aria-label="墨宫首页">
+        <img src="/media/mocon-logo.png" alt="" width="38" height="38">
+        墨宫
+      </a>
+      <nav aria-label="主导航">
+        <a href="#scenarios">应用场景</a>
+        <a href="#handoff-demo">跨设备协同</a>
+        <a href="#optimizations">核心优化</a>
+        <a href="#start">开始使用</a>
+      </nav>
+      <div class="header-links">
+        <button type="button" class="theme-toggle" data-theme-toggle aria-label="切换深色或浅色外观" title="切换外观">
+          <svg class="icon-moon" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M20.5 14.5A8.5 8.5 0 0 1 9.5 3.5a8.5 8.5 0 1 0 11 11z" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          <svg class="icon-sun" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="4" stroke="currentColor" stroke-width="1.9"/><path d="M12 2.8v2.2M12 19v2.2M4.9 4.9l1.6 1.6M17.5 17.5l1.6 1.6M2.8 12H5M19 12h2.2M4.9 19.1l1.6-1.6M17.5 6.5l1.6-1.6" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></svg>
+        </button>
+        <a href="/en/" lang="en" hreflang="en">English</a>
+        <a class="header-cta" href="#start">免费下载</a>
+      </div>
+    </div>
+  </header>
+  <main id="main">
+    <section class="hero">
+      <div class="shell hero-inner">
+        <div class="hero-copy">
+          <p class="hero-eyebrow">本地优先 · 边云协同 · 随时跨设备接管</p>
+          <h1>AI 对话，<wbr>存在<span class="hero-accent-word" data-rotate-words="你自己的设备上|你的手机与电脑里|你的家庭 NAS 中|你的私有服务器上" aria-live="polite">你自己的设备上</span><span class="punctuation">。</span></h1>
+          <p class="intro">只用手机时，对话和附件就存在手机里。配对后，墨宫默认打开共享工作区，由你选的电脑、NAS 或服务器保存其中的对话和附件。换台已配对的设备，也能接着做。</p>
+          <nav class="downloads" aria-label="体验墨宫">
+            <div class="download-picker" data-download-picker>
+              <a class="button button-split-main" data-download-primary href="/downloads/Mocon-0.1.0-windows-amd64-setup.exe" download>下载 Windows x64</a>
+              <button type="button" class="button-split-toggle" data-download-toggle aria-label="选择其他平台安装包" aria-expanded="false">
+                <svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M5 7.5L10 12.5L15 7.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              </button>
+              <div class="download-menu" data-download-menu hidden>
+                <a href="/downloads/Mocon-0.1.0-windows-amd64-setup.exe" download data-platform="windows" data-primary-label="下载 Windows x64" data-caption="Windows 10 及以上 (x64) · 预览版"><span>Windows x64</span><small>.exe</small></a>
+                <a href="/downloads/Mocon-0.1.0-macos-arm64.dmg" download data-platform="macos" data-primary-label="下载 macOS（Apple 芯片）" data-caption="macOS Apple Silicon · 预览版"><span>macOS（Apple 芯片）</span><small>.dmg</small></a>
+                <a href="/downloads/mocon-android-preview-arm64.apk" download data-platform="android" data-primary-label="下载 Android 预览版" data-caption="Android 8.0+ (ARM64) · 预览版"><span>Android 预览版</span><small>.apk</small></a>
+              </div>
+            </div>
+            <a class="button button-secondary" href="#handoff-demo">看设备怎么接力</a>
+          </nav>
+          <p class="platform-caption" data-platform-caption>Windows 10 及以上 (x64) · 预览版</p>
+          <p class="download-note">预览版 · <a href="#start">查看安装说明</a> · <a href="#scenarios">看实际交付</a></p>
+        </div>
+
+        <div class="hero-workbench-wrap">
+          <div class="hero-float hero-float--tl">
+            <strong>数据不出门</strong>
+            <span>会话存放在你自己的设备</span>
+          </div>
+          <div class="hero-float hero-float--tr">
+            <strong>一句话调用</strong>
+            <span>2B 模型首轮通过率 90%</span>
+          </div>
+          <div class="hero-float hero-float--bl">
+            <strong>跨设备接力</strong>
+            <span>手机发起 · 电脑执行</span>
+          </div>
+          <div class="hero-float hero-float--br">
+            <strong>LongMemEval 97.6%</strong>
+            <span>488/500 题混合召回命中</span>
+          </div>
+
+          <div class="hero-workbench" data-workbench>
+            <div class="wb-topbar">
+              <div class="wb-devices" role="group" aria-label="切换工作区设备">
+                <button type="button" class="wb-device is-active" aria-pressed="true" data-wb-device data-wb-path="workspace://home-pc/mocon-project" data-wb-status="家庭电脑已接管 · 共享工作区同步中">电脑 · 共享工作区</button>
+                <button type="button" class="wb-device" aria-pressed="false" data-wb-device data-wb-path="local://android-phone/chats" data-wb-status="手机本地模式 · 对话与附件存于本机">手机 · 本地存储</button>
+                <button type="button" class="wb-device" aria-pressed="false" data-wb-device data-wb-path="ssh://home-nas/team-vault" data-wb-status="家庭 NAS 在线 · 团队设备台账已挂载">家庭 NAS · 在线</button>
+              </div>
+              <span class="wb-path" data-wb-path>workspace://home-pc/mocon-project</span>
+            </div>
+            <div class="wb-body">
+              <div class="wb-chat">
+                <div class="wb-msg wb-msg-user" data-wb-prompt>把《沿着潮线》短片做一下调色对比，并生成墨宫家庭节点机箱的 3D 装配预览。</div>
+                <div class="wb-msg wb-msg-ai">
+                  <div class="wb-ai-meta" data-wb-status>家庭电脑已接管 · 共享工作区同步中</div>
+                  <div class="wb-deliverable">
+                    <div>
+                      <div data-wb-answer>已完成海岸短片调色对比与家庭节点机箱 3D 装配模型，可在成果展中直接播放短片、拖动拆解 3D 模型或下载 STEP 原件。</div>
+                      <div class="wb-deliverable-actions">
+                        <a href="/showcase/#film" data-wb-link>播放短片与调色对比 →</a>
+                        <a href="/showcase/#mechanical" data-wb-link-2>查看 3D 机箱模型 →</a>
+                      </div>
+                    </div>
+                    <img class="wb-deliverable-thumb" data-wb-thumb src="/showcase/assets/tide-poster.webp" alt="《沿着潮线》短片航拍画面" width="1280" height="720" decoding="async">
+                  </div>
+                </div>
+              </div>
+              <div class="wb-tasks" role="group" aria-label="切换场景交付预览">
+                <span class="wb-tasks-label">切换场景：</span>
+                <button type="button" class="wb-task-chip is-active" aria-pressed="true" data-wb-task
+                  data-wb-prompt="把《沿着潮线》短片做一下调色对比，并生成墨宫家庭节点机箱的 3D 装配预览。"
+                  data-wb-task-status="影像与设计 · 已生成短片与 3D 装配体"
+                  data-wb-answer="已完成海岸短片调色对比与家庭节点机箱 3D 装配模型，可在成果展中直接播放短片、拖动拆解 3D 模型或下载 STEP 原件。"
+                  data-wb-thumb="/showcase/assets/tide-poster.webp"
+                  data-wb-thumb-alt="《沿着潮线》短片航拍画面"
+                  data-wb-link="/showcase/#film"
+                  data-wb-link-text="播放短片与调色对比 →"
+                  data-wb-link-2="/showcase/#mechanical"
+                  data-wb-link-2-text="查看 3D 机箱模型 →">影像与设计</button>
+                <button type="button" class="wb-task-chip" aria-pressed="false" data-wb-task
+                  data-wb-prompt="分别生成三维太阳系、海边骑车的鹈鹕以及可联机对战的贪吃蛇网页，并完成自动验收。"
+                  data-wb-task-status="编程与网页 · 3 个项目均通过浏览器验收"
+                  data-wb-answer="三个前端/联机项目已生成并保存源码与实录，可直接在成果展中展开交互试玩或下载完整工程。"
+                  data-wb-thumb="/showcase/assets/pelican-preview.webp"
+                  data-wb-thumb-alt="海边骑自行车的三维鹈鹕"
+                  data-wb-link="/showcase/#software"
+                  data-wb-link-text="打开编程成果与源码 →"
+                  data-wb-link-2=""
+                  data-wb-link-2-text="">编程与网页</button>
+                <button type="button" class="wb-task-chip" aria-pressed="false" data-wb-task
+                  data-wb-prompt="从 50 份离线设备验收资料里定位原文段落，并同步更新团队共用的设备台账。"
+                  data-wb-task-status="知识库与共享平台 · 本地混合检索完成"
+                  data-wb-answer="已从 50 份验收资料中定位原文并附带引用页码，团队成员可在共享设备台账中查看同一份记录。"
+                  data-wb-thumb="/showcase/assets/library-screen.webp"
+                  data-wb-thumb-alt="离线设备验收资料库检索界面"
+                  data-wb-link="/showcase/#library"
+                  data-wb-link-text="试搜 50 份资料库 →"
+                  data-wb-link-2="/showcase/#platform"
+                  data-wb-link-2-text="查看共享台账 →">知识库与共享</button>
+                <button type="button" class="wb-task-chip" aria-pressed="false" data-wb-task
+                  data-wb-prompt="整理墨宫产品介绍 PPT、上手手册、跨设备接力验收表和演练日程。"
+                  data-wb-task-status="办公、日程与分析 · 文档与报告已就绪"
+                  data-wb-answer="已生成产品介绍演示文稿、表格验收单、演练日程与深度分析报告，支持在线预览或直接下载原件。"
+                  data-wb-thumb="/showcase/assets/mocon-product-overview.webp"
+                  data-wb-thumb-alt="墨宫产品介绍演示文稿封面"
+                  data-wb-link="/showcase/#documents"
+                  data-wb-link-text="查看上手资料与 PPT →"
+                  data-wb-link-2="/showcase/#research"
+                  data-wb-link-2-text="查看分析报告 →">办公与分析</button>
+                <button type="button" class="wb-task-chip" aria-pressed="false" data-wb-task
+                  data-wb-prompt="打开授权网页完成核验并保存操作回执，同时从视频中提取字幕和关键画面。"
+                  data-wb-task-status="电脑与网页操作 · 已留存操作回执与字幕"
+                  data-wb-answer="已按授权边界完成网页操作并保存完整截图回执，同步导出带时间轴的字幕与关键帧画面。"
+                  data-wb-thumb="/showcase/assets/web-action.webp"
+                  data-wb-thumb-alt="浏览器操作回执保存的网页截图"
+                  data-wb-link="/showcase/#computer"
+                  data-wb-link-text="查看操作回执 →"
+                  data-wb-link-2="/showcase/#media-extraction"
+                  data-wb-link-2-text="查看字幕与截帧 →">电脑与网页</button>
+                <button type="button" class="wb-task-chip" aria-pressed="false" data-wb-task
+                  data-wb-prompt="对照历史行情调整均线与手续费参数，运行回测并导出逐笔模拟成交订单。"
+                  data-wb-task-status="投资复盘与模拟交易 · 回测曲线已更新"
+                  data-wb-answer="已完成历史价格对比与均线策略回测，可在线调整参数、查看收益率曲线并导出逐笔模拟成交明细。"
+                  data-wb-thumb="/showcase/assets/investment-review.webp"
+                  data-wb-thumb-alt="投资复盘样件的历史价格对比曲线"
+                  data-wb-link="/showcase/#review"
+                  data-wb-link-text="打开投资复盘 →"
+                  data-wb-link-2="/showcase/#strategy"
+                  data-wb-link-2-text="运行策略回测 →">投资复盘</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="shell examples scenario-overview" id="scenarios" aria-labelledby="scenarios-title" data-reveal>
+      <div class="examples-intro">
+        <div><h2 id="scenarios-title">用墨宫完成哪些任务</h2>
+          <p>按任务打开样件，试运行、播放或下载原件。</p>
+          <div class="scene-filters" data-scene-filters role="group" aria-label="筛选应用场景">
+            <button type="button" class="scene-filter-btn is-active" aria-pressed="true" data-scene-filter="all">全部场景</button>
+            <button type="button" class="scene-filter-btn" aria-pressed="false" data-scene-filter="film">影像与设计</button>
+            <button type="button" class="scene-filter-btn" aria-pressed="false" data-scene-filter="software">编程与网页</button>
+            <button type="button" class="scene-filter-btn" aria-pressed="false" data-scene-filter="knowledge">知识库与共享</button>
+            <button type="button" class="scene-filter-btn" aria-pressed="false" data-scene-filter="office">办公与分析</button>
+            <button type="button" class="scene-filter-btn" aria-pressed="false" data-scene-filter="computer">电脑与网页</button>
+            <button type="button" class="scene-filter-btn" aria-pressed="false" data-scene-filter="investing">投资复盘</button>
+          </div>
+        </div>
+        <a class="button button-secondary" href="/showcase/">浏览全部场景</a>
+      </div>
+      <dl class="scenes">
+        <div class="scene-feature scene-feature--film" data-scene-cat="film">
+          <dt class="scene-title">影像与设计</dt>
+          <dd class="scene-visual"><img src="/showcase/assets/tide-poster.webp" alt="《沿着潮线》短片中海浪拍打礁石的航拍画面" width="1280" height="720" loading="lazy" decoding="async"></dd>
+          <dd class="scene-detail">
+            <p>播放海岸短片、比较调色，或旋转、拆解墨宫家庭节点机箱的 3D 装配模型。</p>
+            <div class="scene-links">
+              <a href="/showcase/#film">播放短片</a><a href="/showcase/#grading">比较调色</a><a href="/showcase/#mechanical">查看 3D 机箱</a>
+            </div>
+          </dd>
+        </div>
+        <div class="scene-feature scene-feature--software" data-scene-cat="software">
+          <dt class="scene-title">编程与网页</dt>
+          <dd class="scene-visual"><img src="/showcase/assets/pelican-preview.webp" alt="海边骑自行车的三维鹈鹕" width="960" height="600" loading="lazy" decoding="async"></dd>
+          <dd class="scene-detail">
+            <p>探索三维太阳系，观察鹈鹕骑车，观看联网贪吃蛇实战。三个项目均可下载。</p>
+            <div class="scene-links"><a href="/showcase/#software">打开编程成果</a></div>
+          </dd>
+        </div>
+        <div data-scene-cat="knowledge">
+          <dt class="scene-title">知识库与共享平台</dt>
+          <dd class="scene-visual"><img src="/showcase/assets/library-screen.webp" alt="离线设备验收资料库检索界面" width="1160" height="700" loading="lazy" decoding="async"></dd>
+          <dd class="scene-detail">
+            <p>从 50 份验收资料中定位原文，或让团队共用一份设备台账。</p>
+            <div class="scene-links"><a href="/showcase/#library">试搜资料库</a><a href="/showcase/#platform">查看共享台账</a></div>
+          </dd>
+        </div>
+        <div data-scene-cat="office">
+          <dt class="scene-title">办公、日程与分析</dt>
+          <dd class="scene-visual"><img src="/showcase/assets/mocon-product-overview.webp" alt="墨宫产品介绍演示文稿的封面" width="960" height="540" loading="lazy" decoding="async"></dd>
+          <dd class="scene-detail">
+            <p>打开墨宫产品介绍和上手手册，下载接力验收表和演练日程。</p>
+            <div class="scene-links">
+              <a href="/media/mocon-product-overview-zh-CN.pptx" download>下载产品介绍</a><a href="/showcase/#documents">上手资料</a><a href="/showcase/#schedule">演练日程</a><a href="/showcase/#research">分析报告</a>
+            </div>
+          </dd>
+        </div>
+        <div data-scene-cat="computer">
+          <dt class="scene-title">电脑与网页操作</dt>
+          <dd class="scene-visual"><img src="/showcase/assets/web-action.webp" alt="浏览器操作回执中保存的 IANA 网页截图" width="1024" height="680" loading="lazy" decoding="async"></dd>
+          <dd class="scene-detail">
+            <p>操作授权的应用或网页，回看操作回执，或导出字幕和画面。</p>
+            <div class="scene-links"><a href="/showcase/#computer">查看操作回执</a><a href="/showcase/#media-extraction">查看字幕与截帧</a></div>
+          </dd>
+        </div>
+        <div data-scene-cat="investing">
+          <dt class="scene-title">投资复盘与模拟交易</dt>
+          <dd class="scene-visual"><img src="/showcase/assets/investment-review.webp" alt="投资复盘样件的历史价格对比曲线" width="520" height="271" loading="lazy" decoding="async"></dd>
+          <dd class="scene-detail">
+            <p>对照历史行情，调整均线和成本，导出逐笔模拟成交。</p>
+            <div class="scene-links"><a href="/showcase/#review">打开投资复盘</a><a href="/showcase/#strategy">运行回测</a><a href="/showcase/#paper-orders">查看模拟订单</a></div>
+          </dd>
+        </div>
+      </dl>
+    </section>
+
+    <section class="optimizations" id="optimizations" aria-labelledby="optimizations-title">
+      <div class="shell">
+        <h2 id="optimizations-title">墨宫的核心优化</h2>
+        <div class="optimization-grid">
+          <section class="one-sentence" id="one-sentence" aria-labelledby="one-sentence-title">
+            <h3 id="one-sentence-title">一句话调用</h3>
+            <p>模型把用户的原话交给 Skill，由工具提取仓库、状态和排序等查询条件。</p>
+            <p class="call-bench-context" id="call-bench-context"><strong>首轮通过率</strong> · 20 条带历史干扰的中文仓储查询</p>
+            <div class="call-bench" aria-describedby="call-bench-context">
+              <figure class="call-bench-panel">
+                <figcaption><strong>Qwen3.5-0.8B</strong> <small>复核计分</small></figcaption>
+                <dl class="call-pair">
+                  <div><dt>多字段</dt><dd><div class="call-bar" style="--rate: 25%"><strong>25%</strong></div></dd></div>
+                  <div><dt>一句话</dt><dd><div class="call-bar call-after" style="--rate: 75%"><strong>75%</strong></div></dd></div>
+                </dl>
+              </figure>
+              <figure class="call-bench-panel">
+                <figcaption><strong>Qwen3.5-2B</strong> <small>初次计分</small></figcaption>
+                <dl class="call-pair">
+                  <div><dt>多字段</dt><dd><div class="call-bar" style="--rate: 60%"><strong>60%</strong></div></dd></div>
+                  <div><dt>一句话</dt><dd><div class="call-bar call-after" style="--rate: 90%"><strong>90%</strong></div></dd></div>
+                </dl>
+              </figure>
+            </div>
+            <p class="call-bench-note">复核将列出所有选项视为不限。按此口径，2B 的多字段通过率为 65%。 <a href="/showcase/assets/interface-comparison-source.txt">查看复核数据</a></p>
+            <div class="one-sentence-links">
+              <a class="button" href="/prepared/#skill-wrap">改写现有 Skill</a>
+              <a class="button button-secondary" href="/prepared/#check">试跑 Skill 对照</a>
+            </div>
+          </section>
+          <section class="memory-bench" id="memory-bench" aria-labelledby="memory-bench-title">
+            <div class="memory-heading">
+              <h3 id="memory-bench-title">记忆召回率</h3>
+              <p>LongMemEval-s 全部 500 题。前五条结果命中任一标注会话即得分。</p>
+            </div>
+            <div class="memory-plots">
+              <article class="memory-result memory-current">
+                <h4>墨宫</h4>
+                <strong class="memory-score">97.6%</strong>
+                <div class="memory-bar" style="--rate: 97.6%" aria-hidden="true"></div>
+                <p>488/500 题命中。对最多 500 字符的工作流记忆使用混合召回。</p>
+                <a href="/benchmarks/longmemeval.json" download>下载逐题结果</a>
+              </article>
+              <article class="memory-result">
+                <h4>MemPalace</h4>
+                <strong class="memory-score">96.6%</strong>
+                <div class="memory-bar" style="--rate: 96.6%" aria-hidden="true"></div>
+                <p>483/500 题命中。公开成绩采用会话原文的语义检索。</p>
+                <a href="https://github.com/MemPalace/mempalace/blob/v3.12.0/README.md#benchmarks">查看 MemPalace 公开评测</a>
+              </article>
+            </div>
+          </section>
+          <section class="bento-privacy" aria-labelledby="bento-privacy-title" data-reveal>
+            <div class="bento-privacy-head">
+              <h3 id="bento-privacy-title">本地优先 · 边云协同 · 模型按需切换</h3>
+              <p>数据留在你掌控的设备上，计算按任务灵活调度。</p>
+            </div>
+            <div class="bento-pillars">
+              <div class="bento-pillar">
+                <strong>会话与附件归你所有</strong>
+                <p>手机单独使用时存于本地；配对电脑、NAS 或服务器后，默认写入你指定的共享工作区，不绑定第三方云盘。</p>
+              </div>
+              <div class="bento-pillar">
+                <strong>按工作区与目录授权</strong>
+                <p>任务只读取当前授权工作区内的文件与操作回执，电脑、手机、服务器之间接着同一条对话继续推进。</p>
+              </div>
+              <div class="bento-pillar">
+                <strong>本机与云端模型自由组合</strong>
+                <p>小模型本地即可高命中调用 Skill（2B 首轮 90%），复杂任务也可按需切换云端大模型。</p>
+              </div>
+            </div>
+          </section>
+        </div>
+      </div>
+    </section>
+
+    <section class="mobile-demo" id="handoff-demo" aria-labelledby="handoff-demo-title" data-reveal>
+      <div class="shell split">
+        <div>
+          <h2 id="handoff-demo-title">设备是怎么配对和接力的？</h2>
+          <p>墨宫支持边云协同。在手机上打开「切换设备」，即可通过局域网自动发现、扫码、6 位配对码或手动配对链接快速连上你的电脑、NAS 或服务器。</p>
+          <p>配对后，在顶部「手机本地」与「我的电脑」之间一键切换，就能把端侧对话与共享工作区无缝衔接。</p>
+          <p>演示使用 Android 真机（Pixel 7 Pro）录制。</p>
+        </div>
+        <div class="demo-frame mobile-recording">
+          <video controls playsinline preload="none" poster="/media/handoff-demo.webp" width="720" height="1560" aria-label="墨宫的 PC、Server 和手机接管录屏">
+            <source src="/media/handoff-demo.mp4" type="video/mp4">
+            <a href="/media/handoff-demo.mp4">打开跨设备协同录屏</a>
+          </video>
+        </div>
+      </div>
+    </section>
+
+    <section class="mobile-demo" id="android-demo" aria-labelledby="android-demo-title" data-reveal>
+      <div class="shell split">
+        <div>
+          <h2 id="android-demo-title">在手机上打开历史任务，接着做</h2>
+          <p>打开手机本机工作区里由本地模型生成的家庭节点部署评审清单，点左下角「+」查看附件与工作流，并在原对话里接着追问。</p>
+          <p><a href="/media/android-screens.webp">查看界面截图</a></p>
+        </div>
+        <div class="demo-frame mobile-recording">
+          <video controls playsinline preload="none" poster="/media/android-demo-poster.webp" width="720" height="1560" aria-label="墨宫 Android 会话录屏">
+            <source src="/media/android-demo.mp4" type="video/mp4">
+            <a href="/media/android-demo.mp4">打开 Android 录屏</a>
+          </video>
+        </div>
+      </div>
+    </section>
+
+    <section class="purpose" id="workspace" aria-labelledby="purpose-title" data-reveal>
+      <div class="shell">
+        <h2 id="purpose-title">换一台设备，接着做</h2>
+        <p>本机会话留在当前设备，共享会话由你选的家庭节点保管。换到另一台已连接的设备，打开原来的对话就能继续。</p>
+        <p class="privacy">你可以用本机模型，也可以按需要选择云端模型。使用云端模型时，本次提交的内容和模型读取到的附件内容会发给你设置的服务。</p>
+        <div class="continuity-grid">
+          <article class="continuity-card">
+            <span class="continuity-tag">桌面端</span>
+            <h3>Windows &amp; macOS</h3>
+            <p>作为主力工作站读写本地代码、文档与 3D 样件，同时可开启「连接设备」生成配对邀请。</p>
+          </article>
+          <article class="continuity-card">
+            <span class="continuity-tag">移动端</span>
+            <h3>Android 手机版</h3>
+            <p>单机独立可用；扫码加入共享工作区后，随时查看评审清单、拍照验收并把任务交给电脑。</p>
+          </article>
+          <article class="continuity-card">
+            <span class="continuity-tag">家庭节点</span>
+            <h3>NAS / 自有服务器</h3>
+            <p>7×24 小时保管共享对话与附件，让多台终端随时接力，执行耗时测试与构建任务。</p>
+          </article>
+        </div>
+        <div class="app-stage" aria-hidden="true">
+          <span></span>
+          <span></span>
+          <span></span>
+          <span></span>
+          <span></span>
+          <span></span>
+          <span></span>
+          <span></span>
+          <img src="/media/mocon-logo.png" width="512" height="512" alt="">
+          <div class="confetti"></div>
+        </div>
+        <details class="start">
+          <summary class="button">开始使用</summary>
+          <div class="start-content" id="start">
+            <ol>
+              <li>下载适合你的预览版。
+                <ul>
+                  <li><a href="/downloads/Mocon-0.1.0-windows-amd64-setup.exe" download>Windows x64</a>。适用于 Windows 10 或更高版本。安装包未签名。</li>
+                  <li><a href="/downloads/Mocon-0.1.0-macos-arm64.dmg" download>macOS（Apple 芯片）</a>。打开 DMG，将 Mocon 拖到「应用程序」。安装包尚未公证。</li>
+                  <li><a href="/downloads/mocon-android-preview-arm64.apk" download>Android</a>。适用于 Android 8.0 及以上的 ARM64 手机。</li>
+                </ul>
+              </li>
+              <li>打开墨宫（Mocon）。首次在电脑上使用时，先点「配置模型」，连接模型后在任务输入框发送第一条消息。</li>
+              <li>要在手机和电脑之间接力，先在电脑上打开「连接设备」，再用手机扫码加入。</li>
+            </ol>
+            <p class="download-note" id="iphone-install">iPhone 版正在开发。</p>
+          </div>
+        </details>
+      </div>
+    </section>
+  </main>
+  <footer class="shell footer">
+    <span>墨宫 · 跨设备 AI 助手</span>
+    <div class="footer-links">
+      <a href="#one-sentence">一句话调用</a>
+      <a href="/en/" lang="en" hreflang="en">English</a>
+      <a href="https://github.com/agentex-ai/mocon">开源项目</a>
+      <a href="https://github.com/agentex-ai/mocon/blob/main/LICENSE">MIT 许可证</a>
+    </div>
+    <div class="footer-wordmark" aria-hidden="true">MOCON</div>
+  </footer>
+</body>
+</html>

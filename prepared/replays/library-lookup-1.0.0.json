@@ -1,0 +1,35 @@
+[
+  {
+    "name": "查出后按原始引用回查",
+    "inputs": {"keyword": "验收期限"},
+    "calls": [
+      {
+        "tool": "mocon.library.search",
+        "arguments": {"keyword": "验收期限", "limit": 3},
+        "returns": {"hits": [{"citation": "mocon-library:13/1/2"}], "truncated": false}
+      },
+      {
+        "tool": "mocon.library.source",
+        "arguments": {"citation": "mocon-library:13/1/2"},
+        "returns": {"citation": "mocon-library:13/1/2", "name": "验收清单.txt", "line": 2, "text": "验收期限是周五。"}
+      }
+    ],
+    "result": {
+      "keyword": "验收期限",
+      "sources": [{"citation": "mocon-library:13/1/2", "name": "验收清单.txt", "line": 2, "text": "验收期限是周五。"}],
+      "truncated": false
+    }
+  },
+  {
+    "name": "无命中时不读取任何原文",
+    "inputs": {"keyword": "未收录条目"},
+    "calls": [
+      {
+        "tool": "mocon.library.search",
+        "arguments": {"keyword": "未收录条目", "limit": 3},
+        "returns": {"hits": [], "truncated": false}
+      }
+    ],
+    "result": {"keyword": "未收录条目", "sources": [], "truncated": false}
+  }
+]

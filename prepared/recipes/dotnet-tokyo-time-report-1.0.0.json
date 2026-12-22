@@ -1,0 +1,33 @@
+{
+  "format": 1,
+  "id": "dotnet-tokyo-time-report",
+  "version": "1.0.0",
+  "title": "东京时间换算与当前时间",
+  "description": "从 GitHub Awesome Copilot 的 dotnet-timezone 提取时区换算流程。输入今天的 UTC 时间，同时返回换算后的东京时间和东京当前时间。",
+  "inputs": {
+    "time": {"type": "string", "description": "今天的 UTC 时间，格式为 HH:MM", "maxLength": 5}
+  },
+  "steps": [
+    {
+      "id": "convert_utc_to_tokyo",
+      "tool": "mcp.time.convert",
+      "arguments": {
+        "source_timezone": "UTC",
+        "target_timezone": "Asia/Tokyo",
+        "time": {"$input": "time"}
+      },
+      "schema_sha256": "34ea7107627001e609f84a28ed9dd148e28024b2936b62682ba17bb2ac86b8f6"
+    },
+    {
+      "id": "get_tokyo_now",
+      "tool": "mcp.time.now",
+      "arguments": {"timezone": "Asia/Tokyo"},
+      "schema_sha256": "7824c327c36296dc9c93b5387f2c77bcac21605da1d8636c5b9cfca4102edc73"
+    }
+  ],
+  "commands": ["把今日 UTC {time} 换成东京时间并显示东京现在的时间"],
+  "result": {
+    "converted": {"$step": ["convert_utc_to_tokyo", "target", "datetime"]},
+    "now": {"$step": ["get_tokyo_now", "datetime"]}
+  }
+}

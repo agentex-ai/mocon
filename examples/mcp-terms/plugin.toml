@@ -1,0 +1,8 @@
+version = 1
+title = "MCP 术语检索"
+description = "通过本机 MCP 服务查找术语和主题。"
+instructions = "根据用户请求，使用 lookup_term 查询术语释义，或用 list_topics 列出已有主题。"
+
+[mcp_server]
+endpoint = "http://127.0.0.1:8080/mcp"
+tools = ["lookup_term", "list_topics"]

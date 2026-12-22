@@ -1,0 +1,5 @@
+version = 1
+kind = "pdf-report"
+title = "PDF 排版"
+description = "用 Markdown 新建 PDF，或按原页重新排版附件的正文。需要公开网页渲染组件。"
+instructions = "用 compose_pdf 保存 PDF。新建时传 name 和 Markdown content，可另填 title。若用户要求把已有 PDF 原样文字重新排版，只传 name、PDF 附件编号 attachment 和可选的 pages 原页数组。宿主使用 filens 保存的正文和原页码。需要利用附件撰写新稿时，可先用 read_attachment 按需了解材料。工具校验并保存成功后说明文件名。"

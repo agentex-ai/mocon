@@ -1,0 +1,18 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "framework": null,
+  "installCommand": "",
+  "buildCommand": "node site/build.mjs",
+  "functions": {
+    "api/skill-wrap.py": { "maxDuration": 120, "includeFiles": "prepared/{prepare.py,run.py,hosted/embedded.py,skill-bridges/**}" }
+  },
+  "headers": [{
+    "source": "/prepared/",
+    "headers": [
+      { "key": "Cross-Origin-Opener-Policy", "value": "same-origin" },
+      { "key": "Cross-Origin-Embedder-Policy", "value": "require-corp" }
+    ]
+  }],
+  "outputDirectory": "site-dist",
+  "trailingSlash": true
+}

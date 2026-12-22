@@ -1,0 +1,5 @@
+version = 1
+kind = "web-form-inspection"
+title = "识别网页表单"
+description = "检查公开网页的可见表单字段、必填状态和可选项。需要公开网页渲染组件。"
+instructions = "先用 inspect_form_fields 检查本轮网址（传空参数）。按表单列出字段标签、类型、必填状态、可选项和禁用状态。说明用途来自网页属性、控件类型或标签推断。partial 为 true 时说明字段列表有省略。报告只描述已检查的页面和字段。"

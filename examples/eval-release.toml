@@ -1,0 +1,17 @@
+version = 1
+candidate_id = "mocon-build-abc123"
+required_consecutive_runs = 2
+
+[lanes.intent]
+minimum_pass_percent = 90.0
+require_budget = true
+reports = ["reports/intent-001.log", "reports/intent-002.log"]
+
+[lanes.document]
+minimum_pass_percent = 100.0
+reports = ["reports/document-001.log", "reports/document-002.log"]
+
+[lanes.quote]
+minimum_pass_percent = 100.0
+require_budget = true
+reports = ["reports/quote-001.log", "reports/quote-002.log"]

@@ -1,0 +1,5 @@
+version = 1
+kind = "web-form-prefill"
+title = "网页表单预填"
+description = "使用可复用的 TOML 模板匹配指定网页的文本字段，生成预填核对清单。"
+instructions = "使用本轮附件中的模板和公开网页，生成需要用户核对的待填清单。"

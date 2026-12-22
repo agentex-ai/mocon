@@ -1,0 +1,22 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <!-- Soft inner architectural frame inside adaptive 66dp safe zone -->
+    <path
+        android:pathData="M36,24 H72 A12,12 0,0 1,84 36 V72 A12,12 0,0 1,72 84 H36 A12,12 0,0 1,24 72 V36 A12,12 0,0 1,36 24 Z"
+        android:strokeColor="#26FFFFFF"
+        android:strokeWidth="2" />
+    <!-- Sculpted continuous edge-cloud M -->
+    <path
+        android:pathData="M34,70 V42.5 C34,38.4 38.7,36.1 41.9,38.7 L54,48.6 L66.1,38.7 C69.3,36.1 74,38.4 74,42.5 V70"
+        android:strokeColor="#FFFFFFFF"
+        android:strokeWidth="7.8"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round" />
+    <!-- Live emerald node beacon -->
+    <path
+        android:pathData="M54,60.5 A5,5 0,1 0,54 70.5 A5,5 0,1 0,54 60.5 Z"
+        android:fillColor="#FF34E0A1" />
+</vector>

@@ -1,0 +1,23 @@
+{
+  "version": 1,
+  "bindings": {
+    "mcp.time.convert": {
+      "program": "C:/env/Scripts/python.exe",
+      "args": ["-m", "mcp_server_time", "--local-timezone", "UTC"],
+      "tool": "convert_time",
+      "read_only": true
+    },
+    "mcp.time.now": {
+      "program": "C:/env/Scripts/python.exe",
+      "args": ["-m", "mcp_server_time", "--local-timezone", "UTC"],
+      "tool": "get_current_time",
+      "read_only": true
+    },
+    "mcp.time.get_time_ago": {
+      "program": "C:/env/Scripts/python.exe",
+      "args": ["-m", "mcp_server_time", "--local-timezone", "UTC"],
+      "tool": "get_time_ago",
+      "read_only": true
+    }
+  }
+}

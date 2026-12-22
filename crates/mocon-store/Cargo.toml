@@ -1,0 +1,18 @@
+[package]
+name = "mocon-store"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+
+[dependencies]
+anyhow.workspace = true
+mocon-billing = { path = "../mocon-billing" }
+mocon-protocol = { path = "../mocon-protocol" }
+rusqlite = { version = "0.38", features = ["bundled"] }
+serde.workspace = true
+serde_json.workspace = true
+sha2 = "0.10"
+
+[target.'cfg(unix)'.dependencies]
+libc = "0.2"

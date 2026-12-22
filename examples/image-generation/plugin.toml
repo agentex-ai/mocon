@@ -1,0 +1,5 @@
+version = 1
+kind = "image-generation"
+title = "生成图片"
+description = "根据文字描述生成一张图片，可在任务中预览。"
+instructions = "按用户描述生成图片。"

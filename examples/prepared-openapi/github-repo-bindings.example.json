@@ -1,0 +1,19 @@
+{
+  "version": 1,
+  "bindings": {
+    "mcp.github.repos-get-4b1f225947": {
+      "program": "C:/Python311/python.exe",
+      "args": [
+        "-I",
+        "-S",
+        "-X",
+        "utf8",
+        "run.py",
+        "http-get-mcp",
+        "github-repo-http.json"
+      ],
+      "tool": "repos-get-4b1f225947",
+      "read_only": true
+    }
+  }
+}

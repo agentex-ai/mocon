@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#081c20">
+  <meta name="description" content="播放 32 秒海岸短片《沿着潮线》，跳转分镜、对照原色和黑白，并下载剪辑工程、LUT 和字幕。">
+  <title>沿着潮线 · 墨宫剪辑成果</title>
+  <link rel="icon" href="../assets/mocon-logo.webp" type="image/webp">
+  <link rel="stylesheet" href="../showcase.css">
+  <link rel="stylesheet" href="../scenes.css">
+  <script defer src="../showcase.js"></script>
+</head>
+<body>
+  <a class="skip" href="#content">跳到短片</a>
+  <header class="site-header">
+    <nav class="shell scene-nav" aria-label="短片导航">
+      <a class="brand" href="/"><img src="../assets/mocon-logo.webp" width="34" height="34" alt="">墨宫</a>
+      <a href="../#cases">返回成果展</a>
+    </nav>
+  </header>
+  <main id="content">
+    <section class="studio-lead" aria-labelledby="studio-title">
+      <div class="shell hero-grid">
+        <div class="hero-copy">
+          <h1 id="studio-title">沿着潮线</h1>
+          <p>四张实拍照片、四段海岸视频和原创声景，剪成 32 秒海岸短片。</p>
+          <a id="play-film" class="button primary" href="#film-player">播放短片</a>
+        </div>
+        <figure class="screen">
+          <video id="film-player" width="1280" height="720" controls playsinline preload="metadata" poster="../assets/tide-poster.webp" aria-label="沿着潮线，32 秒海岸短片">
+            <source src="../assets/along-the-tide.mp4" type="video/mp4">
+            <a href="../assets/along-the-tide.mp4" download>下载海岸短片 MP4</a>
+          </video>
+        </figure>
+      </div>
+    </section>
+    <div class="shell scene-body">
+      <section class="studio-shots" aria-labelledby="shots-title">
+        <h2 id="shots-title">从镜头跳进成片</h2>
+        <div class="filmstrip">
+          <a href="../assets/along-the-tide.mp4#t=0" data-film-time="0"><img src="../assets/film-frame-1.webp" width="640" height="360" alt="" loading="lazy"><span>00:00 礁石航拍</span></a>
+          <a href="../assets/along-the-tide.mp4#t=8" data-film-time="8"><img src="../assets/film-frame-2.webp" width="640" height="360" alt="" loading="lazy"><span>00:08 滨岸掠影</span></a>
+          <a href="../assets/along-the-tide.mp4#t=15.6" data-film-time="15.6"><img src="../assets/film-frame-3.webp" width="640" height="360" alt="" loading="lazy"><span>00:15.6 浪涌入镜</span></a>
+          <a href="../assets/along-the-tide.mp4#t=23.6" data-film-time="23.6"><img src="../assets/film-frame-4.webp" width="640" height="360" alt="" loading="lazy"><span>00:23.6 返照岩岸</span></a>
+        </div>
+        <p id="chapter-status" role="status"></p>
+        <div class="actions">
+          <a class="button" href="../assets/along-the-tide-project.zip" download>下载剪辑工程</a>
+          <a class="text-link" href="../assets/along-the-tide.mp4" download>下载 MP4</a>
+          <a class="text-link" href="../assets/film-credits.txt">素材与作者</a>
+          <a class="text-link" href="../assets/film-verification.json">成片回读记录</a>
+        </div>
+      </section>
+      <section class="case" id="grading" aria-labelledby="studio-grading-title">
+        <div class="case-copy">
+          <h2 id="studio-grading-title">同一帧，原色与黑白</h2>
+          <p>拖动滑杆，对照第 26 秒的同一帧。下载本次剪辑使用的黑白 LUT。</p>
+          <div class="actions"><a class="button primary" href="../assets/tide-monochrome.cube" download>下载黑白 LUT</a><a class="text-link" href="../assets/tide-grade-verification.json">查看调色验收</a></div>
+        </div>
+        <figure class="grade-compare">
+          <div class="grade-frames">
+            <img src="../assets/tide-monochrome.webp" width="1280" height="720" alt="调色后的黑白岩岸与浪花" loading="lazy">
+            <img class="grade-original" src="../assets/tide-color.webp" width="1280" height="720" alt="同一帧的暖色岩岸和蓝色海水" loading="lazy">
+          </div>
+          <figcaption><div class="grade-labels"><span>原色</span><span>黑白</span></div><input id="grade-split" type="range" min="0" max="100" value="50" aria-label="原色画面占比" hidden></figcaption>
+        </figure>
+      </section>
+      <section class="case" id="captions" aria-labelledby="studio-captions-title">
+        <div class="case-copy">
+          <h2 id="studio-captions-title">导出字幕和指定画面</h2>
+          <p>播放带提取字幕的四秒片段。可下载其中两条字幕，以及从第 2 秒截出的原尺寸画面。</p>
+          <div class="actions"><a class="button" href="../assets/tide-extracted.srt" download>下载 SRT</a><a class="text-link" href="../assets/tide-frame.png" download>下载 PNG</a><a class="text-link" href="../assets/tide-media-verification.json">提取验收</a></div>
+        </div>
+        <video class="caption-video" width="1280" height="720" controls playsinline preload="none" poster="../assets/tide-monochrome.webp" aria-label="带可开关中文字幕的黑白海岸片段">
+          <source src="../assets/tide-monochrome.mp4" type="video/mp4">
+          <track kind="subtitles" src="../assets/tide-extracted.vtt" srclang="zh-CN" label="中文画面说明" default>
+        </video>
+      </section>
+    </div>
+  </main>
+  <footer class="site-footer"><div class="shell"><a class="brand" href="../">成果展</a><a href="../#mechanical">查看 CAD 板件</a></div></footer>
+</body>
+</html>

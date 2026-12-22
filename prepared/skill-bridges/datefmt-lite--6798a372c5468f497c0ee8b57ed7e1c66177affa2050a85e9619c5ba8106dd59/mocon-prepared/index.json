@@ -1,0 +1,13 @@
+{
+  "format": 1,
+  "packages": [
+    {
+      "id": "datefmt-request",
+      "version": "1.0.0",
+      "path": "packages/datefmt-request-1.0.0.json",
+      "sha256": "f83ae03275b9c9f5bed9c761f750284fc6266cbbfe6bf04c7c58482083aa8c22",
+      "description": "日期和时间换算、时区、日期加减与星期核对。执行用户原话。",
+      "request_input": "request"
+    }
+  ]
+}

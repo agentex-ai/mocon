@@ -1,0 +1,5 @@
+version = 1
+ffmpeg = "ffmpeg"
+whisper_cli = "whisper-cli"
+model = "ggml-base.bin"
+language = "auto"

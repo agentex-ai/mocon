@@ -1,0 +1,23 @@
+{
+  "sources": 50,
+  "paired_and_admin_plaintext_export": true,
+  "cli_snapshot_matches": true,
+  "other_library_excluded": true,
+  "invalid_instruction_rejected": true,
+  "revocation_rechecked": true,
+  "edge_stopped_before_opening": true,
+  "browser": {
+    "offline": true,
+    "searched": "LIBRARY-49",
+    "file": "记录49.txt",
+    "line": 2,
+    "external_requests": 0,
+    "script_errors": 0
+  },
+  "android_api_35": {
+    "file": "android-offline-knowledge.html",
+    "matches_api": true,
+    "cancelled_export_left_no_file": true,
+    "revocation_reached_ui": true
+  }
+}

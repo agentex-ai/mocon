@@ -1,0 +1,27 @@
+{
+  "id": "56d4e4f3c4ecd3cc82fc4b0d3c4028f0",
+  "status": "complete",
+  "runner": "Mocon Edge",
+  "model": "Qwen3.5-35B-A3B-Q4_K_M",
+  "exporter": "CadQuery 2.6.1",
+  "prompt": "为 Mocon 家庭节点设计一款浅色圆角顶盖、深蓝灰底壳、薄荷绿饰边的 3D CAD 台式机箱。左半边有品牌字样，右半边是纵向散热槽；后壁有网口、供电和维护接口，内部四角有主板柱。请自行决定宽（126–146）、深（88–104）、底壳高（24–30）、槽数（8–12）、槽长（48–62）和 3 个配色。上一条工作流仅负责返回文本，本轮无需代码。只返回一行设计指令，严格用如下句式替换占位符：宽 W mm，深 D mm，底壳高 H mm，散热槽 N 条，槽长 L mm，底壳 #RRGGBB，顶盖 #RRGGBB，饰边 #RRGGBB。",
+  "reply": "宽 136 mm，深 96 mm，底壳高 28 mm，散热槽 10 条，槽长 55 mm，底壳 #2F3C4B，顶盖 #F0F4F8，饰边 #98DCC2",
+  "dimensions_mm": [
+    136,
+    96,
+    37.14
+  ],
+  "geometry_checks": [
+    "STEP reimport",
+    "solid validity",
+    "bounding dimensions",
+    "3 wall openings",
+    "10 ventilation slots",
+    "4 mounting posts with pilot bores"
+  ],
+  "sha256": {
+    "mocon-home-node.step": "d8ee109d60c0a609dd9b194cce4518e8768d790faa83324e136adca498d30845",
+    "mocon-home-node.glb": "835668607fe59ea57e4d1e60a5b614414bc83d44785777852007328f39a01580",
+    "mocon-home-node.webp": "38a1f2923bdad4f60bc6bee69a6975d535fad50196e587061d708def66fa4bd7"
+  }
+}

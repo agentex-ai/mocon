@@ -1,0 +1,9 @@
+version = 1
+kind = "local-video"
+title = "本机视频剪辑"
+description = "在本机截取画面、剪辑并应用 LUT、提取字幕、转录对白或添加字幕轨。"
+instructions = "选择视频后指定截帧时间、剪辑范围或字幕操作。在剪辑指令末尾可加「，应用 LUT『滤镜.cube』」，使用本机 LUT 路径。转录字幕需要配置本机音视频转录。"
+
+[video]
+ffmpeg = "ffmpeg"
+# fallback_ffmpeg = "ffmpeg-full.exe"

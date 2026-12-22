@@ -1,0 +1,9 @@
+version = 1
+title = "OpenAI 图片生成"
+base_url = "https://api.openai.com/v1"
+location = "cloud"
+api_key_env = "OPENAI_API_KEY"
+
+[models.gpt-image]
+model = "gpt-image-1"
+image_generation = true

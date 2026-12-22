@@ -1,0 +1,8 @@
+{
+  "id": "95d8fec71ea747f0aa54623e5c69859f",
+  "workflow": "deep-analysis",
+  "model": "Qwen3.5-9B",
+  "status": "complete",
+  "template": "v1",
+  "html_sha256": "24f8089071f9b91df71e631d3451f3f968cb39fefb0579e195e2167041a7cf97"
+}

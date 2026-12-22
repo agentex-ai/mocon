@@ -1,0 +1,15 @@
+{
+  "version": 1,
+  "bindings": {
+    "mcp.filesystem.list_directory": {
+      "program": "C:/Program Files/nodejs/node.exe",
+      "args": [
+        "C:/mcp/node_modules/@modelcontextprotocol/server-filesystem/dist/index.js",
+        "--confine-roots",
+        "C:/projects/workspace"
+      ],
+      "tool": "list_directory",
+      "read_only": true
+    }
+  }
+}

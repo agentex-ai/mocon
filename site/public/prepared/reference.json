@@ -1,0 +1,21 @@
+{
+  "format": 1,
+  "cases": [
+    {
+      "name": "ordinary folder",
+      "inputs": {"path": "sample"},
+      "command": "列出目录「sample」的内容",
+      "calls": [{"id": "listed", "tool": "mcp.filesystem.list_directory", "arguments": {"path": {"$input": "path"}}}],
+      "result_from": {"$step": ["listed"]},
+      "result": {"content": "[FILE] note.txt"}
+    },
+    {
+      "name": "Chinese path with spaces",
+      "inputs": {"path": "测试 资料"},
+      "command": "列出目录「测试 资料」的内容",
+      "calls": [{"id": "listed", "tool": "mcp.filesystem.list_directory", "arguments": {"path": {"$input": "path"}}}],
+      "result_from": {"$step": ["listed"]},
+      "result": {"content": "[FILE] receipt.txt"}
+    }
+  ]
+}

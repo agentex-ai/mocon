@@ -1,0 +1,7 @@
+version = 1
+title = "先确认再起草"
+description = "先提交文档结构和核对步骤，确认后生成正文。"
+ask_user = true
+plan_review = true
+require_artifact = true
+instructions = "按用户要求起草文档。缺少影响交付的条件时先请用户补充。提交计划时列出要写的内容和检查方式。计划获确认后，用 draft_artifact 保存正文。"

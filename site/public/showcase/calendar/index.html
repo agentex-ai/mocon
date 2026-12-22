@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#081c20">
+  <meta name="description" content="导入墨宫家庭节点接入、任务接力与交付验收的演练日程，在上海、UTC 和洛杉矶时区查看时间。">
+  <title>安排日程 · 墨宫成果展</title>
+  <link rel="icon" href="../assets/mocon-logo.webp" type="image/webp">
+  <link rel="stylesheet" href="../showcase.css">
+  <link rel="stylesheet" href="../scenes.css">
+  <script defer src="../showcase.js"></script>
+  <script defer src="calendar.js"></script>
+</head>
+<body>
+  <a class="skip" href="#content">跳到日程</a>
+  <header class="site-header">
+    <nav class="shell scene-nav" aria-label="日程导航">
+      <a class="brand" href="/"><img src="../assets/mocon-logo.webp" width="34" height="34" alt="">墨宫</a>
+      <a href="../#cases">返回成果展</a>
+    </nav>
+  </header>
+  <main class="shell" id="content">
+    <header class="scene-lead">
+      <h1>安排一次墨宫接力演练</h1>
+      <p>用半天接入家庭节点、演练手机与电脑接力，再核对续跑和交付。每个安排都有独立的日历文件，可切换时区或导入自己的日历。</p>
+    </header>
+    <section class="agenda" aria-labelledby="agenda-heading">
+      <header class="agenda-head">
+        <h2 id="agenda-heading" aria-live="polite">2026年12月8日星期二</h2>
+        <label class="agenda-zone" hidden>显示时区
+          <select>
+            <option value="Asia/Shanghai">上海</option>
+            <option value="UTC">UTC</option>
+            <option value="America/Los_Angeles">洛杉矶</option>
+          </select>
+        </label>
+      </header>
+      <ol class="agenda-events">
+        <li>
+          <div class="agenda-hours"><time datetime="2026-12-08T01:30:00Z">09:30</time>–<time datetime="2026-12-08T02:15:00Z">10:15</time></div>
+          <div><h3>Mocon 家庭节点接入演练</h3><p>确认共享数据目录、模型和备份位置，再用手机扫码配对。</p><blockquote class="scene-prompt">安排日程：2026-12-08 09:30，时区 Asia/Shanghai，持续45分钟，Mocon 家庭节点接入演练</blockquote></div>
+          <a class="button" href="../assets/design-review.ics" download="Mocon-家庭节点接入.ics" aria-label="下载家庭节点接入 ICS">下载 ICS</a>
+        </li>
+        <li>
+          <div class="agenda-hours"><time datetime="2026-12-08T02:20:00Z">10:20</time>–<time datetime="2026-12-08T02:50:00Z">10:50</time></div>
+          <div><h3>Mocon 手机与电脑任务接力</h3><p>在手机上传会议记录，由电脑接管同一任务并整理待办。</p><blockquote class="scene-prompt">安排日程：2026-12-08 10:20，时区 Asia/Shanghai，持续30分钟，Mocon 手机与电脑任务接力</blockquote></div>
+          <a class="button" href="../assets/bench-check.ics" download="Mocon-任务接力.ics" aria-label="下载任务接力 ICS">下载 ICS</a>
+        </li>
+        <li>
+          <div class="agenda-hours"><time datetime="2026-12-08T06:00:00Z">14:00</time>–<time datetime="2026-12-08T07:00:00Z">15:00</time></div>
+          <div><h3>Mocon 续跑与交付验收</h3><p>从检查点恢复，在手机打开原附件和产物，再记录结果。</p><blockquote class="scene-prompt">安排日程：2026-12-08 14:00，时区 Asia/Shanghai，持续60分钟，Mocon 续跑与交付验收</blockquote></div>
+          <a class="button" href="../assets/handoff-review.ics" download="Mocon-续跑与交付验收.ics" aria-label="下载续跑与交付验收 ICS">下载 ICS</a>
+        </li>
+      </ol>
+      <p class="agenda-note">下载后在日历应用中导入，演练时可用 <a href="../office/#workbook">接力验收表</a> 记录结果。</p>
+    </section>
+  </main>
+  <footer class="site-footer"><div class="shell"><a class="brand" href="../">成果展</a><a href="../knowledge/">查看设备交接资料</a></div></footer>
+</body>
+</html>

@@ -1,0 +1,7 @@
+{
+  "mcpServers": {
+    "hf": {
+      "url": "https://huggingface.co/mcp"
+    }
+  }
+}

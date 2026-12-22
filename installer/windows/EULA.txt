@@ -1,0 +1,77 @@
+﻿Mocon 最终用户许可协议（EULA）
+
+重要提示——请仔细阅读：
+本《最终用户许可协议》（以下简称“本协议”）是您（个人或单一法律实体，以下简称“您”或“用户”）与 Mocon Windows 安装包发布方 orca-zhang（以下简称“发布方”）及 Mocon 版权方 agentex-ai（以下简称“版权方”）之间就下载、安装及使用 Mocon Windows 桌面软件及其安装程序（合称“本软件”）达成的具有法律约束力的协议。
+
+在点击“我接受”按钮、安装、复制或以其他方式使用本软件之前，请务必审慎阅读并充分理解本协议的全部条款（特别是免责声明及责任限制条款）。一旦您安装、复制或使用本软件，即视为您已阅读、理解并同意受本协议全部条款的约束。如果您不同意本协议的任何条款，请立即停止安装并从您的计算机中删除本软件的所有副本。
+
+一、定义与适用范围
+1.1 “本软件”系指由发布方通过本 Windows 安装程序分发的 Mocon 桌面应用程序（mocon.exe）、随附的运行时加载组件（包括但不限于 WebView2Loader.dll）、文档及安装目录中的相关文件。
+1.2 本协议仅适用于本 Mocon Windows 安装包及其安装分发行为；您对 Mocon 源代码及可执行程序本身的权利与义务，同时受安装目录中随附的 MIT 许可证（LICENSE.txt）约束。
+
+二、许可授予与开源条款
+2.1 Mocon 软件本体依据 MIT 许可证（The MIT License）向您提供。在您遵守本协议及 LICENSE.txt 所载全部条件的前提下，您有权不受限制地使用、复制、修改、合并、出版、分发、再许可及/或出售本软件的副本，但必须在所有副本或实质性部分中保留上述版权声明及许可声明。
+2.2 若本协议中文或英文文本与安装目录中 LICENSE.txt 的 MIT 许可证条款就 Mocon 开源授权范围存在任何不一致之处，就 Mocon 软件本体而言，以 LICENSE.txt 的英文原文条款为准。
+
+三、第三方组件与依赖
+3.1 本软件可能包含或依赖于第三方软件、运行时库或开源组件（包括但不限于 Microsoft Edge WebView2 加载器 WebView2Loader.dll 及各类 Rust/系统依赖库）。
+3.2 上述第三方组件分别受其各自适用的独立许可协议或开源许可证的约束，本协议不改变您依据该等第三方许可证所享有的权利或承担的义务。
+
+四、知识产权与保留权利
+4.1 本软件的版权归 agentex-ai 所有（Copyright (c) 2026 agentex-ai）。
+4.2 除本协议及 MIT 许可证明确授予您的权利外，版权方及发布方保留与本软件相关的所有其他权利。本协议不授予您使用版权方或发布方任何商标、商号、服务标志或徽标的权利（按合理且惯常方式标明作品来源及版权声明所需者除外）。
+
+五、本地运行、数据与合规责任
+5.1 Mocon 为本地优先的桌面应用程序。您通过本软件处理、存储、同步或传输的任何会话数据、配置文件、本地文件及凭据（包括但不限于第三方模型密钥或服务端点配置）均由您自行控制并承担全部责任。
+5.2 您应自行负责对重要数据进行适当备份，并确保您对本软件的使用（包括将其连接至任何外部设备、局域网节点、云服务或第三方 API）符合您所在司法管辖区的适用法律法规及第三方服务条款。
+
+六、免责声明
+6.1 在适用法律允许的最大范围内，本软件及本 Windows 安装包均按“现状”（“AS IS”）及“现有”（“AS AVAILABLE”）基础提供，不附带任何形式的明示或默示担保或条件。
+6.2 版权方、发布方及所有贡献者明确否认所有明示、默示或法定的担保，包括但不限于对适销性、特定用途适用性、所有权、不侵权、系统集成、数据准确性以及运行不间断或无错误的默示担保。使用本软件所产生的一切风险均由您自行承担。
+
+七、责任限制
+7.1 在适用法律允许的最大范围内，在任何情况下（无论是基于合同、侵权、过失、严格责任还是其他法律理论），版权方（agentex-ai）、发布方（orca-zhang）或任何贡献者均不对因使用或无法使用本软件而引起的或与之相关的任何直接、间接、附带、特殊、惩罚性或后果性损害承担责任，包括但不限于利润损失、业务中断、数据丢失或损坏、商誉损失、设备故障或其他商业损失，即使其事先已被告知发生此类损害的可能性亦同。
+
+八、协议终止与一般条款
+8.1 本协议自您首次下载、安装或使用本软件之日起生效，至终止时失效。若您未能遵守本协议或 MIT 许可证的任何实质性条款，您的许可权利将自动终止；终止时，您应停止使用本软件并卸载、销毁本软件的所有副本。
+8.2 若本协议的任何条款被有管辖权的法院或机构认定为无效或不可执行，该条款应在最小必要范围内予以限制或剔除，本协议其余条款的效力与可执行性不受影响。
+
+--------------------------------------------------------------------------------
+
+Mocon End User License Agreement (EULA)
+
+IMPORTANT - PLEASE READ CAREFULLY:
+This End User License Agreement ("Agreement") is a legally binding agreement between you (either an individual or a single legal entity, "You" or "User") and orca-zhang, the publisher and distributor of this Windows installer package ("Distributor"), as well as agentex-ai, the copyright holder of Mocon ("Licensor"), governing your download, installation, and use of the Mocon Windows desktop software and its installer package (collectively, the "Software").
+
+BEFORE CLICKING "I AGREE", INSTALLING, COPYING, OR OTHERWISE USING THE SOFTWARE, PLEASE READ ALL TERMS OF THIS AGREEMENT CAREFULLY, PARTICULARLY THE DISCLAIMER OF WARRANTIES AND LIMITATION OF LIABILITY. BY INSTALLING, COPYING, OR USING THE SOFTWARE, YOU ACKNOWLEDGE THAT YOU HAVE READ, UNDERSTOOD, AND AGREE TO BE BOUND BY ALL TERMS OF THIS AGREEMENT. IF YOU DO NOT AGREE TO THESE TERMS, DO NOT INSTALL OR USE THE SOFTWARE AND IMMEDIATELY REMOVE ALL COPIES FROM YOUR COMPUTER.
+
+1. DEFINITIONS AND SCOPE
+1.1 "Software" refers to the Mocon desktop application (mocon.exe) distributed through this Windows installer, bundled runtime loader components (including, without limitation, WebView2Loader.dll), documentation, and associated files placed in the installation directory.
+1.2 This Agreement governs the distribution and installation of this Mocon Windows installer package. Your rights and obligations regarding the Mocon software itself are additionally governed by the MIT License set forth in LICENSE.txt in the installation directory.
+
+2. LICENSE GRANT AND OPEN SOURCE TERMS
+2.1 Mocon is provided to You under the MIT License. Subject to Your compliance with the conditions set forth in LICENSE.txt, You are granted permission, free of charge, to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the Software, provided that the copyright notice and permission notice are included in all copies or substantial portions of the Software.
+2.2 In the event of any conflict between this Agreement and the MIT License contained in LICENSE.txt with respect to the open-source licensing scope of Mocon, the terms of LICENSE.txt shall prevail.
+
+3. THIRD-PARTY COMPONENTS
+3.1 The Software may include or rely upon third-party software, runtime libraries, or open-source components (including, without limitation, Microsoft Edge WebView2Loader.dll and third-party Rust or system dependencies).
+3.2 Such third-party components are licensed to You under their respective applicable license agreements, and nothing in this Agreement limits Your rights under, or grants You rights that supersede, the terms of any applicable third-party license.
+
+4. INTELLECTUAL PROPERTY AND RESERVATION OF RIGHTS
+4.1 Copyright (c) 2026 agentex-ai. All rights reserved to the extent not expressly licensed under the MIT License.
+4.2 Except for the rights expressly granted under this Agreement and the MIT License, Licensor and Distributor reserve all other rights. Nothing in this Agreement grants You any right to use any trademark, trade name, service mark, or logo of Licensor or Distributor, except as required for reasonable and customary use in describing the origin of the Software and reproducing copyright notices.
+
+5. LOCAL EXECUTION, DATA, AND COMPLIANCE
+5.1 Mocon is a local-first desktop application. You retain sole control over and responsibility for any session data, configuration files, local artifacts, and credentials (including third-party model API keys or server endpoints) processed, stored, or transmitted through the Software.
+5.2 You are solely responsible for maintaining appropriate backups of Your data and for ensuring that Your use of the Software—including connecting to external devices, local network nodes, cloud services, or third-party APIs—complies with all applicable laws, regulations, and third-party terms of service.
+
+6. DISCLAIMER OF WARRANTIES
+6.1 TO THE MAXIMUM EXTENT PERMITTED BY APPLICABLE LAW, THE SOFTWARE AND THIS WINDOWS INSTALLER ARE PROVIDED "AS IS" AND "AS AVAILABLE", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED.
+6.2 LICENSOR (agentex-ai), DISTRIBUTOR (orca-zhang), AND ALL CONTRIBUTORS EXPRESSLY DISCLAIM ALL WARRANTIES, WHETHER EXPRESS, IMPLIED, OR STATUTORY, INCLUDING BUT NOT LIMITED TO THE IMPLIED WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE, TITLE, NON-INFRINGEMENT, SYSTEM INTEGRATION, ACCURACY, AND UNINTERRUPTED OR ERROR-FREE OPERATION. THE ENTIRE RISK ARISING OUT OF THE USE OR PERFORMANCE OF THE SOFTWARE REMAINS WITH YOU.
+
+7. LIMITATION OF LIABILITY
+7.1 TO THE MAXIMUM EXTENT PERMITTED BY APPLICABLE LAW, IN NO EVENT SHALL LICENSOR (agentex-ai), DISTRIBUTOR (orca-zhang), OR ANY CONTRIBUTORS BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, PUNITIVE, EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING, WITHOUT LIMITATION, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES; LOSS OF USE, DATA, OR PROFITS; BUSINESS INTERRUPTION; GOODWILL LOSS; OR HARDWARE FAILURE) HOWEVER CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF, OR INABILITY TO USE, THE SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+
+8. TERMINATION AND GENERAL PROVISIONS
+8.1 This Agreement is effective upon Your first download, installation, or use of the Software and continues until terminated. Your rights under this Agreement will terminate automatically if You fail to comply with any material term hereof or of the MIT License. Upon termination, You must cease all use of the Software and uninstall and destroy all copies in Your possession.
+8.2 If any provision of this Agreement is held by a court of competent jurisdiction to be invalid or unenforceable, such provision shall be enforced to the maximum extent permissible, and the remaining provisions of this Agreement shall remain in full force and effect.

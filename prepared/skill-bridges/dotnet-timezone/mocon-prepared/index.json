@@ -1,0 +1,20 @@
+{
+  "format": 1,
+  "packages": [
+    {
+      "id": "dotnet-utc-local",
+      "version": "1.0.0",
+      "path": "packages/dotnet-utc-local-1.0.0.json",
+      "sha256": "6fe5cbbead2e09e67066ff9c23defd13cdcff6fa04d4613e1d5d8fe82ec1ba54",
+      "clock_input": "time",
+      "description": "把今天的 UTC 时刻换算到指定 IANA 时区，返回带 UTC 偏移的本地 ISO 时间。"
+    },
+    {
+      "id": "dotnet-local-clock",
+      "version": "1.0.0",
+      "path": "packages/dotnet-local-clock-1.0.0.json",
+      "sha256": "5a181a7cb30410c09ebe9551ee770979409e82fbd39bca198b01e4268ea8dd37",
+      "description": "查询指定 IANA 时区此刻的本地 ISO 时间及 UTC 偏移。"
+    }
+  ]
+}

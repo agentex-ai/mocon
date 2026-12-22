@@ -1,0 +1,17 @@
+# Ollama 等本地服务可直接提供 OpenAI 兼容接口。
+# default_route = "local"
+
+[providers.local]
+base_url = "http://127.0.0.1:11434/v1"
+
+# [providers.deepseek]
+# base_url = "https://api.deepseek.com/v1"
+# api_key_env = "DEEPSEEK_API_KEY"
+
+# 从上到下故障切换。对外只使用左侧别名。
+# 可为各对话目标填写实际启用的 context_window（Token），供上游错误诊断插件筛选超长请求的备选。
+[routes]
+local = [
+  { provider = "local", model = "qwen3.5:4b", tools = true },
+  # { provider = "deepseek", model = "deepseek-chat", tools = true },
+]

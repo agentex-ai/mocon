@@ -1,0 +1,40 @@
+{
+  "source": "tide-monochrome.mp4",
+  "source_sha256": "210abec3249ed460332a73bdb330571a7692092db5611a86c557d09d76ab957f",
+  "requests": {
+    "add": "为视频「tide-monochrome.mp4」添加字幕文件「coast-notes.srt」",
+    "extract": "从视频「tide-captioned.mkv」提取第 1 条字幕",
+    "frame": "从视频「tide-captioned.mkv」截取第 2 秒的画面"
+  },
+  "subtitle_track": 1,
+  "cues": [
+    {
+      "start": "00:00:00,341",
+      "end": "00:00:01,941",
+      "text": "镜头掠过海岸礁石"
+    },
+    {
+      "start": "00:00:02,021",
+      "end": "00:00:03,901",
+      "text": "海浪在岩岸边铺开"
+    }
+  ],
+  "caption_origin": "本次为海岸画面撰写的中文说明，先封装进 MKV，再提取其中的字幕轨。",
+  "webvtt_clock_adjustment_ms": -21,
+  "matching_encoded_packets": {
+    "video": 100,
+    "audio": 189
+  },
+  "frame_size": [
+    1280,
+    720
+  ],
+  "subtitle_runtime_bytes": 3405824,
+  "model_calls": 0,
+  "sha256": {
+    "tide-captioned.mkv": "787dcf4b981caf3923ac72914068c3811dfdd3e9dd4af0a8a2411930c7307669",
+    "tide-extracted.srt": "d7d3cbf747d2dcba4de3b5449428905f7128cf37f2e9126cad554daeab777df6",
+    "tide-extracted.vtt": "da782ff8120d471e132ca4cdb6bf3e2b769f81858d76661a2ab2ba10536dfb2b",
+    "tide-frame.png": "018264c64fe623f17488f128cfdc75874986fb1a96f204ff7b04e3ff50bb896d"
+  }
+}

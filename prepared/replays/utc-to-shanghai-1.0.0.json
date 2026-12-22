@@ -1,0 +1,98 @@
+[
+  {
+    "name": "03:15",
+    "inputs": {
+      "time": "03:15"
+    },
+    "calls": [
+      {
+        "tool": "mcp.time.convert",
+        "arguments": {
+          "source_timezone": "UTC",
+          "target_timezone": "Asia/Shanghai",
+          "time": "03:15"
+        },
+        "returns": {
+          "source": {
+            "timezone": "UTC",
+            "datetime": "2026-12-05T03:15:00+00:00",
+            "day_of_week": "Saturday",
+            "is_dst": false
+          },
+          "target": {
+            "timezone": "Asia/Shanghai",
+            "datetime": "2026-12-05T11:15:00+08:00",
+            "day_of_week": "Saturday",
+            "is_dst": false
+          },
+          "time_difference": "+8.0h",
+          "later_occurrence": null
+        }
+      }
+    ],
+    "result": {
+      "source": {
+        "timezone": "UTC",
+        "datetime": "2026-12-05T03:15:00+00:00",
+        "day_of_week": "Saturday",
+        "is_dst": false
+      },
+      "target": {
+        "timezone": "Asia/Shanghai",
+        "datetime": "2026-12-05T11:15:00+08:00",
+        "day_of_week": "Saturday",
+        "is_dst": false
+      },
+      "time_difference": "+8.0h",
+      "later_occurrence": null
+    }
+  },
+  {
+    "name": "23:55",
+    "inputs": {
+      "time": "23:55"
+    },
+    "calls": [
+      {
+        "tool": "mcp.time.convert",
+        "arguments": {
+          "source_timezone": "UTC",
+          "target_timezone": "Asia/Shanghai",
+          "time": "23:55"
+        },
+        "returns": {
+          "source": {
+            "timezone": "UTC",
+            "datetime": "2026-12-05T23:55:00+00:00",
+            "day_of_week": "Saturday",
+            "is_dst": false
+          },
+          "target": {
+            "timezone": "Asia/Shanghai",
+            "datetime": "2026-12-06T07:55:00+08:00",
+            "day_of_week": "Sunday",
+            "is_dst": false
+          },
+          "time_difference": "+8.0h",
+          "later_occurrence": null
+        }
+      }
+    ],
+    "result": {
+      "source": {
+        "timezone": "UTC",
+        "datetime": "2026-12-05T23:55:00+00:00",
+        "day_of_week": "Saturday",
+        "is_dst": false
+      },
+      "target": {
+        "timezone": "Asia/Shanghai",
+        "datetime": "2026-12-06T07:55:00+08:00",
+        "day_of_week": "Sunday",
+        "is_dst": false
+      },
+      "time_difference": "+8.0h",
+      "later_occurrence": null
+    }
+  }
+]

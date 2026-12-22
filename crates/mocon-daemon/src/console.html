@@ -1,0 +1,1235 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="light">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="application-name" content="Agentex · Mocon BYOC Control Console" />
+  <title>Agentex · Mocon 工作台</title>
+  <!-- Mocon BYOC Control Console · 六大场景工作台 -->
+  <script>
+    try {
+      const saved = localStorage.getItem("agentex.theme") ||
+        (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+      document.documentElement.dataset.theme = saved;
+    } catch (_) {}
+  </script>
+  <style>
+    /* Strata UI tokens — light & dark */
+    :root {
+      --st-font: "Inter", system-ui, -apple-system, "PingFang SC", "Microsoft YaHei", "Segoe UI", sans-serif;
+      --st-font-mono: ui-monospace, "SF Mono", "Cascadia Code", Consolas, monospace;
+      --st-fs-xs: 12px; --st-fs-sm: 13px; --st-fs-md: 14px; --st-fs-base: 15px;
+      --st-fs-lg: 18px; --st-fs-xl: 24px; --st-fs-stat: 28px;
+      --st-s-1: 4px; --st-s-2: 8px; --st-s-3: 12px; --st-s-4: 16px;
+      --st-s-5: 20px; --st-s-6: 24px; --st-s-8: 32px;
+      --st-r-sm: 8px; --st-r-md: 12px; --st-r-lg: 16px; --st-r-pill: 9999px;
+      --st-ease: cubic-bezier(.2,.7,.2,1); --st-dur: 160ms;
+
+      --st-bg: #f9fafb;
+      --st-surface: #ffffff;
+      --st-surface-2: #f4f6f8;
+      --st-line: #dee5ee;
+      --st-line-soft: #eef1f5;
+      --st-ink: #221e1f;
+      --st-ink-soft: #30343a;
+      --st-ink-muted: #6f7680;
+
+      --st-accent: #10b981;
+      --st-accent-hover: #0c8a60;
+      --st-accent-ink: #ffffff;
+      --st-accent-tint: #ecfdf5;
+      --st-accent-text: #0c8a60;
+      --st-focus: #405de6;
+
+      --st-info-tint: #e8f4ff; --st-info-text: #0668c2;
+      --st-warn-tint: #fff6e0; --st-warn-text: #8a5a00;
+      --st-danger-tint: #fdecee; --st-danger-text: #b01a2e;
+      --st-code-bg: #161a1e; --st-code-ink: #e6e9ec;
+      --st-sh-card: 0 4px 12px rgba(15,23,42,.03), 0 1px 2px rgba(15,23,42,.04);
+      --st-sh-pop: 0 12px 36px rgba(15,23,42,.10), 0 1px 3px rgba(15,23,42,.06);
+      color-scheme: light;
+    }
+    [data-theme="dark"] {
+      --st-bg: #0e1113;
+      --st-surface: #161a1d;
+      --st-surface-2: #1d2226;
+      --st-line: #2a3036;
+      --st-line-soft: #21262b;
+      --st-ink: #eef1f3;
+      --st-ink-soft: #c7cdd3;
+      --st-ink-muted: #8e979f;
+
+      --st-accent: #34d399;
+      --st-accent-hover: #4ade80;
+      --st-accent-ink: #052e20;
+      --st-accent-tint: rgba(52,211,153,.12);
+      --st-accent-text: #4ade80;
+      --st-focus: #7b93ff;
+
+      --st-info-tint: rgba(58,169,255,.14); --st-info-text: #7cc4ff;
+      --st-warn-tint: rgba(245,181,61,.14); --st-warn-text: #f8c96a;
+      --st-danger-tint: rgba(255,90,110,.14); --st-danger-text: #ff8a98;
+      --st-code-bg: #0a0c0e; --st-code-ink: #e6e9ec;
+      --st-sh-card: 0 1px 2px rgba(0,0,0,.45);
+      --st-sh-pop: 0 16px 48px rgba(0,0,0,.55);
+      color-scheme: dark;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    [hidden] { display: none !important; }
+    html, body { margin: 0; background: var(--st-bg); color: var(--st-ink); font: 400 var(--st-fs-base)/1.5 var(--st-font); -webkit-font-smoothing: antialiased; }
+    button, input, select, textarea { font: inherit; color: inherit; }
+
+    /* Strata 60px crisp header */
+    .st-header {
+      height: 60px; padding: 0 var(--st-s-6);
+      display: flex; align-items: center; gap: var(--st-s-4);
+      background: var(--st-surface); border-bottom: 1px solid var(--st-line);
+      position: sticky; top: 0; z-index: 20;
+    }
+    .st-brand { font-size: 19px; font-weight: 800; letter-spacing: -.02em; display: flex; align-items: baseline; gap: 10px; }
+    .st-brand small { font-size: var(--st-fs-xs); font-weight: 500; color: var(--st-ink-muted); }
+    .st-spacer { flex: 1; }
+
+    .st-tabs {
+      display: flex; gap: 4px; padding: 4px;
+      background: var(--st-surface-2); border: 1px solid var(--st-line); border-radius: var(--st-r-md);
+    }
+    .st-tab {
+      height: 32px; padding: 0 14px; border: 0; border-radius: 9px;
+      background: transparent; color: var(--st-ink-muted);
+      font-size: var(--st-fs-sm); font-weight: 500; cursor: pointer;
+    }
+    .st-tab:hover { color: var(--st-ink); }
+    .st-tab[aria-selected="true"] {
+      background: var(--st-surface); color: var(--st-ink); font-weight: 700; box-shadow: var(--st-sh-card);
+    }
+
+    .st-pill {
+      display: inline-flex; align-items: center; gap: 8px; height: 30px; padding: 0 12px;
+      border-radius: var(--st-r-pill); border: 1px solid var(--st-line);
+      background: var(--st-surface-2); font-size: var(--st-fs-xs); font-weight: 500; color: var(--st-ink-soft);
+      font-variant-numeric: tabular-nums;
+    }
+    .st-pill__dot { width: 8px; height: 8px; border-radius: 50%; background: var(--st-accent); box-shadow: 0 0 0 3px var(--st-accent-tint); }
+
+    .st-btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+      height: 36px; padding: 0 14px; border-radius: 9px;
+      border: 1px solid var(--st-line); background: var(--st-surface);
+      font-size: var(--st-fs-sm); font-weight: 600; cursor: pointer;
+      transition: background var(--st-dur), border-color var(--st-dur);
+    }
+    .st-btn:hover { border-color: var(--st-accent); }
+    .st-btn--primary { background: var(--st-accent); color: var(--st-accent-ink); border-color: transparent; }
+    .st-btn--primary:hover { background: var(--st-accent-hover); border-color: transparent; }
+    .st-btn--ghost { background: var(--st-surface-2); }
+    .st-btn--danger { background: var(--st-danger-tint); color: var(--st-danger-text); border-color: transparent; }
+    .st-btn--sm { height: 28px; padding: 0 10px; font-size: var(--st-fs-xs); border-radius: 7px; }
+
+    /* Container & Metric Cards */
+    .shell { max-width: 1440px; margin: 0 auto; padding: 22px 28px 40px; }
+    .metrics { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; margin-bottom: 20px; }
+    .metric {
+      padding: 16px 18px; border: 1px solid var(--st-line); border-radius: 14px;
+      background: var(--st-surface); box-shadow: var(--st-sh-card);
+    }
+    .metric__label { font-size: 11.5px; color: var(--st-ink-muted); letter-spacing: .04em; text-transform: uppercase; }
+    .metric__val { font-size: 24px; font-weight: 700; margin-top: 4px; font-variant-numeric: tabular-nums; line-height: 1.2; }
+    .metric__sub { font-size: 12px; color: var(--st-ink-muted); margin-top: 4px; font-family: var(--st-font-mono); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+    /* Strata Master-Detail Workspace Panel */
+    .panel {
+      border: 1px solid var(--st-line); border-radius: 16px;
+      background: var(--st-surface); box-shadow: var(--st-sh-card); overflow: hidden;
+    }
+    .workspace { display: grid; grid-template-columns: 320px minmax(0, 1fr); min-height: 580px; }
+    .sidebar { border-right: 1px solid var(--st-line); display: flex; flex-direction: column; }
+    .sidebar__group { padding: 12px 16px 6px; font-size: 11px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--st-ink-muted); }
+    .nav-item {
+      display: block; width: 100%; text-align: left; border: 0; border-bottom: 1px solid var(--st-line-soft);
+      background: transparent; padding: 12px 16px; cursor: pointer;
+    }
+    .nav-item:hover { background: var(--st-surface-2); }
+    .nav-item.selected { background: var(--st-accent-tint); box-shadow: inset 3px 0 0 var(--st-accent); }
+    .nav-item__row { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .nav-item__title { font-size: var(--st-fs-md); font-weight: 600; color: var(--st-ink); }
+    .nav-item__sub { font-size: var(--st-fs-xs); color: var(--st-ink-muted); margin-top: 3px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+    .tag {
+      display: inline-flex; align-items: center; height: 20px; padding: 0 7px;
+      border-radius: 6px; font-size: 11px; font-weight: 600;
+      background: var(--st-surface-2); color: var(--st-ink-muted);
+    }
+    .tag.ok { background: var(--st-accent-tint); color: var(--st-accent-text); }
+    .tag.warn { background: var(--st-warn-tint); color: var(--st-warn-text); }
+
+    .detail { padding: 22px 26px; min-width: 0; display: flex; flex-direction: column; gap: 18px; }
+    .detail__head { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+    .detail__head h2 { margin: 0; font-size: 20px; letter-spacing: -.01em; }
+    .detail__head p { margin: 4px 0 0; font-size: var(--st-fs-sm); color: var(--st-ink-muted); }
+
+    /* Clean Form Grid */
+    .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 12px; }
+    .field { display: flex; flex-direction: column; gap: 5px; }
+    .field label { font-size: var(--st-fs-xs); font-weight: 600; color: var(--st-ink-soft); }
+    .st-input, .st-select, .st-textarea {
+      border: 1px solid var(--st-line); border-radius: 9px; background: var(--st-bg);
+      padding: 8px 11px; font-size: var(--st-fs-sm); color: var(--st-ink); width: 100%;
+    }
+    .st-textarea { font-family: var(--st-font-mono); font-size: 12.5px; line-height: 1.5; resize: vertical; min-height: 78px; }
+    .st-input:focus, .st-select:focus, .st-textarea:focus { outline: 2px solid var(--st-focus); outline-offset: 1px; border-color: transparent; }
+
+    /* Strata Facts Bar & Subtabs */
+    .facts-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
+    .fact { background: var(--st-surface-2); border-radius: 10px; padding: 10px 12px; min-width: 0; }
+    .fact span { display: block; font-size: 11px; color: var(--st-ink-muted); }
+    .fact b { display: block; font-size: 13.5px; font-weight: 600; margin-top: 2px; font-family: var(--st-font-mono); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+    .subtabs { display: flex; align-items: center; gap: 6px; border-bottom: 1px solid var(--st-line); padding-bottom: 10px; flex-wrap: wrap; }
+    .subtab {
+      border: 0; background: transparent; padding: 6px 11px; border-radius: 8px;
+      font-size: var(--st-fs-sm); font-weight: 500; color: var(--st-ink-muted); cursor: pointer;
+    }
+    .subtab[aria-selected="true"] { background: var(--st-surface-2); color: var(--st-accent-text); font-weight: 700; }
+
+    pre.code-pane {
+      margin: 0; padding: 14px 16px; border-radius: 11px;
+      background: var(--st-code-bg); color: var(--st-code-ink);
+      font: 400 12.5px/1.6 var(--st-font-mono);
+      white-space: pre-wrap; overflow-wrap: anywhere; max-height: 360px; overflow: auto;
+    }
+
+    /* Two-column cards for Network & Hub views */
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(440px, 1fr)); gap: 18px; align-items: start; }
+    .st-card {
+      background: var(--st-surface); border: 1px solid var(--st-line); border-radius: 16px;
+      padding: 20px 22px; box-shadow: var(--st-sh-card); display: flex; flex-direction: column; gap: 14px;
+    }
+    .st-card h3 { margin: 0; font-size: 16px; }
+    .muted { color: var(--st-ink-muted); font-size: var(--st-fs-sm); margin: 0; }
+
+    .st-table { width: 100%; border-collapse: collapse; font-size: var(--st-fs-sm); font-variant-numeric: tabular-nums; }
+    .st-table th { text-align: left; font-size: 11px; text-transform: uppercase; letter-spacing: .05em; color: var(--st-ink-muted); padding: 9px 10px; border-bottom: 1px solid var(--st-line); }
+    .st-table td { padding: 10px; border-bottom: 1px solid var(--st-line-soft); vertical-align: middle; }
+    .st-table tr:hover td { background: var(--st-surface-2); }
+
+    .st-collapse { border: 1px solid var(--st-line); border-radius: 11px; background: var(--st-surface-2); }
+    .st-collapse > summary { list-style: none; padding: 10px 14px; cursor: pointer; font-size: var(--st-fs-sm); font-weight: 600; color: var(--st-ink-soft); }
+    .st-collapse > summary::-webkit-details-marker { display: none; }
+    .st-collapse__body { padding: 0 14px 14px; }
+
+    .kv-list { display: grid; grid-template-columns: 140px 1fr; gap: 8px 16px; margin: 0; font-size: var(--st-fs-sm); }
+    .kv-list dt { color: var(--st-ink-muted); }
+    .kv-list dd { margin: 0; font-family: var(--st-font-mono); font-size: 12.5px; overflow-wrap: anywhere; }
+
+    .share-banner {
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      padding: 10px 14px; border-radius: 10px; background: var(--st-accent-tint); border: 1px solid var(--st-accent);
+      font-family: var(--st-font-mono); font-size: 12.5px; color: var(--st-accent-text);
+    }
+
+    .st-toasts { position: fixed; right: 20px; bottom: 20px; z-index: 50; display: flex; flex-direction: column; gap: 8px; }
+    .st-toast {
+      padding: 12px 16px; border-radius: 11px; background: var(--st-surface);
+      border: 1px solid var(--st-line); box-shadow: var(--st-sh-pop); font-size: var(--st-fs-sm); max-width: 400px;
+    }
+
+    /* Tray /hud mode compatibility */
+    #hud-quick-panel { display: none; padding: 14px; }
+    body.hud-mode .st-header, body.hud-mode .shell { display: none !important; }
+    body.hud-mode #hud-quick-panel { display: block !important; }
+
+    @media (max-width: 960px) {
+      .metrics, .facts-grid { grid-template-columns: repeat(2, 1fr); }
+      .workspace, .grid-2 { grid-template-columns: 1fr; }
+      .sidebar { border-right: 0; border-bottom: 1px solid var(--st-line); max-height: 280px; overflow: auto; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Tray HUD Popup (/hud) -->
+  <section id="hud-quick-panel">
+    <div class="st-card">
+      <h3>Agentex × 墨宫 Mocon</h3>
+      <div id="hud-rings-grid" style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;"></div>
+      <div id="hud-wiring-toggles" class="muted"></div>
+    </div>
+  </section>
+
+  <!-- Strata 60px Header -->
+  <header class="st-header">
+    <div class="st-brand">Agentex <small>墨宫 Mocon 工作台</small></div>
+    <nav class="st-tabs" role="tablist">
+      <button class="st-tab" role="tab" aria-selected="true" onclick="switchView('workbench', this)">工作台</button>
+      <button class="st-tab" role="tab" aria-selected="false" onclick="switchView('network', this)">连接与分发</button>
+      <button class="st-tab" role="tab" aria-selected="false" onclick="switchView('hub', this)">中枢与模型</button>
+    </nav>
+    <span class="st-spacer"></span>
+    <span class="st-pill" id="top-pill"><span class="st-pill__dot"></span><span id="top-pill-text">连接中…</span></span>
+    <button class="st-btn st-btn--sm" onclick="toggleTheme()" title="切换明暗主题">明 / 暗</button>
+  </header>
+
+  <div class="shell">
+
+    <!-- ================================================================= -->
+    <!-- VIEW 1: 工作台 (6 Deterministic Functions + Session Deliverables) -->
+    <!-- ================================================================= -->
+    <section id="view-workbench">
+      <div class="metrics">
+        <div class="metric">
+          <div class="metric__label">本机通道</div>
+          <div class="metric__val" id="m-ipc-mode">零端口 IPC</div>
+          <div class="metric__sub" id="m-ipc-sub">UDS / Named Pipe</div>
+        </div>
+        <div class="metric">
+          <div class="metric__label">已核验交付</div>
+          <div class="metric__val" id="m-runs-count">0</div>
+          <div class="metric__sub" id="m-runs-sub">确定性回读核验</div>
+        </div>
+        <div class="metric">
+          <div class="metric__label">共享设备台账</div>
+          <div class="metric__val" id="m-ledger-count">0</div>
+          <div class="metric__sub">跨设备持久化记录</div>
+        </div>
+        <div class="metric">
+          <div class="metric__label">能力包与模型</div>
+          <div class="metric__val" id="m-packs-count">—</div>
+          <div class="metric__sub" id="m-packs-sub">agtx 原生二进制</div>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="workspace">
+          <!-- Left Master List -->
+          <aside class="sidebar">
+            <div class="sidebar__group">六大确定性任务</div>
+            <div id="scenario-nav"></div>
+            <div class="sidebar__group" style="margin-top:6px;">最近会话记录</div>
+            <div id="session-nav" style="overflow-y:auto;max-height:260px;"></div>
+          </aside>
+
+          <!-- Right Detail & Runner -->
+          <div class="detail">
+            <div class="detail__head">
+              <div>
+                <h2 id="detail-title">影像与设计</h2>
+                <p id="detail-sub">参数化生成 Adobe .cube 3D 调色表并落盘回读，同步计算家庭节点机箱装配公差与螺柱坐标</p>
+              </div>
+              <button class="st-btn st-btn--primary" id="run-btn" onclick="executeActiveScenario()">运行并核验</button>
+            </div>
+
+            <!-- Dynamic Parameter Form for Selected Scenario -->
+            <div id="param-form" class="form-grid"></div>
+
+            <!-- Pending HITL Banner if WaitingHuman -->
+            <div id="hitl-banner" hidden></div>
+
+            <!-- Facts Summary for Latest Run -->
+            <div class="facts-grid" id="result-facts">
+              <div class="fact"><span>状态</span><b id="f-status">就绪</b></div>
+              <div class="fact"><span>核验门禁</span><b id="f-verifier">—</b></div>
+              <div class="fact"><span>交付文件</span><b id="f-file">—</b></div>
+              <div class="fact"><span>内容摘要 SHA-256</span><b id="f-sha">—</b></div>
+            </div>
+
+            <!-- Inline agentex.cc Share Bar -->
+            <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+              <button class="st-btn st-btn--ghost" onclick="shareCurrentDeliverable()">生成 agentex.cc 分发链接</button>
+              <span id="quick-share-out" style="flex:1;min-width:240px;"></span>
+            </div>
+
+            <!-- Clean Result Subtabs -->
+            <div class="subtabs" role="tablist">
+              <button class="subtab" aria-selected="true" onclick="switchPane('output', this)">成品预览</button>
+              <button class="subtab" aria-selected="false" onclick="switchPane('proof', this)">回读凭证</button>
+              <button class="subtab" aria-selected="false" onclick="switchPane('ledger', this)">共享设备台账</button>
+              <button class="subtab" aria-selected="false" onclick="switchPane('handoff', this)">跨端接力</button>
+            </div>
+
+            <div id="pane-output">
+              <pre class="code-pane" id="output-box">调整上方参数后点击「运行并核验」，系统将在本地落盘真实文件（.cube / .patch / .docx / .srt / .csv）并执行回读对账。</pre>
+            </div>
+            <div id="pane-proof" hidden>
+              <pre class="code-pane" id="proof-box">暂无回读核验记录。</pre>
+            </div>
+            <div id="pane-ledger" hidden>
+              <div style="display:flex;gap:8px;margin-bottom:12px;flex-wrap:wrap;">
+                <input id="l-id" class="st-input" style="max-width:140px;" placeholder="编号 EQ-02" />
+                <input id="l-name" class="st-input" style="max-width:220px;" placeholder="设备名称" />
+                <input id="l-loc" class="st-input" style="max-width:160px;" placeholder="位置" />
+                <input id="l-st" class="st-input" style="max-width:130px;" value="在役" />
+                <button class="st-btn st-btn--primary" onclick="addLedgerRow()">写入并回读</button>
+              </div>
+              <div id="ledger-wrap"></div>
+            </div>
+            <div id="pane-handoff" hidden>
+              <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+                <select id="handoff-dev" class="st-select" style="max-width:240px;"></select>
+                <button class="st-btn" onclick="doHandoff()">移交当前会话</button>
+                <button class="st-btn" onclick="doCapture('camera-photo')">请手机拍照回传</button>
+                <button class="st-btn" onclick="doCapture('microphone-audio')">请手机录音回传</button>
+                <button class="st-btn" onclick="doSuspendHitl()">挂起等待人工确认</button>
+              </div>
+            </div>
+
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================================================================= -->
+    <!-- VIEW 2: 连接与分发 (Self-Hosted Relay + coturn Auth + agentex.cc) -->
+    <!-- ================================================================= -->
+    <section id="view-network" hidden>
+      <div class="grid-2">
+        <!-- Card 1: Self-Hosted Relay & coturn Password/HMAC Auth -->
+        <div class="st-card">
+          <div>
+            <h3>自建中继与 coturn 鉴权配置</h3>
+            <p class="muted">本机全走 UDS / 具名管道（0 入站端口）；跨设备走带密码鉴权的自建盲中继与 coturn 打洞。</p>
+          </div>
+
+          <div class="form-grid">
+            <div class="field">
+              <label>分发域名 (share-front 模式)</label>
+              <input id="net-origin" class="st-input" value="https://agentex.cc" />
+            </div>
+            <div class="field">
+              <label>自建中继地址 (WSS)</label>
+              <input id="net-relay-url" class="st-input" placeholder="wss://relay.agentex.cc/v1/dark-tunnel/connect" />
+            </div>
+            <div class="field">
+              <label>中继内部鉴权密码 (HMAC-SHA256)</label>
+              <input id="net-relay-pw" class="st-input" type="password" placeholder="输入或更新中继共享密码" />
+            </div>
+            <div class="field">
+              <label>中继证书指纹钉扎 (可选)</label>
+              <input id="net-relay-pin" class="st-input" placeholder="sha256:..." />
+            </div>
+          </div>
+
+          <div class="form-grid">
+            <div class="field">
+              <label>自建 coturn 地址 (逗号分隔)</label>
+              <input id="net-turn-urls" class="st-input" placeholder="turn:turn.agentex.cc:3478?transport=udp" />
+            </div>
+            <div class="field">
+              <label>coturn 鉴权方式</label>
+              <select id="net-turn-mode" class="st-select">
+                <option value="hmac-secret">HMAC 动态临时凭证 (use-auth-secret)</option>
+                <option value="static-password">静态账号密码 (lt-cred-mech)</option>
+              </select>
+            </div>
+            <div class="field">
+              <label>coturn Realm / 用户名</label>
+              <div style="display:flex;gap:6px;">
+                <input id="net-turn-realm" class="st-input" value="agentex.cc" placeholder="realm" />
+                <input id="net-turn-user" class="st-input" value="agentex" placeholder="用户名" />
+              </div>
+            </div>
+            <div class="field">
+              <label>coturn 密钥或密码</label>
+              <input id="net-turn-secret" class="st-input" type="password" placeholder="输入或更新 coturn 密钥" />
+            </div>
+          </div>
+
+          <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;">
+            <label style="font-size:13px;display:flex;align-items:center;gap:6px;cursor:pointer;">
+              <input id="net-pub-stun" type="checkbox" checked /> 同时保留公共 STUN 辅助探测
+            </label>
+            <div style="display:flex;gap:8px;">
+              <button class="st-btn" onclick="saveSelfHostedNetwork(false)">保存鉴权配置</button>
+              <button class="st-btn st-btn--primary" onclick="saveSelfHostedNetwork(true)">保存并连接自建中继</button>
+            </div>
+          </div>
+
+          <div id="net-status-line" class="muted"></div>
+
+          <details class="st-collapse" ontoggle="if(this.open) loadDeployBundle()">
+            <summary>查看匹配的服务器端 turnserver.conf 与自建中继部署配置</summary>
+            <div class="st-collapse__body">
+              <pre class="code-pane" id="deploy-bundle-box" style="max-height:240px;">加载中…</pre>
+            </div>
+          </details>
+        </div>
+
+        <!-- Card 2: agentex.cc Root Endpoint Forwarding, Distribution Shares & Owned-Endpoint Pairing -->
+        <div class="st-card">
+          <div>
+            <h3>agentex.cc 中枢根路径公网地址与分发</h3>
+            <p class="muted">主域名根路径直接分配 <code>https://agentex.cc/{16B-Base58}</code> 转发地址与 <code>/{16B}/{8B}#p=...</code> 分发链接（无 <code>/s/</code> 前缀）；其他服务按二级域名隔离。</p>
+          </div>
+
+          <div class="fact" style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;">
+            <div>
+              <span>本中枢专属公网 Endpoint（可随时轮换作废旧地址）</span>
+              <b id="pub-endpoint-url" style="display:block;font-family:var(--st-font-mono);font-size:13px;margin-top:2px;">加载中…</b>
+              <small id="pub-subdomains-hint" class="muted" style="font-size:11px;"></small>
+            </div>
+            <div style="display:flex;gap:6px;">
+              <button class="st-btn st-btn--sm" onclick="copyPublicEndpointUrl()">复制地址</button>
+              <button class="st-btn st-btn--sm st-btn--ghost" onclick="rotatePublicEndpointUrl()">轮换地址</button>
+            </div>
+          </div>
+
+          <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+            <button class="st-btn st-btn--primary" onclick="createPairShortCode()">生成自有端 6 位配对短码</button>
+            <span id="pair-code-pill" style="font-family:var(--st-font-mono);font-size:18px;font-weight:800;color:var(--st-accent-text);"></span>
+          </div>
+
+          <div id="knocks-box"></div>
+          <div id="devices-table-box"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================================================================= -->
+    <!-- VIEW 3: 中枢与模型 (Upstream Connectors + agtx Packs + System)    -->
+    <!-- ================================================================= -->
+    <section id="view-hub" hidden>
+      <div class="grid-2">
+        <!-- Upstream Direct Model Connectors -->
+        <div class="st-card">
+          <div>
+            <h3>上游模型直连（不做外部网关）</h3>
+            <p class="muted">直接连接本机 CC Switch、Magpie、本地推理框架与 4 种标准协议接口。</p>
+          </div>
+          <div id="connectors-table-box"></div>
+
+          <details class="st-collapse">
+            <summary>添加 4 种标准协议 Provider（OpenAI Chat / Responses / Anthropic / Gemini）</summary>
+            <div class="st-collapse__body" style="padding-top:10px;">
+              <div class="form-grid">
+                <div class="field">
+                  <label>协议</label>
+                  <select id="p-proto" class="st-select" onchange="syncProtoDefaults()">
+                    <option value="openai-chat">OpenAI Chat (/v1/chat/completions)</option>
+                    <option value="openai-responses">OpenAI Responses (/v1/responses)</option>
+                    <option value="anthropic-messages">Anthropic Messages (/v1/messages)</option>
+                    <option value="google-gemini">Google Gemini (v1beta)</option>
+                  </select>
+                </div>
+                <div class="field">
+                  <label>Base URL</label>
+                  <input id="p-url" class="st-input" value="https://api.deepseek.com/v1" />
+                </div>
+                <div class="field">
+                  <label>模型 ID</label>
+                  <input id="p-model" class="st-input" value="deepseek-chat" />
+                </div>
+                <div class="field">
+                  <label>API Key (隔离存储)</label>
+                  <input id="p-key" class="st-input" type="password" placeholder="sk-..." />
+                </div>
+              </div>
+              <div style="margin-top:10px;">
+                <button class="st-btn st-btn--primary" onclick="addProtocolConnector()">直连并保存</button>
+              </div>
+            </div>
+          </details>
+
+          <div id="connected-models-box"></div>
+        </div>
+
+        <!-- Agentex Native Runtime & Server Info -->
+        <div class="st-card">
+          <div>
+            <h3>Agentex 中枢与 agtx 原生能力包</h3>
+            <p class="muted">墨宫客户端永久免费；家庭中心 Server 托管共享工作区与零依赖原生二进制能力包。</p>
+          </div>
+          <dl class="kv-list" id="hub-facts"></dl>
+
+          <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+            <select id="agtx-pack" class="st-select" style="max-width:240px;">
+              <option value="docx">docx (OpenXML 文档引擎)</option>
+              <option value="xlsx">xlsx (OpenXML 表格引擎)</option>
+              <option value="pptx">pptx (OpenXML 演示引擎)</option>
+              <option value="pdf">pdf (PDF 文本流引擎)</option>
+              <option value="ocr">ocr (原生 RapidOCR 探针)</option>
+              <option value="security_audit">security_audit (静态安全扫描)</option>
+              <option value="imagen">imagen (本地确定性图像)</option>
+            </select>
+            <button class="st-btn" onclick="runAgtxPack()">调用 agtx 原生包</button>
+            <select id="tier-sel" class="st-select" style="max-width:170px;" onchange="setServerTier(this.value)">
+              <option value="free">中枢档位: 基础版</option>
+              <option value="pro">中枢档位: Pro 授权</option>
+              <option value="advanced">中枢档位: Advanced 授权</option>
+              <option value="team">中枢档位: Team 授权</option>
+            </select>
+          </div>
+          <div id="agtx-out-box"></div>
+
+          <div style="border-top:1px solid var(--st-line);padding-top:12px;display:grid;gap:10px;">
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;">
+              <div>
+                <div style="font-size:13px;font-weight:700;">离线授权文件激活（.agentex-license）</div>
+                <div class="muted" style="font-size:12px;">适配物理机、虚拟机与 Docker 容器；从 agentex.cc 下载授权文件后直接导入即可断网运行。</div>
+              </div>
+              <button class="st-btn st-btn--sm" onclick="copyHubNodeFingerprint()">复制本机节点 ID</button>
+            </div>
+            <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+              <input id="lic-file-input" class="st-input" style="flex:1;" type="file" accept=".agentex-license,.json" />
+              <button class="st-btn st-btn--primary" onclick="activateOfflineLicenseFile()">导入授权文件激活</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </div>
+
+  <div class="st-toasts" id="toasts"></div>
+
+  <script>
+    if (window.location.pathname.startsWith('/hud')) {
+      document.body.classList.add('hud-mode');
+    }
+
+    let STATE = {};
+    let SCENARIOS = [];
+    let ACTIVE_SCENARIO_ID = 'film-and-design';
+    let ACTIVE_RUN_ID = null;
+    let PROOFS = {};
+
+    const SCENARIO_FORMS = {
+      'film-and-design': [
+        { key: 'lut_size', label: '3D LUT 晶格阶数 (4-17)', type: 'number', val: '5' },
+        { key: 'grade_style', label: '色彩曲线风格', type: 'select', opts: [['monochrome','黑白胶片 Rec.709'],['warm-coast','暖琥珀海岸'],['teal-orange','青橙电影对比']] },
+        { key: 'contrast', label: '对比度系数', type: 'number', val: '1.12' },
+        { key: 'width_mm', label: '机箱外宽 (mm)', type: 'number', val: '136' },
+        { key: 'depth_mm', label: '机箱外深 (mm)', type: 'number', val: '96' },
+        { key: 'height_mm', label: '机箱外高 (mm)', type: 'number', val: '37' }
+      ],
+      'programming-and-web': [
+        { key: 'target_file', label: '目标相对路径', type: 'text', val: 'src/session_handoff.rs' },
+        { key: 'assert_contains', label: '沙箱断言必含标识', type: 'text', val: 'zero-port-ipc-webrtc' },
+        { key: 'base_source', label: '原始文件内容', type: 'textarea', full: true, val: 'pub fn sync_checkpoint_limit() -> usize {\n    4\n}\n\npub fn handoff_mode() -> &\'static str {\n    "local-only"\n}\n' },
+        { key: 'patch_diff', label: 'Unified Git Diff 补丁', type: 'textarea', full: true, val: '--- a/src/session_handoff.rs\n+++ b/src/session_handoff.rs\n@@ -1,3 +1,3 @@\n pub fn sync_checkpoint_limit() -> usize {\n-    4\n+    32\n }\n@@ -5,3 +5,3 @@\n pub fn handoff_mode() -> &\'static str {\n-    "local-only"\n+    "zero-port-ipc-webrtc"\n }\n' }
+      ],
+      'office-and-analysis': [
+        { key: 'event_summary', label: '日程标题 (.ics)', type: 'text', val: 'Mocon × Agentex 三端接力验收演练' },
+        { key: 'template_text', label: 'Word 模板正文 (.docx 真实落盘)', type: 'textarea', full: true, val: '《跨设备接力与验收单》\n客户：{{客户}}\n日期：{{日期}}\n移动端：{{移动端}}\n家庭中枢：{{家庭节点}}' },
+        { key: 'quote_a', label: '供应商 A 报价行 (料号 | 单价 | MOQ | 交期)', type: 'textarea', val: 'SKU-NODE-01 | $189.00 | 10 | 5d\nSKU-RING-2T | $129.00 | 20 | 7d\nSKU-DOCK-BUS | $39.00 | 20 | 3d' },
+        { key: 'quote_b', label: '供应商 B 报价行', type: 'textarea', val: 'SKU-NODE-01 | $178.00 | 15 | 7d\nSKU-RING-2T | $132.00 | 10 | 4d\nSKU-DOCK-BUS | $36.50 | 25 | 5d' }
+      ],
+      'knowledge-and-ledger': [
+        { key: 'doc_path', label: '资料归档路径', type: 'text', val: 'acceptance/LIBRARY-49-equipment-spec.md' },
+        { key: 'query', label: '精确行号检索词', type: 'text', val: 'LIBRARY-49 SMART 共享台账' },
+        { key: 'asset_id', label: '登记台账编号', type: 'text', val: 'EQ-HOME-NODE-01' },
+        { key: 'asset_name', label: '登记设备名称', type: 'text', val: '家庭节点机箱样机 (136×96×37 mm)' },
+        { key: 'doc_body', label: '录入/更新离线验收资料原文', type: 'textarea', full: true, val: '# 设备验收资料 LIBRARY-49\n验收标准：家庭节点机箱装配完成后须在 72 小时连续负载内保持硬盘 SMART 温度低于 52°C，且断电重启后共享台账回读零丢失。\n归档位置：家庭中心主存储卷。' }
+      ],
+      'computer-and-web-ops': [
+        { key: 'target_url', label: '核验地址 (留空默认核验本机 IPC /health)', type: 'text', val: '' },
+        { key: 'expected_text', label: '页面必含文字 (可选)', type: 'text', val: '' },
+        { key: 'raw_subtitles', label: '待规范化 VTT / SRT 字幕轨 (落盘校验时间轴单调性)', type: 'textarea', full: true, val: 'WEBVTT\n\n00:00:00.400 --> 00:00:02.100\n海浪沿着礁石推进，近景暖色岩岸与远海形成明暗边界。\n\n00:00:02.150 --> 00:00:03.950\n第 2 秒关键帧已截取并完成中文字幕时间轴校验。' }
+      ],
+      'investing-and-backtest': [
+        { key: 'fast_ma', label: '快均线窗口', type: 'number', val: '3' },
+        { key: 'slow_ma', label: '慢均线窗口', type: 'number', val: '5' },
+        { key: 'initial_capital', label: '模拟初始本金', type: 'number', val: '100000' },
+        { key: 'prices_csv', label: '历史日线收盘序列 (日期,收盘价)', type: 'textarea', full: true, val: '2026-04-01,100.0\n2026-04-02,99.0\n2026-04-03,98.5\n2026-04-04,101.5\n2026-04-07,104.0\n2026-04-08,107.5\n2026-04-09,106.0\n2026-04-10,103.0\n2026-04-11,108.5\n2026-04-14,112.0' }
+      ]
+    };
+
+    function esc(s) {
+      return String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    }
+
+    function toast(msg) {
+      const wrap = document.getElementById('toasts');
+      const el = document.createElement('div');
+      el.className = 'st-toast';
+      el.textContent = msg;
+      wrap.appendChild(el);
+      setTimeout(() => el.remove(), 3800);
+    }
+
+    function toggleTheme() {
+      const cur = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
+      document.documentElement.dataset.theme = cur;
+      try { localStorage.setItem('agentex.theme', cur); } catch (_) {}
+    }
+
+    function switchView(name, btn) {
+      ['workbench', 'network', 'hub'].forEach(v => {
+        document.getElementById('view-' + v).hidden = (v !== name);
+      });
+      document.querySelectorAll('.st-tab').forEach(b => b.setAttribute('aria-selected', b === btn ? 'true' : 'false'));
+    }
+
+    function switchPane(name, btn) {
+      ['output', 'proof', 'ledger', 'handoff'].forEach(p => {
+        document.getElementById('pane-' + p).hidden = (p !== name);
+      });
+      document.querySelectorAll('.subtab').forEach(b => b.setAttribute('aria-selected', b === btn ? 'true' : 'false'));
+    }
+
+    async function rpc(method, params = {}) {
+      const r = await fetch('/rpc', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ jsonrpc: '2.0', id: Date.now(), method, params })
+      });
+      const j = await r.json();
+      if (j.error) throw new Error(j.error.message || JSON.stringify(j.error));
+      return j.result;
+    }
+
+    function runStatus(r) {
+      if (!r || !r.state) return 'running';
+      if (typeof r.state === 'string') return r.state.toLowerCase();
+      return (r.state.status || Object.keys(r.state)[0] || 'running').toLowerCase();
+    }
+
+    function renderScenarioForm() {
+      const sc = SCENARIOS.find(x => x.id === ACTIVE_SCENARIO_ID);
+      if (sc) {
+        document.getElementById('detail-title').textContent = sc.title;
+        document.getElementById('detail-sub').textContent = sc.subtitle;
+      }
+      const fields = SCENARIO_FORMS[ACTIVE_SCENARIO_ID] || [];
+      const form = document.getElementById('param-form');
+      form.innerHTML = fields.map(f => {
+        const spanStyle = f.full ? 'grid-column: 1 / -1;' : '';
+        let ctrl = '';
+        if (f.type === 'textarea') {
+          ctrl = `<textarea class="st-textarea" data-param="${esc(f.key)}">${esc(f.val)}</textarea>`;
+        } else if (f.type === 'select') {
+          ctrl = `<select class="st-select" data-param="${esc(f.key)}">${f.opts.map(o => `<option value="${esc(o[0])}">${esc(o[1])}</option>`).join('')}</select>`;
+        } else {
+          ctrl = `<input class="st-input" type="${esc(f.type)}" data-param="${esc(f.key)}" value="${esc(f.val)}" />`;
+        }
+        return `<div class="field" style="${spanStyle}"><label>${esc(f.label)}</label>${ctrl}</div>`;
+      }).join('');
+    }
+
+    function collectScenarioInputs() {
+      const out = {};
+      document.querySelectorAll('#param-form [data-param]').forEach(el => {
+        const k = el.getAttribute('data-param');
+        if (el.type === 'number') {
+          const n = Number(el.value);
+          if (!Number.isNaN(n)) out[k] = n;
+        } else {
+          out[k] = el.value;
+        }
+      });
+      return out;
+    }
+
+    async function executeActiveScenario() {
+      const btn = document.getElementById('run-btn');
+      btn.disabled = true;
+      btn.textContent = '核验中…';
+      try {
+        const inputs = collectScenarioInputs();
+        const res = await rpc('scenario.execute', { scenario_id: ACTIVE_SCENARIO_ID, inputs });
+        if (res && res.run) {
+          ACTIVE_RUN_ID = res.run.run_id;
+          PROOFS[res.run.run_id] = res.readback_proof;
+        }
+        await refreshAll();
+        toast('已完成落盘与确定性回读核验');
+      } catch (e) {
+        toast('核验未通过: ' + e.message);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = '运行并核验';
+      }
+    }
+
+    async function refreshAll() {
+      try {
+        const [st, catalog, ledger, connectors, agentex, netSt] = await Promise.all([
+          fetch('/api/v1/state').then(r => r.json()),
+          rpc('scenario.catalog').catch(() => []),
+          rpc('ledger.list_items').catch(() => []),
+          rpc('model.connectors.discover').catch(() => null),
+          rpc('agentex.hub.status').catch(() => null),
+          rpc('agentex.network.status').catch(() => null)
+        ]);
+        STATE = st || {};
+        if (!SCENARIOS.length && catalog.length) {
+          SCENARIOS = catalog;
+          renderScenarioForm();
+        } else if (catalog.length) {
+          SCENARIOS = catalog;
+        }
+        renderMetricsAndHeader(agentex, ledger);
+        renderSidebar();
+        renderActiveRunDetail();
+        renderLedgerTable(ledger || []);
+        renderNetworkView(netSt);
+        renderHubView(connectors, agentex);
+        renderHud(agentex);
+      } catch (e) {
+        console.error(e);
+      }
+    }
+
+    function renderMetricsAndHeader(agentex, ledger) {
+      const gw = STATE.gateway_url || 'pipe://\\\\.\\pipe\\agentex-hub';
+      const zeroPort = gw.startsWith('pipe://') || gw.startsWith('unix://');
+      document.getElementById('top-pill-text').textContent = zeroPort ? '零端口 IPC 在线' : gw;
+      document.getElementById('m-ipc-mode').textContent = zeroPort ? '零入站端口' : '兼容端口';
+      document.getElementById('m-ipc-sub').textContent = gw;
+
+      const runs = STATE.portable_runs || [];
+      const doneCnt = runs.filter(r => runStatus(r) === 'completed').length;
+      document.getElementById('m-runs-count').textContent = String(doneCnt);
+      document.getElementById('m-runs-sub').textContent = `共 ${runs.length} 个会话`;
+
+      document.getElementById('m-ledger-count').textContent = String((ledger || []).length);
+
+      const packs = (agentex?.native_capability_packs || []).length;
+      const nodes = (STATE.compute_nodes || []).length;
+      document.getElementById('m-packs-count').textContent = `${packs} 包 · ${nodes} 源`;
+      document.getElementById('m-packs-sub').textContent = agentex?.agtx_version ? `agtx v${agentex.agtx_version}` : '内置确定性引擎';
+    }
+
+    function renderSidebar() {
+      const sNav = document.getElementById('scenario-nav');
+      sNav.innerHTML = SCENARIOS.map(sc => `
+        <button class="nav-item ${sc.id === ACTIVE_SCENARIO_ID ? 'selected' : ''}" onclick="selectScenario('${esc(sc.id)}')">
+          <div class="nav-item__row">
+            <span class="nav-item__title">0${sc.index} · ${esc(sc.title)}</span>
+            <span class="tag">${esc(sc.deliverable_format.split('+')[0].trim())}</span>
+          </div>
+          <div class="nav-item__sub">${esc(sc.subtitle)}</div>
+        </button>
+      `).join('');
+
+      const runs = (STATE.portable_runs || []).slice().reverse();
+      if (!ACTIVE_RUN_ID && runs.length) ACTIVE_RUN_ID = runs[0].run_id;
+      const rNav = document.getElementById('session-nav');
+      rNav.innerHTML = runs.length ? runs.map(r => {
+        const st = runStatus(r);
+        const cls = st === 'completed' ? 'ok' : (st.includes('waiting') ? 'warn' : '');
+        const lbl = st === 'completed' ? '已核验' : (st.includes('waiting') ? '待确认' : st);
+        return `
+          <button class="nav-item ${r.run_id === ACTIVE_RUN_ID ? 'selected' : ''}" onclick="selectRun('${esc(r.run_id)}')">
+            <div class="nav-item__row">
+              <span class="nav-item__title">${esc(r.title)}</span>
+              <span class="tag ${cls}">${esc(lbl)}</span>
+            </div>
+            <div class="nav-item__sub">${esc(r.run_id)} · ${esc(r.holder_device_id || '已落盘')}</div>
+          </button>
+        `;
+      }).join('') : '<div style="padding:12px 16px;font-size:12px;color:var(--st-ink-muted);">暂无会话记录</div>';
+
+      const devs = STATE.paired_devices || [];
+      document.getElementById('handoff-dev').innerHTML = devs.map(d =>
+        `<option value="${esc(d.device_id)}">${esc(d.display_name)} (${esc(d.device_id)})</option>`
+      ).join('');
+    }
+
+    function selectScenario(id) {
+      ACTIVE_SCENARIO_ID = id;
+      renderSidebar();
+      renderScenarioForm();
+    }
+
+    function selectRun(runId) {
+      ACTIVE_RUN_ID = runId;
+      renderSidebar();
+      renderActiveRunDetail();
+    }
+
+    function renderActiveRunDetail() {
+      const r = (STATE.portable_runs || []).find(x => x.run_id === ACTIVE_RUN_ID);
+      const hitlEl = document.getElementById('hitl-banner');
+      if (!r) return;
+
+      const st = runStatus(r);
+      document.getElementById('f-status').textContent = st === 'completed' ? '已通过回读核验' : st;
+      document.getElementById('f-verifier').textContent = r.acceptance?.verifier_id || '—';
+
+      const d = r.verified_deliverable || r.candidate_deliverable;
+      document.getElementById('f-file').textContent = d ? d.name : '—';
+      document.getElementById('f-sha').textContent = d?.sha256 ? d.sha256.slice(0, 16) : '—';
+      if (d) {
+        document.getElementById('output-box').textContent = d.content || '';
+      }
+      const lastStep = (r.steps || []).slice(-1)[0];
+      const proof = PROOFS[r.run_id] || lastStep?.tool_receipt;
+      document.getElementById('proof-box').textContent = proof ? JSON.stringify(proof, null, 2) : '暂无回读记录';
+
+      if (st.includes('waiting')) {
+        hitlEl.hidden = false;
+        hitlEl.innerHTML = `
+          <div class="share-banner" style="background:var(--st-warn-tint);border-color:var(--st-warn-text);color:var(--st-warn-text);">
+            <span>待人工确认：${esc(JSON.stringify(r.state?.ticket || r.state))}</span>
+            <button class="st-btn st-btn--sm st-btn--primary" onclick="resumeHitl('${esc(r.run_id)}')">批准继续</button>
+          </div>
+        `;
+      } else {
+        hitlEl.hidden = true;
+      }
+    }
+
+    async function shareCurrentDeliverable() {
+      if (!ACTIVE_RUN_ID) return toast('请先运行或选择一条有交付产物的会话');
+      try {
+        const res = await rpc('agentex.distribute.create', {
+          run_id: ACTIVE_RUN_ID
+        });
+        const url = res.distribution_url;
+        document.getElementById('quick-share-out').innerHTML = `
+          <span class="share-banner">
+            <span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${esc(url)}</span>
+            <button class="st-btn st-btn--sm" onclick="navigator.clipboard?.writeText('${esc(url)}');toast('已复制分发链接')">复制</button>
+          </span>
+        `;
+        await refreshAll();
+        toast('已生成 agentex.cc 分发链接');
+      } catch (e) {
+        toast('生成分发链接失败: ' + e.message);
+      }
+    }
+
+    function renderLedgerTable(items) {
+      const wrap = document.getElementById('ledger-wrap');
+      if (!items.length) {
+        wrap.innerHTML = '<p class="muted">暂无台账记录。</p>';
+        return;
+      }
+      wrap.innerHTML = `
+        <table class="st-table">
+          <thead><tr><th>编号</th><th>名称</th><th>位置</th><th>状态</th></tr></thead>
+          <tbody>
+            ${items.map(it => `<tr><td><code>${esc(it.asset_id)}</code></td><td>${esc(it.name)}</td><td>${esc(it.location)}</td><td><span class="tag ok">${esc(it.status)}</span></td></tr>`).join('')}
+          </tbody>
+        </table>
+      `;
+    }
+
+    async function addLedgerRow() {
+      const asset_id = document.getElementById('l-id').value.trim() || ('EQ-' + Math.floor(100 + Math.random() * 900));
+      const name = document.getElementById('l-name').value.trim() || '家庭中心设备';
+      const location = document.getElementById('l-loc').value.trim() || '书房机柜';
+      const status = document.getElementById('l-st').value.trim() || '在役';
+      try {
+        await rpc('ledger.upsert_item', { asset_id, name, location, status, category: '设备' });
+        document.getElementById('l-id').value = '';
+        document.getElementById('l-name').value = '';
+        await refreshAll();
+        toast('已写入台账并完成回读校验');
+      } catch (e) {
+        toast(e.message);
+      }
+    }
+
+    async function doHandoff() {
+      const r = (STATE.portable_runs || []).find(x => x.run_id === ACTIVE_RUN_ID);
+      if (!r) return toast('请先选择进行中的会话');
+      try {
+        const target = document.getElementById('handoff-dev').value;
+        await rpc('harness.run.handoff', { run_id: r.run_id, target_device_id: target, expected_epoch: r.epoch });
+        await refreshAll();
+        toast('已移交至 ' + target);
+      } catch (e) { toast(e.message); }
+    }
+
+    async function doCapture(modality) {
+      try {
+        const run = await rpc('harness.run.create', { title: modality === 'camera-photo' ? '手机拍照验收回传' : '手机现场录音回传', device_id: 'dev-hub-local' });
+        ACTIVE_RUN_ID = run.run_id;
+        const target = document.getElementById('handoff-dev').value || 'dev-hub-local';
+        await rpc('harness.run.request_device_capture', {
+          run_id: run.run_id, device_id: 'dev-hub-local', epoch: run.epoch, target_device_id: target, capture_modality: modality, prompt: '请采集并回传至原会话'
+        });
+        await refreshAll();
+        toast('已发起端侧采集请求');
+      } catch (e) { toast(e.message); }
+    }
+
+    async function doSuspendHitl() {
+      try {
+        const run = await rpc('harness.run.create', { title: '写回仓库前人工确认', device_id: 'dev-hub-local' });
+        ACTIVE_RUN_ID = run.run_id;
+        await rpc('harness.run.suspend_hitl', { run_id: run.run_id, device_id: 'dev-hub-local', epoch: run.epoch, prompt: '请确认是否应用变更？' });
+        await refreshAll();
+        toast('已挂起并释放算力租约');
+      } catch (e) { toast(e.message); }
+    }
+
+    async function resumeHitl(runId) {
+      try {
+        await rpc('harness.run.resume_hitl', { run_id: runId, resuming_device_id: 'dev-hub-local', response: { approved: true } });
+        await refreshAll();
+        toast('已确认恢复执行');
+      } catch (e) { toast(e.message); }
+    }
+
+    /* ---------------- VIEW 2: Network, coturn, Distribution ---------------- */
+    let NET_HYDRATED = false;
+    function renderNetworkView(netSt) {
+      if (netSt && netSt.config) {
+        const c = netSt.config;
+        if (!NET_HYDRATED) {
+          document.getElementById('net-origin').value = c.distribution_origin || 'https://agentex.cc';
+          document.getElementById('net-relay-url').value = c.relay_wss_url || '';
+          document.getElementById('net-relay-pin').value = c.relay_cert_pin_sha256 || '';
+          document.getElementById('net-turn-urls').value = (c.coturn_urls || []).join(', ');
+          document.getElementById('net-turn-mode').value = c.coturn_auth_mode || 'hmac-secret';
+          document.getElementById('net-turn-realm').value = c.coturn_realm || 'agentex.cc';
+          document.getElementById('net-turn-user').value = c.coturn_username || 'agentex';
+          document.getElementById('net-pub-stun').checked = c.include_public_stun_fallback !== false;
+          NET_HYDRATED = true;
+        }
+        const rConnected = netSt.outbound_relay_status?.connected;
+        const ep = netSt.public_endpoint;
+        if (ep) {
+          document.getElementById('pub-endpoint-url').textContent = ep.public_endpoint_url;
+          const sd = ep.subdomains || {};
+          document.getElementById('pub-subdomains-hint').textContent =
+            `已轮换 ${ep.rotation_count} 次 · 二级域名：${sd.relay_wss_url || ''} · ${sd.turn_url || ''} · ${sd.api_origin || ''}`;
+        }
+        document.getElementById('net-status-line').textContent =
+          `中枢 Endpoint ID: ${netSt.hub_id_base58} · 中继密码: ${c.has_relay_password ? '已设置' : '未设置'} (${rConnected ? '出站已连接' : '未连接'}) · coturn 密钥: ${c.has_coturn_secret ? '已设置' : '未设置'}`;
+      }
+
+      const knocks = STATE.pending_knocks || [];
+      document.getElementById('knocks-box').innerHTML = knocks.map(k => `
+        <div class="share-banner" style="margin-bottom:8px;">
+          <span>${esc(k.device_name)} 请求加入 · 核对词 <b>${esc(k.confirmation_phrase)}</b></span>
+          <button class="st-btn st-btn--sm st-btn--primary" onclick="decideKnock('${esc(k.knock_id)}', true)">批准</button>
+        </div>
+      `).join('');
+
+      const devs = STATE.paired_devices || [];
+      document.getElementById('devices-table-box').innerHTML = `
+        <table class="st-table">
+          <thead><tr><th>自有设备</th><th>角色</th><th>端侧能力</th></tr></thead>
+          <tbody>
+            ${devs.map(d => `<tr><td><b>${esc(d.display_name)}</b></td><td><span class="tag">${esc(d.role)}</span></td><td class="muted">${esc((d.capabilities || []).join(', ') || '本机工作区 / 核心沙箱')}</td></tr>`).join('')}
+          </tbody>
+        </table>
+      `;
+    }
+
+    async function saveSelfHostedNetwork(connectNow) {
+      const urls = document.getElementById('net-turn-urls').value.split(',').map(s => s.trim()).filter(Boolean);
+      try {
+        await rpc('agentex.network.configure', {
+          distribution_origin: document.getElementById('net-origin').value.trim(),
+          relay_wss_url: document.getElementById('net-relay-url').value.trim(),
+          relay_password: document.getElementById('net-relay-pw').value.trim() || undefined,
+          relay_cert_pin_sha256: document.getElementById('net-relay-pin').value.trim(),
+          coturn_urls: urls,
+          coturn_auth_mode: document.getElementById('net-turn-mode').value,
+          coturn_realm: document.getElementById('net-turn-realm').value.trim(),
+          coturn_username: document.getElementById('net-turn-user').value.trim(),
+          coturn_secret: document.getElementById('net-turn-secret').value.trim() || undefined,
+          include_public_stun_fallback: document.getElementById('net-pub-stun').checked,
+          connect_relay_now: connectNow
+        });
+        document.getElementById('net-relay-pw').value = '';
+        document.getElementById('net-turn-secret').value = '';
+        await loadDeployBundle();
+        await refreshAll();
+        toast(connectNow ? '已保存并启动自建中继出站连接' : '已保存自建中继与 coturn 鉴权配置');
+      } catch (e) {
+        toast('连接/保存提示: ' + e.message);
+      }
+    }
+
+    async function loadDeployBundle() {
+      try {
+        const b = await rpc('agentex.network.deploy_bundle', {});
+        document.getElementById('deploy-bundle-box').textContent =
+          `# === turnserver.conf ===\n${b.coturn_turnserver_conf}\n# === docker-compose.yml ===\n${b.docker_compose_yaml}`;
+      } catch (e) {
+        document.getElementById('deploy-bundle-box').textContent = e.message;
+      }
+    }
+
+    async function createPairShortCode() {
+      try {
+        const inv = await rpc('fabric.pair.create_short_code', { cluster_id: 'home-cluster', ttl_secs: 300 });
+        const raw = String(inv.short_code || '');
+        document.getElementById('pair-code-pill').textContent = raw.length === 6 ? `${raw.slice(0,3)}-${raw.slice(3)}` : raw;
+        toast('已生成 6 位配对短码');
+      } catch (e) { toast(e.message); }
+    }
+
+    async function decideKnock(id, approve) {
+      await rpc('fabric.pair.decide_knock', { knock_id: id, approve });
+      await refreshAll();
+      toast('已处理敲门请求');
+    }
+
+    async function revokeShare(id) {
+      await rpc('agentex.distribute.revoke', { share_id: id });
+      await refreshAll();
+      toast('已撤销该分发链接');
+    }
+
+    async function copyPublicEndpointUrl() {
+      const url = document.getElementById('pub-endpoint-url').textContent.trim();
+      if (!url || url.includes('加载中')) return;
+      try {
+        await navigator.clipboard.writeText(url);
+        toast('已复制中枢公网地址: ' + url);
+      } catch (_) {
+        toast('公网地址: ' + url);
+      }
+    }
+
+    async function rotatePublicEndpointUrl() {
+      try {
+        const res = await rpc('agentex.endpoint.rotate', { rotate_secret: false });
+        await refreshAll();
+        toast('已轮换为新公网地址: ' + (res.endpoint?.public_endpoint_url || ''));
+      } catch (e) {
+        toast(e.message);
+      }
+    }
+
+    /* ---------------- VIEW 3: Hub & Upstream Model Connectors ---------------- */
+    function renderHubView(info, agentex) {
+      if (info) {
+        const rows = [...(info.local_bridges || []), ...(info.local_frameworks || [])];
+        document.getElementById('connectors-table-box').innerHTML = `
+          <table class="st-table">
+            <thead><tr><th>上游推理源</th><th>默认地址</th><th>本机探测</th><th></th></tr></thead>
+            <tbody>
+              ${rows.map(r => {
+                const on = r.port_reachable || r.reachable;
+                return `
+                  <tr>
+                    <td><b>${esc(r.label)}</b></td>
+                    <td><code>${esc(r.default_url)}</code></td>
+                    <td><span class="tag ${on ? 'ok' : ''}">${on ? '端口在线' : (r.config_detected ? '已发现配置' : '未启动')}</span></td>
+                    <td style="text-align:right;"><button class="st-btn st-btn--sm" onclick="connectQuick('${esc(r.id)}','${esc(r.default_url)}','${esc(r.label)}')">直连</button></td>
+                  </tr>
+                `;
+              }).join('')}
+            </tbody>
+          </table>
+        `;
+      }
+
+      const nodes = STATE.compute_nodes || [];
+      document.getElementById('connected-models-box').innerHTML = nodes.length ? `
+        <div style="font-size:12px;font-weight:700;color:var(--st-ink-muted);">当前已登记直连源 (${nodes.length})</div>
+        <table class="st-table">
+          <thead><tr><th>名称</th><th>地址</th><th>协议</th></tr></thead>
+          <tbody>
+            ${nodes.map(n => `<tr><td>${esc(n.display_name)}</td><td><code>${esc(n.endpoint_url)}</code></td><td><span class="tag ok">${esc(n.protocol_diagnostic || n.engine)}</span></td></tr>`).join('')}
+          </tbody>
+        </table>
+      ` : '';
+
+      if (agentex) {
+        window.__HUB_FP = agentex.hub_fingerprint || '';
+        const packs = (agentex.native_capability_packs || []).map(p => p.name).join(', ') || '未检测到二进制';
+        document.getElementById('hub-facts').innerHTML = `
+          <dt>中枢名称</dt><dd>${esc(agentex.hub_name)} (节点 ID: <code>${esc(agentex.hub_fingerprint || agentex.hub_id_base58)}</code>)</dd>
+          <dt>本机 IPC</dt><dd>${esc(agentex.local_ipc_endpoint)} (入站 TCP 端口 = ${agentex.inbound_tcp_ports_open})</dd>
+          <dt>跨端通道</dt><dd>${esc(agentex.cross_device_transport)}</dd>
+          <dt>agtx 引擎</dt><dd>${agentex.agtx_binary_detected ? `v${esc(agentex.agtx_version)} (${esc(agentex.sibling_agtx_repo || '')})` : '未找到'}</dd>
+          <dt>原生能力包</dt><dd>${esc(packs)}</dd>
+          <dt>Server 授权</dt><dd>${esc(STATE.cluster_plan?.tier || 'free')} ${STATE.cluster_plan?.accountless_anonymous_voucher_id ? `· 离线凭证 ${esc(STATE.cluster_plan.accountless_anonymous_voucher_id)} (${STATE.cluster_plan.included_seats} 席位)` : '· 客户端永久免费'}</dd>
+        `;
+      }
+    }
+
+    function syncProtoDefaults() {
+      const p = document.getElementById('p-proto').value;
+      const map = {
+        'openai-chat': ['https://api.deepseek.com/v1', 'deepseek-chat'],
+        'openai-responses': ['https://api.openai.com/v1', 'gpt-5-codex'],
+        'anthropic-messages': ['https://api.anthropic.com/v1', 'claude-sonnet-4-5'],
+        'google-gemini': ['https://generativelanguage.googleapis.com/v1beta', 'gemini-2.5-pro']
+      };
+      document.getElementById('p-url').value = map[p][0];
+      document.getElementById('p-model').value = map[p][1];
+    }
+
+    async function connectQuick(id, url, label) {
+      try {
+        await rpc('model.connectors.connect', { connector_id: id, base_url: url, display_name: label });
+        await refreshAll();
+        toast('已直连接入 ' + label);
+      } catch (e) { toast(e.message); }
+    }
+
+    async function addProtocolConnector() {
+      const protocol = document.getElementById('p-proto').value;
+      try {
+        await rpc('model.connectors.connect', {
+          connector_id: protocol, protocol,
+          base_url: document.getElementById('p-url').value.trim(),
+          model_id: document.getElementById('p-model').value.trim(),
+          api_key: document.getElementById('p-key').value.trim() || undefined,
+          display_name: protocol,
+          probe_live: false
+        });
+        document.getElementById('p-key').value = '';
+        await refreshAll();
+        toast('已添加直连 Provider');
+      } catch (e) { toast(e.message); }
+    }
+
+    async function runAgtxPack() {
+      const pack = document.getElementById('agtx-pack').value;
+      const args = pack === 'ocr' ? ['--probe'] : [];
+      try {
+        const res = await rpc('agentex.hub.run_pack', { pack, args });
+        document.getElementById('agtx-out-box').innerHTML = `<pre class="code-pane" style="max-height:180px;">${esc(JSON.stringify(res, null, 2))}</pre>`;
+      } catch (e) { toast(e.message); }
+    }
+
+    async function setServerTier(tier) {
+      await rpc('cluster.plan.set', { tier, enforcement: 'open-core-permissive' });
+      await refreshAll();
+      toast('已切换中枢授权档位: ' + tier);
+    }
+
+    async function copyHubNodeFingerprint() {
+      const fp = window.__HUB_FP || '';
+      if (!fp) return toast('正在读取节点 ID，请稍候');
+      try {
+        await navigator.clipboard.writeText(fp);
+        toast('已复制本机中枢节点 ID: ' + fp);
+      } catch (_) {
+        toast('本机节点 ID: ' + fp);
+      }
+    }
+
+    async function activateOfflineLicenseFile() {
+      const input = document.getElementById('lic-file-input');
+      const file = input?.files?.[0];
+      if (!file) return toast('请先选择从 agentex.cc 下载的 .agentex-license 文件');
+      try {
+        const text = await file.text();
+        const res = await rpc('cluster.plan.activate_license_file', { license_file: text });
+        input.value = '';
+        await refreshAll();
+        toast('离线授权激活成功，当前档位: ' + (res.claims?.tier || 'pro'));
+      } catch (e) {
+        toast('授权文件激活失败: ' + e.message);
+      }
+    }
+
+    function renderHud(agentex) {
+      const rings = document.getElementById('hud-rings-grid');
+      const toggles = document.getElementById('hud-wiring-toggles');
+      if (!rings || !toggles) return;
+      rings.innerHTML = `
+        <span class="tag ok">会话 ${(STATE.portable_runs || []).length}</span>
+        <span class="tag">设备 ${(STATE.paired_devices || []).length}</span>
+        <span class="tag">模型 ${(STATE.compute_nodes || []).length}</span>
+      `;
+      toggles.textContent = `零端口 IPC 在线 · agtx 包 ${(agentex?.native_capability_packs || []).length} 个`;
+    }
+
+    refreshAll();
+    setInterval(refreshAll, 6000);
+  </script>
+</body>
+</html>

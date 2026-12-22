@@ -1,0 +1,4 @@
+version = 1
+backend = "llama-cpp"
+endpoint = "http://127.0.0.1:8788/embeddings"
+minimum_confidence = 0.90

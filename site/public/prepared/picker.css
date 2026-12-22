@@ -1,0 +1,64 @@
+.recipe-pick {
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
+  gap: .5rem;
+  cursor: pointer;
+  font-size: .92rem;
+  font-weight: 650;
+}
+.recipe-pick input { margin: 0; width: 1.05rem; height: 1.05rem; accent-color: var(--teal); }
+
+.catalog-layout { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1.25rem; margin-top: .6rem; }
+.catalog-install {
+  background: var(--white);
+  border: 1px solid var(--line);
+  border-top: 3px solid var(--teal);
+  border-radius: 8px;
+  padding: clamp(1rem, 2vw, 1.5rem);
+  scroll-margin-block: .75rem;
+}
+.catalog-install h3 { margin: 0 0 .5rem; font-size: 1.25rem; }
+.catalog-install p { font-size: .9rem; }
+#install-options, #install-client-source, #install-inventory-source, #install-inventories { display: grid; gap: .8rem; }
+.catalog-install label { display: grid; min-width: 0; gap: .35rem; font-size: .9rem; font-weight: 650; }
+.catalog-install :is(input, select, textarea) {
+  width: 100%;
+  min-width: 0;
+  min-height: 44px;
+  padding: .5rem;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: var(--paper);
+  color: var(--ink);
+  font: inherit;
+  font-size: 1rem;
+  font-weight: 400;
+}
+.catalog-install [aria-invalid="true"] { border-color: #a44731; }
+.catalog-install textarea { resize: vertical; }
+#install-command { font: .85rem/1.5 ui-monospace, monospace; }
+.install-fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .65rem; }
+#install-hint:empty { display: none; }
+#install-copy { margin-top: .65rem; border: 0; cursor: pointer; }
+#install-result p { margin-top: .55rem; }
+.install-feedback { margin-inline-start: .4rem; color: var(--muted); font-size: .85rem; }
+.install-shortcut {
+  position: sticky;
+  bottom: .75rem;
+  z-index: 1;
+  display: flex;
+  width: fit-content;
+  margin: .75rem 0 0 auto;
+  box-shadow: 0 0 0 3px var(--paper);
+}
+
+@media (min-width: 881px) {
+  .catalog-layout:has(.catalog-install:not([hidden])) {
+    grid-template-columns: minmax(0, 1fr) minmax(320px, .59fr);
+    gap: clamp(1.5rem, 4vw, 4rem);
+  }
+  .catalog-install { position: sticky; top: 1rem; align-self: start; max-height: calc(100vh - 2rem); overflow: auto; }
+  .install-shortcut { display: none; }
+}
+

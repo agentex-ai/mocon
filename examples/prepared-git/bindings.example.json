@@ -1,0 +1,11 @@
+{
+  "version": 1,
+  "bindings": {
+    "mcp.git.git_status": {
+      "program": "C:/env/Scripts/python.exe",
+      "args": ["-m", "mcp_server_git", "--repository", "C:/projects/worktree"],
+      "tool": "git_status",
+      "read_only": true
+    }
+  }
+}

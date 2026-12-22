@@ -1,0 +1,43 @@
+{
+  "format": 1,
+  "id": "mcp-time-get-time-ago",
+  "version": "1.0.0",
+  "title": "查看几分钟前的当地时间",
+  "description": "在指定 IANA 时区查看给定分钟数之前的当地时间。",
+  "inputs": {
+    "minutes": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 525600,
+      "description": "距现在的分钟数，最多 525600"
+    },
+    "timezone": {
+      "type": "string",
+      "maxLength": 100,
+      "description": "IANA 时区，例如 Asia/Shanghai"
+    }
+  },
+  "commands": [
+    "查看「{timezone}」{minutes} 分钟前的时间"
+  ],
+  "steps": [
+    {
+      "id": "elapsed",
+      "tool": "mcp.time.get_time_ago",
+      "schema_sha256": "a4faacd70310d0044ff6321c06e56093665da97eb3cfa0d9de456c6fc263a6f5",
+      "arguments": {
+        "minutes_ago": {
+          "$input": "minutes"
+        },
+        "timezone": {
+          "$input": "timezone"
+        }
+      }
+    }
+  ],
+  "result": {
+    "$step": [
+      "elapsed"
+    ]
+  }
+}

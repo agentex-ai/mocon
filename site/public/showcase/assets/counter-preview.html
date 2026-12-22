@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>计数器</title>
+<style>main { color: rgb(12, 34, 56); max-width: 28rem; margin: 4rem auto; }
+
+:root { color-scheme:light; --paper:#eaf3ed; --ink:#163330; --teal:#21636a; --line:#b9d2c2; --white:#fff; }
+body { min-height:100svh; margin:0; display:grid; place-items:center; background:var(--paper); color:var(--ink); font-family:"Microsoft YaHei",system-ui,sans-serif; }
+main { width:min(75vw,25rem); padding:3.25rem; margin:0; border:1px solid var(--line); background:var(--white); text-align:center; }
+h1 { margin:0; color:var(--ink); font-size:1.45rem; }
+output { display:block; margin:.6rem 0 1.25rem; font-size:5rem; line-height:1.15; font-variant-numeric:tabular-nums; }
+button { font:inherit; min-height:44px; min-width:86px; margin:.2rem; color:var(--ink); border:1px solid var(--line); padding:.45rem .8rem; background:var(--white); cursor:pointer; }
+#add { background:var(--teal); color:var(--white); border-color:var(--teal); }
+button:focus-visible { outline:2px solid var(--teal); outline-offset:3px; }
+@media(max-width:600px) { main { width:75vw; padding:1.25rem; } }
+</style>
+<main><h1>计数器</h1><output aria-live="polite">0</output>
+<button type="button" id="add">加一</button><button type="button" id="reset">重置</button></main>
+<script>const increment = value => value + 1;
+const output = document.querySelector('output');
+document.querySelector('#add').onclick = () => { output.value = increment(Number(output.value)); };
+document.querySelector('#reset').onclick = () => { output.value = 0; };
+</script></html>

@@ -1,0 +1,5 @@
+version = 1
+kind = "pcb-board"
+title = "生成 KiCad 板框"
+description = "按毫米尺寸生成可编辑的双层 KiCad 板框，支持圆角、矩形开窗和非金属化安装孔。"
+instructions = "输入「生成 KiCad 板框：120×80 mm，板厚 1.6 mm，圆角半径 6 mm，四角孔直径 5 mm，孔中心距相邻边 10 mm，矩形开窗 18×9 mm，开窗距左边 31.5 mm，开窗距下边 14.75 mm」。也可只填写宽和高。"

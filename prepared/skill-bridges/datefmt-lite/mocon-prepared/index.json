@@ -1,0 +1,19 @@
+{
+  "format": 1,
+  "packages": [
+    {
+      "id": "datefmt-iso-check",
+      "version": "1.0.0",
+      "path": "packages/datefmt-iso-check-1.0.0.json",
+      "sha256": "b8893389b880c70b7fb36093a77ede7f16a93de61c88d9104d4d5210b323cf1b",
+      "description": "把有明确偏移的 ISO 8601 时间戳转成 Unix 秒，再换回可核对的 UTC 时间。"
+    },
+    {
+      "id": "datefmt-add-days",
+      "version": "1.0.0",
+      "path": "packages/datefmt-add-days-1.0.0.json",
+      "sha256": "d9322e8d4217c1c075ad970304b0b2d375f840bfbc62b462747c9f09af157992",
+      "description": "从 YYYY-MM-DD 开始向后或向前移动天数，向前用负数，返回新日期。"
+    }
+  ]
+}

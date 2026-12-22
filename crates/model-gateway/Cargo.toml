@@ -1,0 +1,36 @@
+[package]
+name = "model-gateway"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.88"
+license = "MIT"
+
+[features]
+default = ["server"]
+server = ["dep:axum", "dep:bytes", "dep:subtle", "tokio/macros", "tokio/net", "tokio/rt"]
+
+[dependencies]
+anyhow = "1"
+httpdate = "1"
+http = "1"
+axum = { version = "0.8", default-features = false, features = ["http1", "json", "query", "tokio"], optional = true }
+bytes = { version = "1", optional = true }
+eventsource-stream = "0.2"
+futures-util = { version = "0.3", default-features = false, features = ["std"] }
+getrandom = "0.3"
+reqwest = { version = "0.12", default-features = false, features = ["json", "rustls-tls-native-roots", "stream"] }
+rusqlite = { version = "0.38", features = ["bundled"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+subtle = { version = "2", optional = true }
+tokio = { version = "1", features = ["sync", "time"] }
+toml = "0.9"
+
+[dev-dependencies]
+tempfile = "3"
+tokio = { version = "1", features = ["time"] }
+
+[[bin]]
+name = "model-gateway"
+path = "src/main.rs"
+required-features = ["server"]

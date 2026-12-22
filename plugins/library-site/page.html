@@ -1,0 +1,229 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+  <title>知识库</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --ink: #202c3d;
+      --secondary: #4c5f76;
+      --accent: #264d91;
+      --edge: #cdd9e8;
+      --ground: #f1f5fa;
+      --wash: #eaf1fb;
+      --paper: #fff;
+      --match: #fff0c0;
+      font: 16px/1.55 "Inter", "Microsoft YaHei", "PingFang SC", system-ui, sans-serif;
+      color: var(--ink);
+      background: var(--ground);
+    }
+    *, *::before, *::after { box-sizing: border-box; }
+    [hidden] { display: none !important; }
+    body { margin: 0; }
+    h1, h2, p { margin: 0; }
+    h1, h2, a, span { overflow-wrap: anywhere; }
+    h1 { font-size: clamp(1.65rem, 3vw, 2.65rem); font-weight: 700; line-height: 1.25; }
+    h2 { font-size: 1.08rem; font-weight: 700; }
+    button, input { font: inherit; }
+    a { color: var(--accent); }
+    :focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+    .header { border-bottom: 1px solid var(--edge); background: var(--paper); }
+    .header-inner, main { max-width: 85rem; margin-inline: auto; padding-inline: clamp(.8rem, 3vw, 2.5rem); }
+    .header-inner { padding-block: 1.3rem; }
+    .header h1 { border-inline-start: .32rem solid var(--accent); padding-inline-start: .85rem; }
+    main { display: grid; grid-template-columns: minmax(14rem, 21rem) minmax(0, 1fr); gap: 1.5rem; align-items: start; margin-block: 1.5rem 3rem; }
+    .rail, .reader { background: var(--paper); border: 1px solid var(--edge); border-radius: .65rem; min-width: 0; }
+    .rail { padding: 1.1rem; }
+    label { display: block; font-weight: 700; margin-bottom: .45rem; }
+    .query { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: .45rem; }
+    input, button { border-radius: .38rem; border: 1px solid var(--edge); padding: .46rem .62rem; color: inherit; background: var(--paper); min-height: 2.55rem; }
+    input { min-width: 0; }
+    button { cursor: pointer; }
+    button:disabled { color: var(--secondary); background: var(--ground); cursor: default; }
+    button[type=submit] { color: white; background: var(--accent); border-color: var(--accent); }
+    button:not(:disabled):hover, a:hover { text-decoration: underline; }
+    .status { font-size: .87rem; color: var(--secondary); }
+    .rail-section { border-top: 1px solid var(--edge); margin-top: 1.15rem; padding-top: .9rem; }
+    .file-list, .results, .lines { list-style: none; margin: 0; padding: 0; }
+    .file-list, .results { display: grid; gap: .32rem; margin-top: .55rem; }
+    .file-list a, .results a { display: block; padding: .45rem .6rem; border-radius: .36rem; text-decoration: none; }
+    .file-list a:hover, .results a:hover, .file-list a[aria-current] { background: var(--wash); }
+    .file-list a[aria-current] { font-weight: 650; }
+    .results { max-height: min(27rem, 52vh); overflow-y: auto; padding: .18rem; }
+    .results a { border-bottom: 1px solid var(--edge); }
+    .results span { display: block; color: var(--ink); font-size: .9rem; white-space: pre-wrap; margin-top: .2rem; }
+    #clear-query { margin-top: .6rem; font-size: .88rem; }
+    .reader-head { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: .7rem; padding: .95rem 1.1rem; border-bottom: 1px solid var(--edge); }
+    .reader-head .status { margin-top: .15rem; }
+    .paging { display: flex; gap: .35rem; }
+    .paging button { font-size: .86rem; }
+    .lines { padding-block: .55rem; }
+    .lines li { display: grid; grid-template-columns: minmax(3.25rem, auto) minmax(0, 1fr); min-height: 1.65rem; }
+    .line-number { font: .8rem/1.8 "IBM Plex Mono", Consolas, monospace; padding: .22rem .55rem; text-decoration: none; text-align: right; color: var(--secondary); background: var(--wash); }
+    .line-text { padding: .18rem 1rem; max-width: 76ch; white-space: pre-wrap; overflow-wrap: anywhere; }
+    .lines li[aria-current] .line-text, .lines li[aria-current] .line-number { background: var(--match); color: var(--ink); }
+    noscript p { margin: 1.25rem; }
+    @media (max-width: 46rem) {
+      .header-inner { padding-block: 1rem; }
+      main { grid-template-columns: 1fr; gap: .8rem; margin-top: .8rem; }
+      .rail, .reader-head { padding: .85rem; }
+      .line-text { padding-inline: .6rem; }
+    }
+  </style>
+</head>
+<body>
+  <header class="header"><div class="header-inner"><h1 id="title">知识库</h1></div></header>
+  <noscript><p>启用浏览器的 JavaScript 后即可检索和阅读资料。</p></noscript>
+  <main id="library" hidden>
+    <aside class="rail" aria-label="检索和资料">
+      <form id="search" role="search">
+        <label for="query">搜索资料</label>
+        <div class="query">
+          <input id="query" type="search" maxlength="200" placeholder="输入词句" autocomplete="off">
+          <button type="submit">搜索</button>
+        </div>
+      </form>
+      <section class="rail-section" id="found" hidden aria-labelledby="results-title">
+        <h2 id="results-title">搜索结果</h2>
+        <p class="status" id="results-status" role="status"></p>
+        <ul class="results" id="results"></ul>
+        <button id="clear-query" type="button">清除搜索</button>
+      </section>
+      <nav class="rail-section" aria-labelledby="files-title">
+        <h2 id="files-title">资料</h2>
+        <ul class="file-list" id="files"></ul>
+      </nav>
+    </aside>
+    <article class="reader" aria-labelledby="file-title">
+      <header class="reader-head">
+        <div>
+          <h2 id="file-title"></h2>
+          <p class="status" id="line-range" aria-live="polite"></p>
+        </div>
+        <div class="paging" aria-label="原文分页">
+          <button id="prev" type="button">上一页</button>
+          <button id="next" type="button">下一页</button>
+        </div>
+      </header>
+      <ol class="lines" id="lines" aria-label="原文"></ol>
+    </article>
+  </main>
+  <script id="data" type="application/json">__MOCON_DATA__</script>
+  <script>
+    "use strict";
+    const byId = (id) => document.getElementById(id);
+    const [title, sources] = JSON.parse(byId("data").textContent);
+    const files = sources.map(([name, text], index) => {
+      const lines = text.split(/\r?\n/);
+      if (text.endsWith("\n")) lines.pop();
+      const label = sources.some(([other], candidate) => index !== candidate && other === name)
+        ? `${name}（附件 ${index + 1}）` : name;
+      return { name: label, lines };
+    });
+    const pageSize = 100;
+    const resultLimit = 100;
+    const input = byId("query");
+    let fileIndex = 0;
+    let page = 0;
+    document.title = title;
+    byId("title").textContent = title;
+    byId("library").hidden = false;
+
+    function addText(parent, tag, text, className) {
+      const node = document.createElement(tag);
+      node.textContent = text;
+      if (className) node.className = className;
+      parent.append(node);
+      return node;
+    }
+
+    function reference(index, line) {
+      return `#source-${index + 1}-${line}`;
+    }
+
+    function showSource(index, line, jump) {
+      fileIndex = index;
+      page = Math.floor((line - 1) / pageSize);
+      const file = files[index];
+      const start = page * pageSize;
+      const end = Math.min(start + pageSize, file.lines.length);
+      byId("file-title").textContent = file.name;
+      byId("line-range").textContent = `第 ${start + 1}–${end} 行，共 ${file.lines.length} 行`;
+      byId("prev").disabled = start === 0;
+      byId("next").disabled = end >= file.lines.length;
+      for (const [number, link] of Array.from(byId("files").querySelectorAll("a")).entries()) {
+        if (number === index) link.setAttribute("aria-current", "true");
+        else link.removeAttribute("aria-current");
+      }
+      const output = byId("lines");
+      output.replaceChildren();
+      for (let number = start + 1; number <= end; number++) {
+        const row = addText(output, "li", "");
+        const target = reference(index, number);
+        row.id = target.slice(1);
+        const link = addText(row, "a", String(number), "line-number");
+        link.href = target;
+        link.setAttribute("aria-label", `第 ${number} 行`);
+        addText(row, "span", file.lines[number - 1], "line-text");
+        if (jump && number === line) {
+          row.setAttribute("aria-current", "true");
+          link.focus({ preventScroll: true });
+          row.scrollIntoView({ block: "nearest" });
+        }
+      }
+    }
+
+    function followReference() {
+      const match = /^#source-(\d+)-(\d+)$/.exec(location.hash);
+      const index = match ? Number(match[1]) - 1 : 0;
+      const line = match ? Number(match[2]) : 0;
+      if (files[index] && line > 0 && line <= files[index].lines.length) {
+        showSource(index, line, true);
+      } else {
+        showSource(0, 1, false);
+      }
+    }
+
+    files.forEach(({ name }, index) => {
+      const item = addText(byId("files"), "li", "");
+      addText(item, "a", name).href = reference(index, 1);
+    });
+    window.addEventListener("hashchange", followReference);
+    followReference();
+    byId("prev").addEventListener("click", () => { location.hash = reference(fileIndex, (page - 1) * pageSize + 1); });
+    byId("next").addEventListener("click", () => { location.hash = reference(fileIndex, (page + 1) * pageSize + 1); });
+
+    byId("search").addEventListener("submit", (event) => {
+      event.preventDefault();
+      const query = input.value.trim().toLowerCase();
+      const area = byId("found");
+      const results = byId("results");
+      results.replaceChildren();
+      area.hidden = !query;
+      if (!query) return;
+      let matches = 0;
+      files.forEach(({ name, lines }, index) => lines.forEach((text, line) => {
+        const position = text.toLowerCase().indexOf(query);
+        if (position < 0) return;
+        if (++matches > resultLimit) return;
+        const item = addText(results, "li", "");
+        const link = addText(item, "a", `${name}（第 ${line + 1} 行）`);
+        link.href = reference(index, line + 1);
+        const start = Math.max(0, position - 40);
+        const end = Math.min(text.length, position + query.length + 70);
+        addText(link, "span", (start ? "…" : "") + text.slice(start, end) + (end < text.length ? "…" : ""));
+      }));
+      const status = matches > resultLimit ? `${matches} 行匹配，显示前 ${resultLimit} 行` : `${matches} 行匹配`;
+      byId("results-status").textContent = matches ? status : "没有匹配的原文，试试其他词句。";
+    });
+    byId("clear-query").addEventListener("click", () => {
+      input.value = "";
+      byId("found").hidden = true;
+      input.focus();
+    });
+  </script>
+</body>
+</html>

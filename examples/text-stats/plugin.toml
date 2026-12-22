@@ -1,0 +1,6 @@
+version = 1
+kind = "text-tool"
+title = "统计文本"
+description = "统计 UTF-8 文本的字符数、空白分隔词数和行数。"
+instructions = "可输入「统计以下文本：」再粘贴正文，也可直接粘贴正文。词数按空白分隔。"
+tool_description = "返回给定文本的字符数、按空白分隔的词数以及行数。"

@@ -1,0 +1,51 @@
+{
+  "format": 1,
+  "id": "datefmt-iso-check",
+  "version": "1.0.0",
+  "title": "ISO 时间戳转 Unix 秒并复核 UTC",
+  "description": "把有明确偏移的 ISO 8601 时间戳转成 Unix 秒，再换回可核对的 UTC 时间。",
+  "inputs": {
+    "timestamp": {
+      "type": "string"
+    }
+  },
+  "steps": [
+    {
+      "id": "seconds",
+      "tool": "mcp.date.iso_to_epoch",
+      "arguments": {
+        "timestamp": {
+          "$input": "timestamp"
+        }
+      },
+      "schema_sha256": "593e0d9bb7ba136d112f8d76d8ee1ce17c286ed67d524486b76ed86cda7b215a"
+    },
+    {
+      "id": "utc",
+      "tool": "mcp.date.epoch_to_utc",
+      "arguments": {
+        "epoch": {
+          "$step": [
+            "seconds",
+            "epoch"
+          ]
+        }
+      },
+      "schema_sha256": "0ec7e2946ecca040fd9830ebe0582355f748d21d60d1035514de4f5bbd0131cf"
+    }
+  ],
+  "result": {
+    "epoch": {
+      "$step": [
+        "seconds",
+        "epoch"
+      ]
+    },
+    "utc": {
+      "$step": [
+        "utc",
+        "utc"
+      ]
+    }
+  }
+}

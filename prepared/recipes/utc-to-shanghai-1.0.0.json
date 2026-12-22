@@ -1,0 +1,32 @@
+{
+  "format": 1,
+  "id": "utc-to-shanghai",
+  "version": "1.0.0",
+  "title": "UTC 转上海时间",
+  "description": "按官方 Time MCP 将今天的 UTC 时间换算为上海时间。",
+  "inputs": {
+    "time": {
+      "type": "string",
+      "maxLength": 5
+    }
+  },
+  "steps": [
+    {
+      "id": "time",
+      "tool": "mcp.time.convert",
+      "schema_sha256": "34ea7107627001e609f84a28ed9dd148e28024b2936b62682ba17bb2ac86b8f6",
+      "arguments": {
+        "source_timezone": "UTC",
+        "target_timezone": "Asia/Shanghai",
+        "time": {
+          "$input": "time"
+        }
+      }
+    }
+  ],
+  "result": {
+    "$step": [
+      "time"
+    ]
+  }
+}

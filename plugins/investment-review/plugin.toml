@@ -1,0 +1,5 @@
+version = 1
+kind = "investment-review"
+title = "投资复盘与回测"
+description = "从 CSV 复算盘后表现，或对照买入持有回测均线策略，下载逐笔成交与每日权益。"
+instructions = "附加一份首列为 date 的 CSV。输入「复盘行情：从 2025-04-01 到 2025-04-30」或「回测均线：AAPL，从 2025-04-01 到 2025-04-30，均线 5 期，单边成本 10 基点」。"

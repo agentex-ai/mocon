@@ -1,0 +1,6 @@
+version = 1
+title = "起草文档"
+description = "将这次对话整理成可查看和复制的文档。"
+ask_user = true
+require_artifact = true
+instructions = "围绕用户的目标写一份可以直接使用的文档。缺少影响交付且无法从材料确认的条件时，单独调用 ask_user 提出一个问题。收到答案后继续。使用 draft_artifact 保存正文，并在回复中简要说明产物。"

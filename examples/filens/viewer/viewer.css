@@ -1,0 +1,68 @@
+html, body, #document {
+  width: 100%;
+  height: 100%;
+  margin: 0;
+}
+
+body {
+  color: #162f31;
+  background: #eef3f2;
+  font: 14px/1.5 system-ui, sans-serif;
+}
+
+#status {
+  position: absolute;
+  top: 16px;
+  left: 20px;
+  right: 20px;
+  padding: 12px 16px;
+  border-radius: 8px;
+  background: #fff;
+}
+
+#document {
+  overflow: auto;
+}
+
+.pdfv-preview {
+  padding: 12px;
+  background: #eef3f2;
+}
+
+.pdfv-page {
+  height: auto !important;
+  box-shadow: 0 2px 8px #162f4916;
+}
+
+.docxv-document .docx {
+  background: #fff;
+}
+
+.pptxv-viewer {
+  min-height: 0;
+  background: #eef3f2;
+}
+
+.pptxv-slide-stage {
+  box-shadow: 0 2px 8px #162f4916;
+}
+
+.pptxv-slide-shell[aria-current='location'] {
+  outline: 2px solid #21636a;
+  outline-offset: 3px;
+}
+
+.xlsxv-sheet-tab.is-active {
+  border-color: #21636a;
+  color: #21636a;
+}
+
+.xlsxv-cell[data-citation] {
+  background: #d7ede8;
+  box-shadow: inset 0 0 0 2px #21636a;
+}
+
+.citation-return {
+  margin: 6px 8px;
+  padding-inline: 8px;
+}

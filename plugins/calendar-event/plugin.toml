@@ -1,0 +1,5 @@
+version = 1
+kind = "calendar-event"
+title = "创建日程文件"
+description = "从文字描述生成可导入日历的 .ics 文件。"
+instructions = "输入以「安排日程：」开头的日期、时间、时区、时长和标题。"

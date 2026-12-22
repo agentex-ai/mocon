@@ -1,0 +1,29 @@
+{
+  "case": "snake",
+  "status": "complete",
+  "planner": "Qwen3.5-9B-Q4_K_M",
+  "planner_run": "d61fc52cc7434e08d4b8698580db482a",
+  "coder": "codex/gpt-6.2-sol",
+  "coder_runs": [
+    "5bba01e21c47eefbcb45df1798e9c35f",
+    "086e43739014f92d9a25856fcf378a2f",
+    "63c0f78ccf9cec3e93d43866a8f6fb47"
+  ],
+  "prompt_sha256": "5348edddd770c57dbb57a25505640fc49f2e10a6e81dfccd9b7a32d98cd3e04e",
+  "checks": [
+    "two independent browser contexts",
+    "create and join by room code",
+    "quick match",
+    "live game state and ping",
+    "keyboard movement and reversed-turn rejection",
+    "reconnect",
+    "round result and reset",
+    "live recording"
+  ],
+  "artifact": "snake.zip",
+  "sha256": "d0a1674c53a1d2f96bd290cdcd9f8a1f5dcc0d13107823657cdcfbca18af2da1",
+  "media_sha256": {
+    "snake-preview.webp": "bf5b4f18a0049e06cde066ce3fba95ef5abdb236a67c349ee25c949998e07933",
+    "snake-match.webm": "40f3828a5c7b62947478245d0a4c474e2a0a47b8833431a877d664fd48a81722"
+  }
+}

@@ -1,0 +1,37 @@
+{
+  "source": "along-the-tide.mp4",
+  "source_sha256": "53cdce9877e276fa1d390b71c06acfd9dd6b4bec95cc7bfa5cc81a68c5d6da16",
+  "lut_request": "生成黑白 LUT",
+  "trim_request": "剪辑视频「沿着潮线.mp4」从 24 秒到 28 秒，应用 LUT「tide-monochrome.cube」",
+  "range_seconds": [
+    24,
+    28
+  ],
+  "video_duration_seconds": 4.0,
+  "comparison_frame_seconds": 26,
+  "color_measurements": [
+    {
+      "seconds_into_clip": 0.8,
+      "mean_rgb_channel_spread_before": 37.21,
+      "mean_rgb_channel_spread_after": 0.0
+    },
+    {
+      "seconds_into_clip": 2,
+      "mean_rgb_channel_spread_before": 38.11,
+      "mean_rgb_channel_spread_after": 0.0
+    },
+    {
+      "seconds_into_clip": 3.2,
+      "mean_rgb_channel_spread_before": 38.03,
+      "mean_rgb_channel_spread_after": 0.0
+    }
+  ],
+  "same_encoded_audio_packets": true,
+  "model_calls": 0,
+  "sha256": {
+    "tide-monochrome.cube": "6daf2b60d86382e0fe662e108ac264e9aa605f3b2d64b3b0986edd214d488a74",
+    "tide-monochrome.mp4": "210abec3249ed460332a73bdb330571a7692092db5611a86c557d09d76ab957f",
+    "tide-color.webp": "302bf3043cec507a42efce9706ae4ad0b2349422aaa9d63ec76a237804e1f3e9",
+    "tide-monochrome.webp": "7e0ba7bff988013395a9ced018d237893f3b30276b277c76a462d67eb88f5b26"
+  }
+}

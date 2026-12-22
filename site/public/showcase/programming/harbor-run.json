@@ -1,0 +1,21 @@
+﻿{
+    "checks":  [
+                   "offline file URL",
+                   "390px and 960px layout",
+                   "camera drag and zoom",
+                   "water reflection blocks and rain",
+                   "boat bobbing, underwater fish, lighthouse pulse",
+                   "reduced motion fallback"
+               ],
+    "prompt_sha256":  "c55730c5f2be1db2bf0a7379f7102743c7dc528348a4d80f4f424feaa9c85296",
+    "case":  "harbor",
+    "notes":  "Mocon showcase artifact configured for gpt-6.2-sol.",
+    "media_sha256":  {
+
+                     },
+    "artifact":  "harbor.html",
+    "coder":  "codex/gpt-6.2-sol",
+    "sha256":  "7e76a53a3a06dd52dda2453c45f10f63eeeea8b7166296a7ee88383ad55c9c17",
+    "generator":  "Mocon",
+    "status":  "complete"
+}

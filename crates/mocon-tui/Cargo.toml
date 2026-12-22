@@ -1,0 +1,19 @@
+[package]
+name = "mocon-tui"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+
+[dependencies]
+anyhow.workspace = true
+directories = "6"
+eventsource-stream = "0.2"
+futures-util = "0.3"
+mocon-fabric = { path = "../mocon-fabric" }
+mocon-mobile-ffi = { path = "../mocon-mobile-ffi" }
+mocon-protocol = { path = "../mocon-protocol" }
+reqwest = { version = "0.12", default-features = false, features = ["json", "rustls-tls-native-roots", "stream"] }
+serde.workspace = true
+serde_json.workspace = true
+tokio = { workspace = true, features = ["io-std", "io-util", "macros", "rt-multi-thread", "time"] }

@@ -1,0 +1,5 @@
+version = 1
+kind = "library-site"
+title = "创建知识库网页"
+description = "把本轮资料做成可离线检索并回查原文的网页。"
+instructions = "添加有可读正文的资料，输入「创建知识库网页：设备验收」。"

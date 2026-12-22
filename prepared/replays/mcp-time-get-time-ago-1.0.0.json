@@ -1,0 +1,60 @@
+[
+  {
+    "name": "Asia/Shanghai/25",
+    "inputs": {
+      "minutes": 25,
+      "timezone": "Asia/Shanghai"
+    },
+    "command": "查看「Asia/Shanghai」25 分钟前的时间",
+    "calls": [
+      {
+        "tool": "mcp.time.get_time_ago",
+        "arguments": {
+          "minutes_ago": 25,
+          "timezone": "Asia/Shanghai"
+        },
+        "returns": {
+          "timezone": "Asia/Shanghai",
+          "datetime": "2026-12-05T18:34:27+08:00",
+          "day_of_week": "Saturday",
+          "is_dst": false
+        }
+      }
+    ],
+    "result": {
+      "timezone": "Asia/Shanghai",
+      "datetime": "2026-12-05T18:34:27+08:00",
+      "day_of_week": "Saturday",
+      "is_dst": false
+    }
+  },
+  {
+    "name": "America/New_York/60",
+    "inputs": {
+      "minutes": 60,
+      "timezone": "America/New_York"
+    },
+    "command": "查看「America/New_York」60 分钟前的时间",
+    "calls": [
+      {
+        "tool": "mcp.time.get_time_ago",
+        "arguments": {
+          "minutes_ago": 60,
+          "timezone": "America/New_York"
+        },
+        "returns": {
+          "timezone": "America/New_York",
+          "datetime": "2026-12-05T04:59:27-05:00",
+          "day_of_week": "Saturday",
+          "is_dst": false
+        }
+      }
+    ],
+    "result": {
+      "timezone": "America/New_York",
+      "datetime": "2026-12-05T04:59:27-05:00",
+      "day_of_week": "Saturday",
+      "is_dst": false
+    }
+  }
+]

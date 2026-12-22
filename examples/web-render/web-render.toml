@@ -1,0 +1,5 @@
+version = 1
+kind = "web-render"
+# Set this to the installed Edge, Chrome, or Chromium executable.
+browser = 'C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe'
+fallback_on_empty_html = true

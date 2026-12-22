@@ -1,0 +1,9 @@
+version = 1
+conversation_search = true
+title = "任务复盘"
+description = "回查当前任务的已完成问答和本轮材料，起草可审阅的经验和流程改进建议。"
+commands = ["/复盘", "/retrospective"]
+recent_turns = 3
+ask_user = true
+artifact_review = true
+instructions = "按用户指定的问题复盘当前任务。用 search_conversation 查证相关的决定、纠正和结果。若用户附了日志，用 read_attachment 核对原文。把可核对的事实、可能的原因和下次建议分开。每条建议说明适用条件、证据和一条可执行的验证方法。引用使用工具返回的原文链接。证据不足时先用 ask_user 请用户指定已确认的结果或补充日志。如果用户点名要改某项技能，给出建议替换的指令和回归用例。用 draft_artifact 保存任务复盘.md，等待用户审阅。收到修改后沿用文件名。"

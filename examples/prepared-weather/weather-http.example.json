@@ -1,0 +1,11 @@
+{
+  "version": 1,
+  "tools": {
+    "current_weather": {
+      "url": "https://wttr.in/{location}?format=j2",
+      "description": "Retrieve the wttr.in weather JSON for a city or airport code. The response is in data.",
+      "inputs": {"location": {"type": "string", "description": "City or airport code", "maxLength": 80}},
+      "read_only": true
+    }
+  }
+}

@@ -1,0 +1,12 @@
+version = 1
+title = "Looped Qwen"
+# vLLM default. For the MLX-Serve Mac build use http://127.0.0.1:11234/v1.
+base_url = "http://127.0.0.1:8000/v1"
+location = "local"
+
+[models.qwen]
+# The CUDA/vLLM service exposes the base model name while the loop adapter is
+# selected by the service's architecture override.
+model = "Qwen/Qwen3.8-27B"
+tools = true
+context_window = 81920

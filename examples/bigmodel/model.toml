@@ -1,0 +1,9 @@
+version = 1
+title = "智谱 BigModel"
+base_url = "https://open.bigmodel.cn/api/paas/v4"
+location = "cloud"
+api_key_env = "BIGMODEL_API_KEY"
+
+[models.chat]
+model = "glm-4.7-flash"
+tools = true

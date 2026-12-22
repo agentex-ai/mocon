@@ -1,0 +1,14 @@
+{
+  "mcpServers": {
+    "date": {
+      "command": "PYTHON_EXECUTABLE",
+      "args": [
+        "-I",
+        "-X",
+        "utf8",
+        "EXTRACTED_SKILL/mocon-prepared/date_request.py",
+        "--stdio"
+      ]
+    }
+  }
+}

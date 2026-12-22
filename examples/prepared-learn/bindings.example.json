@@ -1,0 +1,10 @@
+{
+  "version": 1,
+  "bindings": {
+    "mcp.microsoft-learn.search": {
+      "url": "https://learn.microsoft.com/api/mcp",
+      "tool": "microsoft_docs_search",
+      "read_only": true
+    }
+  }
+}

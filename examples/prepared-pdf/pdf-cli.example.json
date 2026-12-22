@@ -1,0 +1,20 @@
+{
+  "version": 1,
+  "root": "pdf-input",
+  "tools": {
+    "pdf_text": {
+      "program": "C:/poppler/bin/pdftotext.exe",
+      "arguments": ["-layout", "-enc", "UTF-8", "{file}", "-"],
+      "extensions": [".pdf"],
+      "description": "Extract the layout-preserved UTF-8 text of a local digital PDF. Returns an object with the text field.",
+      "read_only": true
+    },
+    "pdf_info": {
+      "program": "C:/poppler/bin/pdfinfo.exe",
+      "arguments": ["-enc", "UTF-8", "-isodates", "{file}"],
+      "extensions": [".pdf"],
+      "description": "Read metadata, page count and dimensions of a local digital PDF as UTF-8 text. Returns an object with the text field.",
+      "read_only": true
+    }
+  }
+}

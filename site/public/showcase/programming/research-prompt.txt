@@ -1,0 +1,72 @@
+You are an expert HTML report designer. Generate the HTML body content for an analysis report about "中文只读仓储查询接口选型分析：单字符串 vs 多字段".
+
+Analysis Data (JSON):
+---
+{"refined_title": "中文只读仓储查询接口选型分析：单字符串 vs 多字段", "research_question": "在中文只读仓储查询场景下，优先采用单字符串工具接口还是多字段接口？", "summary": "在本次中文只读仓储查询中，建议优先采用单字符串接口。四组 P50 均下降，三组最终通过数提高，2B 无历史组（E4）是唯一持平组。", "recommendations": [{"priority": "high", "title": "复测计划：写入型任务接口一致性验证", "description": "对写入型任务和其他模型采用同一批测试任务，分别使用单字符串与多字段接口，记录业务条件正确率、触发重试的任务数和 P50，验证接口表现的普适性。"}], "comparison_items": [{"name": "E1 · 0.8B · 有历史干扰", "metrics": [{"label": "最终通过数", "value": "7 → 15"}, {"label": "P50 耗时（秒）", "value": "5.585 → 3.376"}, {"label": "触发重试的任务数", "value": "3 → 0"}]}, {"name": "E2 · 2B · 有历史干扰", "metrics": [{"label": "最终通过数", "value": "13 → 18"}, {"label": "P50 耗时（秒）", "value": "8.408 → 5.604"}, {"label": "触发重试的任务数", "value": "0 → 0"}]}, {"name": "E3 · 0.8B · 无历史", "metrics": [{"label": "最终通过数", "value": "6 → 10"}, {"label": "P50 耗时（秒）", "value": "4.660 → 2.680"}, {"label": "触发重试的任务数", "value": "6 → 1"}]}, {"name": "E4 · 2B · 无历史", "metrics": [{"label": "最终通过数", "value": "17 → 17"}, {"label": "P50 耗时（秒）", "value": "7.489 → 4.705"}, {"label": "触发重试的任务数", "value": "0 → 0"}]}], "scenario_recommendations": [{"scenario": "本次只读查询", "recommended": "单字符串接口", "reason": "四组 P50 耗时均下降，三组最终通过数提升，仅 E4 组通过数持平。"}, {"scenario": "写入型任务或其他模型", "recommended": "待复测", "reason": "需采用同一批任务对照两种接口，记录业务条件正确率、触发重试数和 P50。"}], "insights": [{"type": "observation", "title": "E4 组表现持平", "description": "2B 无历史组（E4）最终通过数保持 17→17，P50 耗时从 7.489 秒降至 4.705 秒。"}], "stats": [{"label": "实测分组", "value": "4", "color": "blue"}, {"label": "通过数提高", "value": "3 组", "color": "green"}, {"label": "通过数持平", "value": "1 组", "color": "orange"}, {"label": "查询数 / 组", "value": "20", "color": "red"}]}
+---
+
+IMPORTANT RULES:
+1. Return ONLY raw HTML — no markdown fences, no <html>/<head>/<style> tags, no inline styles
+2. Use ONLY these pre-defined CSS classes (the stylesheet is already included):
+
+LAYOUT:
+  .hero, .hero .badge, .hero h1, .hero .subtitle, .hero .meta-row, .hero .meta-item (.num, .label)
+  .container, .toc, .toc-inner, .toc a
+  .section, .section-header, .section-icon, .card, .grid-2, .grid-3
+
+SECTION ICON BACKGROUNDS (use class, NOT inline style):
+  .section-icon.bg-blue   → light blue  (for data/stats sections)
+  .section-icon.bg-green  → light green (for positive/success sections)
+  .section-icon.bg-orange → light amber (for recommendations/opportunities)
+  .section-icon.bg-red    → light red   (for warnings/challenges)
+  .section-icon.bg-purple → light purple (for showcase/community sections)
+
+STAT BOXES (use color class for variety):
+  .stat-grid, .stat-box (default blue), .stat-box.green, .stat-box.orange, .stat-box.red
+
+INSIGHT BOXES (map insight type → color):
+  .insight-box (default blue = strength), .insight-box.green (opportunity), .insight-box.orange (challenge), .insight-box.red (risk)
+
+QUOTE CARDS (map sentiment → color):
+  .quote-grid, .quote-card.positive (green), .quote-card.negative (red), .quote-card.neutral (blue), .quote-card.orange
+  Inside: .quote-tag, .quote-text, .quote-author
+
+TAG CLOUD (alternate colors for visual variety):
+  .tag-cloud, .tag + color: .tag-blue, .tag-green, .tag-red, .tag-orange, .tag-purple
+  Inside: .tag .count
+
+PROGRESS BARS:
+  .progress-item, .progress-label, .progress-bar, .progress-fill + color: .fill-blue, .fill-green, .fill-orange, .fill-red, .fill-purple
+
+TABLES:
+  .data-table OR .homelab-table (identical styling)
+
+SHOWCASE CARDS:
+  .homelab-card (.user, .setup-text, .tags), .mini-tag + color: .mt-blue, .mt-green, .mt-orange, .mt-purple, .mt-gray
+
+OTHER:
+  .highlight-strip, .divider, .chart-wrap, .chart-caption
+
+3. COLOR MAPPING RULES — follow these strictly:
+   - Stat boxes: distribute colors evenly (1st=blue, 2nd=green, 3rd=orange, 4th=red or vary)
+   - Insight boxes: strength→default(blue), opportunity→green, challenge→orange, risk→red
+   - Quote cards: positive→.positive, negative→.negative, neutral→.neutral, mixed→.orange
+   - Tags: cycle through blue→green→orange→purple→red for visual variety
+   - Progress bars: cycle through fill-blue→fill-green→fill-orange→fill-purple→fill-red
+   - Section icons: each section should use a DIFFERENT bg-* color
+
+4. STRUCTURE — include these sections in order:
+   a. Hero: badge, h1 title, subtitle summary, meta-row with 3-4 key stats
+   b. TOC: sticky nav with links to each section
+   c. Overview: stat-grid with 4-8 colored stat-boxes + highlight-strip
+   d. Themes: tag-cloud + progress bars showing theme frequency
+   e. Key Findings: insight-boxes with proper color mapping per type
+   f. Voices: quote-grid with sentiment-colored quote-cards
+   g. Recommendations: cards in grid-2 layout
+   h. Summary: data-table with key metrics
+
+5. Use emoji icons in section headers (📊 📈 💡 🗣️ ✅ 📋 🎯 🔍)
+6. All text content in 简体中文
+7. Make the report visually rich — use ALL available color variants, avoid monotone sections
+
+本次使用既有对照实验。没有主题频次或访谈引用，略去对应章节。原样保留标题、摘要、四组指标和适用条件。把 E1 到 E4 的三项指标并排放在同一张摘要表中，指标方向明示为多字段 → 单字符串。结尾用极短的来源说明，写出 docs/tool-argument-bench.md。

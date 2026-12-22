@@ -1,0 +1,31 @@
+{
+  "format": 1,
+  "id": "datefmt-request",
+  "version": "1.0.0",
+  "title": "日期时间一句话",
+  "description": "日期和时间换算、时区、日期加减与星期核对。执行用户原话。",
+  "inputs": {
+    "request": {
+      "type": "string",
+      "maxLength": 2000,
+      "description": "The user's original sentence, verbatim."
+    }
+  },
+  "steps": [
+    {
+      "id": "result",
+      "tool": "mcp.date.date_request",
+      "arguments": {
+        "request": {
+          "$input": "request"
+        }
+      },
+      "schema_sha256": "62887fbbf69802ed950400b021ccf26adcd5a98406511a0c917a8e06687e8b1e"
+    }
+  ],
+  "result": {
+    "$step": [
+      "result"
+    ]
+  }
+}

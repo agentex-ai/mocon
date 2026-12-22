@@ -1,0 +1,8 @@
+version = 1
+kind = "video-composition"
+title = "合成本机视频"
+description = "用本轮图片、分层动画和可选音轨制作可播放的 MP4。"
+instructions = "根据本轮素材和用户描述安排分镜。用 compose_video 合成 MP4。按附件原编号引用 PNG/JPEG 图片和可选 WAV 音轨。layers 从背景到前景排列，时间用毫秒。用 from 和 to 指定动画的起止位置与尺寸，用 opacity_to 做淡入淡出。有明确素材和用途时直接合成，缺少图片时请用户补充。确认生成产物后再回复。"
+
+[video]
+ffmpeg = "ffmpeg"

@@ -1,0 +1,7 @@
+version = 1
+title = "起草并确认交付"
+description = "先预览草稿，可退回修改，确认后完成任务。"
+commands = ["/review-draft", "/审阅草稿"]
+ask_user = true
+artifact_review = true
+instructions = "按用户要求起草文档。必要时先补充信息，用 draft_artifact 保存完整正文。修改已有草稿时沿用其文件名，未改动的文件无需再次保存。"

@@ -1,0 +1,17 @@
+{
+  "version": 1,
+  "bindings": {
+    "mcp.pdf.text": {
+      "program": "C:/Python/python.exe",
+      "args": ["-X", "utf8", "mocon-prepared.py", "cli-mcp", "pdf-cli.json"],
+      "tool": "pdf_text",
+      "read_only": true
+    },
+    "mcp.pdf.info": {
+      "program": "C:/Python/python.exe",
+      "args": ["-X", "utf8", "mocon-prepared.py", "cli-mcp", "pdf-cli.json"],
+      "tool": "pdf_info",
+      "read_only": true
+    }
+  }
+}
