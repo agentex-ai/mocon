@@ -2,14 +2,26 @@
 set -euo pipefail
 
 # Harbor container bootstrap for Mocon Coding Harness.
-# Expects the Linux headless `mocon` binary to be pre-staged at /usr/local/bin/mocon
-# or downloadable via MOCON_RELEASE_URL.
+# Uses pre-staged /usr/local/bin/mocon if present, otherwise downloads the
+# matching Linux headless release binary from GitHub Releases.
 if [ -x /usr/local/bin/mocon ]; then
   echo "mocon already installed at /usr/local/bin/mocon"
-elif [ -n "${MOCON_RELEASE_URL:-}" ]; then
-  curl -fsSL "${MOCON_RELEASE_URL}" -o /usr/local/bin/mocon
-  chmod +x /usr/local/bin/mocon
-else
-  echo "ERROR: mount or copy Linux headless mocon binary to /usr/local/bin/mocon, or set MOCON_RELEASE_URL" >&2
-  exit 1
+  exit 0
 fi
+
+ARCH="$(uname -m)"
+case "${ARCH}" in
+  x86_64|amd64) ASSET="mocon-linux-x86_64" ;;
+  aarch64|arm64) ASSET="mocon-linux-aarch64" ;;
+  *)
+    echo "ERROR: unsupported architecture ${ARCH}" >&2
+    exit 1
+    ;;
+esac
+
+URL="${MOCON_RELEASE_URL:-https://github.com/agentex-ai/mocon/releases/latest/download/${ASSET}}"
+echo "Downloading Mocon Coding Harness from ${URL}..."
+curl -fsSL "${URL}" -o /usr/local/bin/mocon
+chmod +x /usr/local/bin/mocon
+/usr/local/bin/mocon --harness-run >/dev/null 2>&1 || true
+echo "Installed /usr/local/bin/mocon"
