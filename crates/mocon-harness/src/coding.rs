@@ -12,6 +12,10 @@ use std::{
     fs,
     path::{Component, Path, PathBuf},
     process::Stdio,
+    sync::{
+        Arc,
+        atomic::{AtomicUsize, Ordering},
+    },
     time::Duration,
 };
 use tokio::{io::AsyncReadExt, process::Command};
@@ -417,6 +421,8 @@ pub struct ToolOutcome {
 pub struct CodingWorkspace {
     root: PathBuf,
     config: CodingHarnessConfig,
+    spill_dir: PathBuf,
+    spill_seq: Arc<AtomicUsize>,
 }
 
 impl CodingWorkspace {
@@ -432,7 +438,40 @@ impl CodingWorkspace {
             "workspace root is not a directory: {}",
             root.display()
         );
-        Ok(Self { root, config })
+        let spill_dir = std::env::temp_dir().join(format!("mocon-tool-logs-{}", std::process::id()));
+        Ok(Self {
+            root,
+            config,
+            spill_dir,
+            spill_seq: Arc::new(AtomicUsize::new(0)),
+        })
+    }
+
+    fn spill_output(&self, tool_name: &str, raw_output: &str) -> Option<(PathBuf, usize)> {
+        fs::create_dir_all(&self.spill_dir).ok()?;
+        let seq = self.spill_seq.fetch_add(1, Ordering::Relaxed) + 1;
+        let safe_tool: String = tool_name
+            .chars()
+            .map(|c| if c.is_ascii_alphanumeric() || c == '_' || c == '-' { c } else { '_' })
+            .collect();
+        let file_path = self.spill_dir.join(format!("{seq:04}-{safe_tool}.log"));
+        fs::write(&file_path, raw_output).ok()?;
+        let total_lines = raw_output.lines().count();
+        Some((file_path, total_lines))
+    }
+
+    fn resolve_spill_read_path(&self, raw: &str) -> Option<PathBuf> {
+        let candidate = Path::new(raw.trim());
+        if !candidate.is_absolute() || !self.spill_dir.exists() {
+            return None;
+        }
+        let canonical_dir = fs::canonicalize(&self.spill_dir).ok()?;
+        let canonical_file = fs::canonicalize(candidate).ok()?;
+        if canonical_file.starts_with(&canonical_dir) && canonical_file.is_file() {
+            Some(canonical_file)
+        } else {
+            None
+        }
     }
 
     pub fn root(&self) -> &Path {
@@ -601,7 +640,16 @@ impl CodingWorkspace {
             Ok((ok, raw_output, exit_code)) => {
                 let truncated = raw_output.len() > max_bytes;
                 let output = if truncated {
-                    truncate_head_tail(&raw_output, max_bytes)
+                    let mut out = truncate_head_tail(&raw_output, max_bytes);
+                    if let Some((spill_path, total_lines)) = self.spill_output(name, &raw_output) {
+                        out.push_str(&format!(
+                            "\n[Full output ({} bytes, {} lines) saved to: {} — use read_file(path, start_line, end_line) to inspect omitted middle]",
+                            raw_output.len(),
+                            total_lines,
+                            spill_path.display()
+                        ));
+                    }
+                    out
                 } else {
                     raw_output
                 };
@@ -705,7 +753,10 @@ impl CodingWorkspace {
 
     fn read_file(&self, args: &Value) -> Result<(bool, String, Option<i32>)> {
         let rel = args["path"].as_str().context("missing 'path' string")?;
-        let path = self.resolve_path(rel, true)?;
+        let path = match self.resolve_spill_read_path(rel) {
+            Some(spill) => spill,
+            None => self.resolve_path(rel, true)?,
+        };
         ensure!(path.is_file(), "not a regular file: {rel}");
         let metadata = fs::metadata(&path)?;
         ensure!(
@@ -799,6 +850,22 @@ impl CodingWorkspace {
                     effective_old = crlf_old;
                     effective_new = new_text.replace('\n', "\r\n");
                     matches = crlf_matches;
+                }
+            }
+            // Level-3 fallback: trailing-whitespace-tolerant unique line-span match.
+            if matches.is_empty() && !*replace_all {
+                if let Some((span_start, span_end)) =
+                    find_unique_trailing_ws_match(&current, old_text)
+                {
+                    let matched_slice = &current[span_start..span_end];
+                    effective_old = matched_slice.to_owned();
+                    effective_new = if matched_slice.contains("\r\n") && !new_text.contains("\r\n")
+                    {
+                        new_text.replace('\n', "\r\n")
+                    } else {
+                        (*new_text).to_owned()
+                    };
+                    matches = vec![span_start];
                 }
             }
             if matches.is_empty() {
@@ -1152,6 +1219,14 @@ async fn run_single_shell(
         c
     };
     cmd.current_dir(cwd)
+        .env("DEBIAN_FRONTEND", "noninteractive")
+        .env("GIT_TERMINAL_PROMPT", "0")
+        .env("PAGER", "cat")
+        .env("GIT_PAGER", "cat")
+        .env("MANPAGER", "cat")
+        .env("CI", "1")
+        .env("NO_COLOR", "1")
+        .env("TERM", "dumb")
         .stdin(Stdio::null())
         .stdout(Stdio::piped())
         .stderr(Stdio::piped())
@@ -1241,17 +1316,32 @@ async fn run_single_shell(
         }
         Err(_) => {
             let _ = child.kill().await;
-            if let Some(h) = stdout_task {
-                h.abort();
+            let short_drain = |task: Option<tokio::task::JoinHandle<()>>| async move {
+                if let Some(handle) = task {
+                    let _ = tokio::time::timeout(Duration::from_millis(100), handle).await;
+                }
+            };
+            tokio::join!(short_drain(stdout_task), short_drain(stderr_task));
+            let stdout_bytes = stdout_buf.lock().map(|g| g.clone()).unwrap_or_default();
+            let stderr_bytes = stderr_buf.lock().map(|g| g.clone()).unwrap_or_default();
+            let mut combined = String::new();
+            if !stdout_bytes.is_empty() {
+                combined.push_str(&String::from_utf8_lossy(&stdout_bytes));
             }
-            if let Some(h) = stderr_task {
-                h.abort();
+            if !stderr_bytes.is_empty() {
+                if !combined.is_empty() && !combined.ends_with('\n') {
+                    combined.push('\n');
+                }
+                combined.push_str(&String::from_utf8_lossy(&stderr_bytes));
             }
-            Ok((
-                false,
-                format!("exit_code=timeout\nCommand timed out after {timeout_secs}s."),
-                None,
-            ))
+            let cleaned = clean_terminal_output(&combined);
+            let mut msg = format!("exit_code=timeout\nCommand timed out after {timeout_secs}s.");
+            if !cleaned.trim().is_empty() {
+                let tail = truncate_head_tail(&cleaned, 4096);
+                msg.push_str("\n[Partial output before timeout]\n");
+                msg.push_str(&tail);
+            }
+            Ok((false, msg, None))
         }
     }
 }
@@ -1540,11 +1630,53 @@ pub fn compact_trajectory(messages: &mut [Value], threshold_bytes: usize) -> usi
         if content.len() <= 2048 {
             continue;
         }
-        let shrunk = truncate_head_tail(content, 1024);
-        msg["content"] = json!(shrunk);
+        let orig_bytes = content.len();
+        let orig_lines = content.lines().count();
+        let shrunk = truncate_head_tail(content, 768);
+        msg["content"] = json!(format!(
+            "[compacted from {orig_bytes} bytes, {orig_lines} lines]\n{shrunk}"
+        ));
         compacted_count += 1;
     }
     compacted_count
+}
+
+/// Finds a unique contiguous line-span match in `haystack` where each line matches `needle`
+/// after trimming trailing whitespace (`trim_end()`). Returns byte range `(start, end)` only
+/// when there is exactly one match to prevent ambiguous edits.
+fn find_unique_trailing_ws_match(haystack: &str, needle: &str) -> Option<(usize, usize)> {
+    let needle_lines: Vec<&str> = needle.lines().map(str::trim_end).collect();
+    if needle_lines.is_empty() {
+        return None;
+    }
+    let mut hay_spans: Vec<(usize, usize, &str)> = Vec::new();
+    let mut offset = 0usize;
+    for segment in haystack.split_inclusive('\n') {
+        let end = offset + segment.len();
+        let body = segment.trim_end_matches(['\r', '\n']);
+        hay_spans.push((offset, offset + body.len(), body.trim_end()));
+        offset = end;
+    }
+    if hay_spans.len() < needle_lines.len() {
+        return None;
+    }
+    let mut found: Option<(usize, usize)> = None;
+    for start_idx in 0..=hay_spans.len() - needle_lines.len() {
+        let all_match = needle_lines
+            .iter()
+            .enumerate()
+            .all(|(i, n)| hay_spans[start_idx + i].2 == *n);
+        if all_match {
+            if found.is_some() {
+                // Ambiguous (>1 match) -> bail out safely.
+                return None;
+            }
+            let byte_start = hay_spans[start_idx].0;
+            let byte_end = hay_spans[start_idx + needle_lines.len() - 1].1;
+            found = Some((byte_start, byte_end));
+        }
+    }
+    found
 }
 
 #[cfg(test)]
@@ -1830,5 +1962,106 @@ mod tests {
         assert_eq!(v.label, "incomplete");
         assert!(v.should_continue);
         assert!(v.confidence > 0.9);
+    }
+
+    #[tokio::test]
+    async fn tool_output_spills_to_file_and_is_readable_via_read_file() {
+        let dir = std::env::temp_dir().join(format!(
+            "mocon-spill-test-{}",
+            std::time::SystemTime::now()
+                .duration_since(std::time::UNIX_EPOCH)
+                .unwrap()
+                .as_nanos()
+        ));
+        fs::create_dir_all(&dir).unwrap();
+        let mut cfg = CodingHarnessConfig::new(dir.clone());
+        cfg.max_tool_output_bytes = 512;
+        let ws = CodingWorkspace::new(cfg).unwrap();
+
+        let mut big = String::new();
+        for i in 1..=120 {
+            big.push_str(&format!("line {i:03}: payload_marker_{i}\n"));
+        }
+        fs::write(dir.join("big.txt"), &big).unwrap();
+
+        let outcome = ws
+            .execute_tool("read_file", &json!({"path": "big.txt", "start_line": 1, "end_line": 120}))
+            .await;
+        assert!(outcome.ok);
+        assert!(outcome.truncated);
+        assert!(outcome.output.contains("saved to: "));
+        // Extract saved spill path and inspect omitted middle via read_file
+        let marker = "saved to: ";
+        let start = outcome.output.find(marker).unwrap() + marker.len();
+        let end = outcome.output[start..].find(" — ").unwrap() + start;
+        let spill_path = &outcome.output[start..end];
+
+        let middle = ws
+            .execute_tool(
+                "read_file",
+                &json!({"path": spill_path, "start_line": 55, "end_line": 65}),
+            )
+            .await;
+        assert!(middle.ok, "{}", middle.output);
+        assert!(middle.output.contains("payload_marker_60"));
+
+        let _ = fs::remove_dir_all(&dir);
+    }
+
+    #[tokio::test]
+    async fn edit_file_falls_back_to_unique_trailing_whitespace_match() {
+        let (dir, ws) = temp_workspace();
+        fs::write(dir.join("py.py"), "def foo():   \n    return 1  \n").unwrap();
+
+        // Model omits trailing spaces -> Level-3 fallback should uniquely match and replace.
+        let edited = ws
+            .execute_tool(
+                "edit_file",
+                &json!({
+                    "path": "py.py",
+                    "old_text": "def foo():\n    return 1",
+                    "new_text": "def foo():\n    return 42"
+                }),
+            )
+            .await;
+        assert!(edited.ok, "{}", edited.output);
+        assert_eq!(
+            fs::read_to_string(dir.join("py.py")).unwrap(),
+            "def foo():\n    return 42\n"
+        );
+
+        // Ambiguous trailing-whitespace match must still fail safely.
+        fs::write(dir.join("dup.py"), "x = 1  \nx = 1   \n").unwrap();
+        let dup = ws
+            .execute_tool(
+                "edit_file",
+                &json!({
+                    "path": "dup.py",
+                    "old_text": "x = 1",
+                    "new_text": "x = 2"
+                }),
+            )
+            .await;
+        assert!(!dup.ok);
+
+        let _ = fs::remove_dir_all(&dir);
+    }
+
+    #[tokio::test]
+    async fn timeout_preserves_captured_partial_output() {
+        let (dir, ws) = temp_workspace();
+        let cmd = if cfg!(windows) {
+            "Write-Output 'BEFORE_HANG_MARKER'; Start-Sleep -Seconds 5"
+        } else {
+            "echo BEFORE_HANG_MARKER; sleep 5"
+        };
+        let outcome = ws
+            .execute_tool("exec_shell", &json!({"command": cmd, "timeout_secs": 1}))
+            .await;
+        assert!(!outcome.ok);
+        assert!(outcome.output.contains("exit_code=timeout"));
+        assert!(outcome.output.contains("BEFORE_HANG_MARKER"), "{}", outcome.output);
+
+        let _ = fs::remove_dir_all(&dir);
     }
 }
