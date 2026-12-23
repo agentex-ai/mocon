@@ -141,17 +141,28 @@ struct Edit {
     after: String,
 }
 
+fn patch_limits() -> (usize, usize, usize) {
+    if crate::run::HarnessProfile::from_env() == crate::run::HarnessProfile::Coding {
+        (32, 512 * 1024, 256 * 1024)
+    } else {
+        (8, 128 * 1024, 24 * 1024)
+    }
+}
+
 pub(crate) fn draft(pack: &Pack, edits: Value) -> Result<String> {
+    let (max_edits, max_file_bytes, _) = patch_limits();
     let edits: Vec<Edit> = serde_json::from_value(edits).context("请提供文件路径、原文和新内容")?;
     ensure!(
-        pack.is_git() && (1..=8).contains(&edits.len()),
-        "请提交 1–8 处代码修改"
+        pack.is_git() && (1..=max_edits).contains(&edits.len()),
+        "请提交 1–{max_edits} 处代码修改"
     );
     let mut files: BTreeMap<&str, (Option<&str>, String)> = BTreeMap::new();
     for edit in &edits {
         ensure!(
-            valid_path(&edit.path) && !edit.after.contains('\0') && edit.after.len() <= 128 * 1024,
-            "代码修改参数无效或超出 128 KiB"
+            valid_path(&edit.path)
+                && !edit.after.contains('\0')
+                && edit.after.len() <= max_file_bytes,
+            "代码修改参数无效或超出文件大小上限"
         );
         if pack.new_files.contains(&edit.path) {
             ensure!(
@@ -178,7 +189,7 @@ pub(crate) fn draft(pack: &Pack, edits: Value) -> Result<String> {
             .filter(|offset| text.rfind(&edit.before) == Some(*offset))
             .with_context(|| format!("{} 的原文必须逐字匹配一处，请补充上下文", edit.path))?;
         text.replace_range(offset..offset + edit.before.len(), &edit.after);
-        ensure!(text.len() <= 128 * 1024, "修改后的文件超过 128 KiB");
+        ensure!(text.len() <= max_file_bytes, "修改后的文件超过大小上限");
     }
     let scratch = tempfile::tempdir()?;
     fs::create_dir(scratch.path().join("a"))?;
@@ -214,10 +225,11 @@ pub(crate) fn draft(pack: &Pack, edits: Value) -> Result<String> {
 }
 
 pub(crate) fn validate(pack: &Pack, name: &str, patch: &str) -> Result<Vec<String>> {
+    let (_, _, max_patch_bytes) = patch_limits();
     ensure!(
         pack.is_git()
             && name.ends_with(".patch")
-            && patch.len() <= 24 * 1024
+            && patch.len() <= max_patch_bytes
             && !patch.contains('\0'),
         "请为已授权的代码快照提交 .patch 文本补丁"
     );

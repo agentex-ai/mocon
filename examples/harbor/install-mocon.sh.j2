@@ -1,0 +1,15 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+# Harbor container bootstrap for Mocon Coding Harness.
+# Expects the Linux headless `mocon` binary to be pre-staged at /usr/local/bin/mocon
+# or downloadable via MOCON_RELEASE_URL.
+if [ -x /usr/local/bin/mocon ]; then
+  echo "mocon already installed at /usr/local/bin/mocon"
+elif [ -n "${MOCON_RELEASE_URL:-}" ]; then
+  curl -fsSL "${MOCON_RELEASE_URL}" -o /usr/local/bin/mocon
+  chmod +x /usr/local/bin/mocon
+else
+  echo "ERROR: mount or copy Linux headless mocon binary to /usr/local/bin/mocon, or set MOCON_RELEASE_URL" >&2
+  exit 1
+fi

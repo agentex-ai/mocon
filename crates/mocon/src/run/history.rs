@@ -1,6 +1,4 @@
-use super::{
-    ATTACHMENT_PAGE_BYTES, HISTORY_TURNS, MAX_HISTORY_CONTEXT, MAX_TOOL_TEXT, attachment_page,
-};
+use super::{ATTACHMENT_PAGE_BYTES, HISTORY_TURNS, attachment_page};
 use super::{
     ActivityKind, Artifact, Checkpoint, ReplyVersion, RunStatus, ToolPreview, Turn, plugins,
     text_boundary,
@@ -248,7 +246,9 @@ impl ArtifactRead {
             &artifact.content,
             self.offset..artifact.content.len(),
             self.find.as_deref(),
-            MAX_TOOL_TEXT
+            checkpoint
+                .limits()
+                .max_tool_text
                 .saturating_sub(checkpoint.tool_bytes)
                 .min(page_limit),
             false,
@@ -289,6 +289,41 @@ pub(super) fn compact_attachment_reads(messages: &mut [Value]) {
     }
 }
 
+/// Compacts older tool outputs in long coding-harness trajectories while preserving
+/// the two most recent assistant tool batches intact so the model retains active context.
+pub(super) fn compact_long_trajectory(messages: &mut [Value], budget_bytes: usize) {
+    let total_bytes: usize = messages
+        .iter()
+        .filter_map(|message| message["content"].as_str())
+        .map(str::len)
+        .sum();
+    if total_bytes <= budget_bytes {
+        return;
+    }
+    let Some((recent, _)) = messages
+        .iter()
+        .enumerate()
+        .rev()
+        .filter(|(_, message)| message["role"] == "assistant" && message["tool_calls"].is_array())
+        .nth(1)
+    else {
+        return;
+    };
+    for message in &mut messages[..recent] {
+        if message["role"] != "tool" {
+            continue;
+        }
+        let Some(content) = message["content"].as_str() else {
+            continue;
+        };
+        if content.len() <= 2048 {
+            continue;
+        }
+        let compacted = super::truncate_head_tail(content, 1024);
+        message["content"] = json!(compacted);
+    }
+}
+
 pub(crate) fn context<'a>(
     records: impl DoubleEndedIterator<Item = &'a Record>,
     workflow: Option<&plugins::Workflow>,
@@ -297,9 +332,10 @@ pub(crate) fn context<'a>(
 ) -> HistoryContext {
     // ponytail: allow one UTF-8 byte of history per available token. Use provider
     // token counts if this conservative estimate omits too much useful history.
+    let max_history = super::RunLimits::from_env().max_history_context;
     let mut remaining = workflow
         .and_then(|workflow| workflow.history_budget.get(model))
-        .map_or(MAX_HISTORY_CONTEXT, |budget| {
+        .map_or(max_history, |budget| {
             let window = budget.context_window.or_else(|| {
                 // ponytail: None sorts before every declared window. An incomplete
                 // route leaves history to search until an explicit window is set.
@@ -315,7 +351,7 @@ pub(crate) fn context<'a>(
             window
                 .unwrap_or(0)
                 .saturating_sub(budget.reserve_tokens)
-                .min(MAX_HISTORY_CONTEXT)
+                .min(max_history)
         });
     if remaining == 0 {
         return HistoryContext::default();

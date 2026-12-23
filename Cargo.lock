@@ -3511,6 +3511,7 @@ dependencies = [
  "media-transcription",
  "mocon-agent-wiring",
  "mocon-daemon",
+ "mocon-harness",
  "mocon-plugin-market",
  "mocon-store",
  "model-gateway",

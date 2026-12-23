@@ -207,6 +207,9 @@ fn responses_request(
         }
     }
     let mut body = json!({"model":model, "input":input, "stream":stream, "store":false, "include":["reasoning.encrypted_content"]});
+    if let Some(cache_key) = responses_prompt_cache_key(messages) {
+        body["prompt_cache_key"] = json!(cache_key);
+    }
     if !tools.is_empty() {
         body["tools"] = Value::Array(tools.iter().map(|tool| {
             let function = &tool["function"];
@@ -217,6 +220,32 @@ fn responses_request(
         body["max_output_tokens"] = json!(limit);
     }
     Ok(body)
+}
+
+fn responses_prompt_cache_key(messages: &[Value]) -> Option<String> {
+    // Deterministic 64-bit FNV-1a hash of the system/developer prefix for OpenAI Responses prefix caching.
+    let mut hash: u64 = 0xcbf29ce484222325;
+    let mut saw_system = false;
+    for message in messages {
+        let Some(role) = message["role"].as_str() else {
+            continue;
+        };
+        if role != "system" && role != "developer" {
+            continue;
+        }
+        if let Ok(content) = text(&message["content"])
+            && !content.is_empty()
+        {
+            saw_system = true;
+            for byte in content.as_bytes() {
+                hash ^= u64::from(*byte);
+                hash = hash.wrapping_mul(0x100000001b3);
+            }
+            hash ^= 0xff;
+            hash = hash.wrapping_mul(0x100000001b3);
+        }
+    }
+    saw_system.then(|| format!("mocon-{hash:016x}"))
 }
 
 fn push_message(messages: &mut Vec<Value>, role: &str, key: &str, blocks: Vec<Value>) {
@@ -289,14 +318,44 @@ fn anthropic_request(
     }
     let mut body =
         json!({"model":model, "messages":history, "max_tokens":max_tokens, "stream":stream});
-    if !system.is_empty() {
-        body["system"] = json!(system.join("\n\n"));
+    let joined_system = system
+        .into_iter()
+        .filter(|entry| !entry.is_empty())
+        .collect::<Vec<_>>()
+        .join("\n\n");
+    if !joined_system.is_empty() {
+        body["system"] = json!([{
+            "type": "text",
+            "text": joined_system,
+            "cache_control": {"type": "ephemeral"}
+        }]);
     }
     if !tools.is_empty() {
-        body["tools"] = Value::Array(tools.iter().map(|tool| {
-            let f = &tool["function"];
-            json!({"name":f["name"], "description":f["description"], "input_schema":f["parameters"]})
-        }).collect());
+        let mut tool_defs: Vec<Value> = tools
+            .iter()
+            .map(|tool| {
+                let f = &tool["function"];
+                json!({"name":f["name"], "description":f["description"], "input_schema":f["parameters"]})
+            })
+            .collect();
+        if let Some(last_tool) = tool_defs.last_mut().and_then(Value::as_object_mut) {
+            last_tool.insert("cache_control".to_owned(), json!({"type": "ephemeral"}));
+        }
+        body["tools"] = Value::Array(tool_defs);
+    }
+    // Place an ephemeral cache breakpoint on the latest user/tool_result content block
+    // so multi-turn agent loops reuse the entire conversation prefix.
+    if let Some(messages) = body["messages"].as_array_mut()
+        && let Some(last_user) = messages
+            .iter_mut()
+            .rev()
+            .find(|message| message["role"] == "user")
+        && let Some(last_block) = last_user["content"]
+            .as_array_mut()
+            .and_then(|blocks| blocks.last_mut())
+            .and_then(Value::as_object_mut)
+    {
+        last_block.insert("cache_control".to_owned(), json!({"type": "ephemeral"}));
     }
     Ok(body)
 }
@@ -387,4 +446,81 @@ fn gemini_request(
         body["generationConfig"] = json!({"maxOutputTokens":limit});
     }
     Ok(body)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn anthropic_request_attaches_ephemeral_cache_breakpoints() {
+        let messages = vec![
+            json!({"role": "system", "content": "You are a coding agent."}),
+            json!({"role": "user", "content": "Fix the bug"}),
+            json!({
+                "role": "assistant",
+                "content": "Checking files",
+                "tool_calls": [{
+                    "id": "call_1",
+                    "type": "function",
+                    "function": {"name": "read_file", "arguments": "{\"path\":\"src/lib.rs\"}"}
+                }]
+            }),
+            json!({"role": "tool", "tool_call_id": "call_1", "content": "fn main() {}"}),
+        ];
+        let tools = vec![
+            json!({"type": "function", "function": {"name": "read_file", "description": "Read", "parameters": {"type": "object"}}}),
+            json!({"type": "function", "function": {"name": "run_test", "description": "Test", "parameters": {"type": "object"}}}),
+        ];
+
+        let body = anthropic_request(&messages, &tools, "claude-sonnet-4-6", true, 8192).unwrap();
+
+        assert_eq!(
+            body["system"],
+            json!([{
+                "type": "text",
+                "text": "You are a coding agent.",
+                "cache_control": {"type": "ephemeral"}
+            }])
+        );
+        assert!(body["tools"][0].get("cache_control").is_none());
+        assert_eq!(
+            body["tools"][1]["cache_control"],
+            json!({"type": "ephemeral"})
+        );
+        assert!(body["messages"][0]["content"][0].get("cache_control").is_none());
+        assert_eq!(
+            body["messages"][2]["content"][0]["cache_control"],
+            json!({"type": "ephemeral"})
+        );
+    }
+
+    #[test]
+    fn anthropic_request_skips_empty_system_blocks() {
+        let messages = vec![
+            json!({"role": "system", "content": ""}),
+            json!({"role": "user", "content": "hello"}),
+        ];
+
+        let body = anthropic_request(&messages, &[], "claude-sonnet-4-6", false, 1024).unwrap();
+        assert!(body.get("system").is_none());
+        assert_eq!(
+            body["messages"][0]["content"][0]["cache_control"],
+            json!({"type": "ephemeral"})
+        );
+    }
+
+    #[test]
+    fn responses_request_attaches_stable_prompt_cache_key() {
+        let messages = vec![
+            json!({"role": "system", "content": "You are Mocon Coding Harness."}),
+            json!({"role": "user", "content": "Run tests"}),
+        ];
+        let b1 = responses_request(&messages, &[], "gpt-5.4", true, None, |_| None).unwrap();
+        let b2 = responses_request(&messages, &[], "gpt-5.4", true, None, |_| None).unwrap();
+        let key1 = b1["prompt_cache_key"].as_str().unwrap();
+        let key2 = b2["prompt_cache_key"].as_str().unwrap();
+        assert!(key1.starts_with("mocon-"));
+        assert_eq!(key1, key2);
+    }
 }

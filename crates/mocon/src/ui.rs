@@ -4247,6 +4247,21 @@ impl App {
                 }
                 self.capture_permission(ui);
                 self.route_picker(ui);
+                let mut coding_profile =
+                    crate::run::HarnessProfile::from_env() == crate::run::HarnessProfile::Coding;
+                if ui
+                    .checkbox(&mut coding_profile, "Coding 档位")
+                    .on_hover_text(
+                        "开启 Coding Harness 档位：64 轮 / 160 次工具 / 2 MiB 工具文本 / 长轨迹自动压缩 / 32 处代码补丁",
+                    )
+                    .changed()
+                {
+                    crate::run::HarnessProfile::set_runtime_override(Some(if coding_profile {
+                        crate::run::HarnessProfile::Coding
+                    } else {
+                        crate::run::HarnessProfile::Standard
+                    }));
+                }
                 if self
                     .selected_workflow()
                     .is_some_and(Workflow::compares_quotes)

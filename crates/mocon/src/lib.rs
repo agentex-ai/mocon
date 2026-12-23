@@ -2,6 +2,7 @@ mod edge;
 mod eval_compare;
 #[cfg(feature = "foreground-worker")]
 mod foreground;
+mod harness_cli;
 #[cfg(feature = "foreground-worker")]
 mod mobile_workspace;
 mod plugins;
@@ -15,6 +16,10 @@ mod ui;
 pub fn launch() -> anyhow::Result<()> {
     let mut args = std::env::args_os().skip(1);
     if let Some(mode) = args.next() {
+        if mode == "--harness-run" || mode == "harness-run" {
+            let root = data_root();
+            return harness_cli::launch(args, root.as_deref());
+        }
         if mode == "--byoc-daemon" || mode == "daemon" {
             use anyhow::Context;
             let (default_data, home_dir) = mocon_daemon::default_paths()?;

@@ -11,7 +11,7 @@ use anyhow::{Context, Result, bail, ensure};
 use base64::{Engine, engine::general_purpose::STANDARD};
 #[cfg(test)]
 use futures_util::StreamExt;
-use futures_util::future::{Either, select};
+use futures_util::future::{Either, join_all, select};
 use model_gateway::{
     Attempt, ChatCompletion as Completion, ChatProtocol, Gateway, Generation, ModelOutputLength,
     ModelStreamStalled, Response, TokenUsage as Usage, ToolCall as Call, UsageRecorder, VideoInput,
@@ -29,7 +29,7 @@ use std::{
     pin::pin,
     sync::{
         Arc,
-        atomic::{AtomicU64, Ordering},
+        atomic::{AtomicU8, AtomicU64, Ordering},
     },
     time::{Duration, Instant, SystemTime, UNIX_EPOCH},
 };
@@ -89,6 +89,134 @@ pub(crate) const MAX_ARTIFACTS: usize = 6;
 pub(crate) const HISTORY_TURNS: usize = 10;
 const MAX_HISTORY_CONTEXT: usize = 48 * 1024;
 const RUN_TIMEOUT: Duration = Duration::from_secs(10 * 60);
+
+#[derive(Clone, Copy, Debug, Default, Deserialize, PartialEq, Eq, Serialize)]
+#[serde(rename_all = "kebab-case")]
+pub enum HarnessProfile {
+    #[default]
+    Standard,
+    Coding,
+}
+
+static RUNTIME_HARNESS_PROFILE: AtomicU8 = AtomicU8::new(0);
+
+impl HarnessProfile {
+    pub fn set_runtime_override(profile: Option<Self>) {
+        let code = match profile {
+            None => 0,
+            Some(Self::Standard) => 1,
+            Some(Self::Coding) => 2,
+        };
+        RUNTIME_HARNESS_PROFILE.store(code, Ordering::Relaxed);
+    }
+
+    pub fn from_env() -> Self {
+        match RUNTIME_HARNESS_PROFILE.load(Ordering::Relaxed) {
+            1 => return Self::Standard,
+            2 => return Self::Coding,
+            _ => {}
+        }
+        match std::env::var("MOCON_HARNESS_PROFILE")
+            .ok()
+            .as_deref()
+            .map(str::trim)
+            .map(str::to_ascii_lowercase)
+            .as_deref()
+        {
+            Some("coding" | "benchmark" | "harness") => Self::Coding,
+            _ => Self::Standard,
+        }
+    }
+}
+
+#[derive(Clone, Copy, Debug, Deserialize, PartialEq, Eq, Serialize)]
+pub struct RunLimits {
+    pub profile: HarnessProfile,
+    pub max_rounds: usize,
+    pub max_tools: usize,
+    pub max_tool_text: usize,
+    pub max_route_attempts: usize,
+    pub max_history_context: usize,
+    pub run_timeout_secs: u64,
+}
+
+impl RunLimits {
+    pub const STANDARD: Self = Self {
+        profile: HarnessProfile::Standard,
+        max_rounds: MAX_ROUNDS,
+        max_tools: MAX_TOOLS,
+        max_tool_text: MAX_TOOL_TEXT,
+        max_route_attempts: MAX_ROUTE_ATTEMPTS,
+        max_history_context: MAX_HISTORY_CONTEXT,
+        run_timeout_secs: RUN_TIMEOUT.as_secs(),
+    };
+
+    pub const CODING: Self = Self {
+        profile: HarnessProfile::Coding,
+        max_rounds: 64,
+        max_tools: 160,
+        max_tool_text: 2 * 1024 * 1024,
+        max_route_attempts: 96,
+        max_history_context: 256 * 1024,
+        run_timeout_secs: 30 * 60,
+    };
+
+    pub fn for_profile(profile: HarnessProfile) -> Self {
+        match profile {
+            HarnessProfile::Standard => Self::STANDARD,
+            HarnessProfile::Coding => Self::CODING,
+        }
+    }
+
+    pub fn from_env() -> Self {
+        fn parse_usize(name: &str, min: usize, max: usize) -> Option<usize> {
+            std::env::var(name)
+                .ok()?
+                .trim()
+                .parse::<usize>()
+                .ok()
+                .map(|value| value.clamp(min, max))
+        }
+
+        let mut limits = Self::for_profile(HarnessProfile::from_env());
+        if let Some(value) = parse_usize("MOCON_MAX_ROUNDS", 1, 256) {
+            limits.max_rounds = value;
+        }
+        if let Some(value) = parse_usize("MOCON_MAX_TOOLS", 1, 512) {
+            limits.max_tools = value;
+        }
+        if let Some(value) = parse_usize("MOCON_MAX_TOOL_TEXT", 16 * 1024, 16 * 1024 * 1024) {
+            limits.max_tool_text = value;
+        }
+        if let Some(value) = parse_usize("MOCON_MAX_ROUTE_ATTEMPTS", 1, 384) {
+            limits.max_route_attempts = value;
+        }
+        if let Some(value) = parse_usize("MOCON_MAX_HISTORY_CONTEXT", 4 * 1024, 1024 * 1024) {
+            limits.max_history_context = value;
+        }
+        if let Some(value) = std::env::var("MOCON_RUN_TIMEOUT_SECS")
+            .ok()
+            .and_then(|raw| raw.trim().parse::<u64>().ok())
+        {
+            limits.run_timeout_secs = value.clamp(30, 7200);
+        }
+        limits
+    }
+
+    pub const fn is_standard(self) -> bool {
+        matches!(self.profile, HarnessProfile::Standard)
+            && self.max_rounds == Self::STANDARD.max_rounds
+            && self.max_tools == Self::STANDARD.max_tools
+            && self.max_tool_text == Self::STANDARD.max_tool_text
+            && self.max_route_attempts == Self::STANDARD.max_route_attempts
+            && self.max_history_context == Self::STANDARD.max_history_context
+            && self.run_timeout_secs == Self::STANDARD.run_timeout_secs
+    }
+
+    pub const fn run_timeout(self) -> Duration {
+        Duration::from_secs(self.run_timeout_secs)
+    }
+}
 
 pub(crate) fn library_folder_files(
     root: &Path,
@@ -786,6 +914,8 @@ pub struct Checkpoint {
     gate_failures: Vec<String>,
     #[serde(default)]
     gate_stopped: bool,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    limits: Option<RunLimits>,
 }
 
 #[derive(Clone, Default, Deserialize, Eq, PartialEq, Serialize)]
@@ -1134,9 +1264,18 @@ impl Checkpoint {
         }
     }
 
+    pub fn limits(&self) -> RunLimits {
+        self.limits.unwrap_or(RunLimits::STANDARD)
+    }
+
+    fn wall_budget(&self) -> Result<Duration> {
+        wall_budget_with_limit(self.deadline_ms, self.limits().run_timeout())
+    }
+
     fn has_capture_budget(&self, kind: CaptureKind) -> bool {
         // Leave room for the bounded transcript and its tool result text before pausing.
-        kind.is_photo() || self.tool_bytes <= MAX_TOOL_TEXT - MAX_PHONE_TRANSCRIPT - 256
+        let max_tool_text = self.limits().max_tool_text;
+        kind.is_photo() || self.tool_bytes <= max_tool_text.saturating_sub(MAX_PHONE_TRANSCRIPT + 256)
     }
 
     fn set_capture_result(&mut self, kind: CaptureKind, content: &str) -> bool {
@@ -1205,17 +1344,18 @@ impl Checkpoint {
 
     pub fn remaining(&self) -> Result<Duration> {
         ensure!(self.question.is_none(), "请先回答任务中的问题，或重新运行");
+        let limits = self.limits();
         if self
             .artifact_review
             .as_ref()
             .is_some_and(|review| !review.approved.is_empty())
         {
-            return Ok(RUN_TIMEOUT);
+            return Ok(limits.run_timeout());
         }
-        let time = wall_budget(self.deadline_ms)?;
-        ensure!(self.rounds < MAX_ROUNDS, "已达到任务轮数上限");
+        let time = self.wall_budget()?;
+        ensure!(self.rounds < limits.max_rounds, "已达到任务轮数上限");
         ensure!(
-            self.route_attempts < MAX_ROUTE_ATTEMPTS,
+            self.route_attempts < limits.max_route_attempts,
             "已达到模型路由尝试上限"
         );
         ensure!(!self.gate_stopped, "Goal Mode 已结束，请重新运行");
@@ -1251,7 +1391,7 @@ impl Checkpoint {
                 "上游{}任务已超过 24 小时查询时限",
                 kind.label()
             );
-            return Ok(Duration::from_millis(LIFETIME_MS - elapsed).min(RUN_TIMEOUT));
+            return Ok(Duration::from_millis(LIFETIME_MS - elapsed).min(self.limits().run_timeout()));
         }
         ensure!(
             !matches!(self.pending, Some(PendingStep::GenerationRequest { .. })),
@@ -1304,13 +1444,15 @@ impl Checkpoint {
     }
 
     pub(crate) fn diagnostic_counts(&self) -> Value {
+        let limits = self.limits();
         json!({
+            "harness_profile": limits.profile,
             "model_rounds": self.rounds,
-            "model_round_limit": MAX_ROUNDS,
+            "model_round_limit": limits.max_rounds,
             "route_attempts": self.route_attempts,
-            "route_attempt_limit": MAX_ROUTE_ATTEMPTS,
+            "route_attempt_limit": limits.max_route_attempts,
             "tools": self.tools,
-            "tool_limit": MAX_TOOLS,
+            "tool_limit": limits.max_tools,
             "resumes": self.resumes,
             "reported_tokens": self.reported_tokens,
             "quote_checks": self.quote_checks,
@@ -1319,9 +1461,16 @@ impl Checkpoint {
     }
 
     pub fn summary(&self) -> String {
+        let limits = self.limits();
         let mut summary = format!(
-            "模型轮次 {}/{MAX_ROUNDS} · 路由请求 {}/{MAX_ROUTE_ATTEMPTS} · 工具调用 {}/{MAX_TOOLS} · 续跑 {} 次",
-            self.rounds, self.route_attempts, self.tools, self.resumes
+            "模型轮次 {}/{} · 路由请求 {}/{} · 工具调用 {}/{} · 续跑 {} 次",
+            self.rounds,
+            limits.max_rounds,
+            self.route_attempts,
+            limits.max_route_attempts,
+            self.tools,
+            limits.max_tools,
+            self.resumes
         );
         if let Some(tokens) = self.reported_tokens {
             summary.push_str(&format!(" · 已报告 {tokens} tokens"));
@@ -1341,9 +1490,13 @@ pub(crate) fn epoch_ms() -> Result<u64> {
 }
 
 fn wall_budget(deadline_ms: u64) -> Result<Duration> {
+    wall_budget_with_limit(deadline_ms, RunLimits::from_env().run_timeout().max(RUN_TIMEOUT))
+}
+
+fn wall_budget_with_limit(deadline_ms: u64, max_timeout: Duration) -> Result<Duration> {
     let now = epoch_ms()?;
     ensure!(
-        deadline_ms > now && deadline_ms - now <= RUN_TIMEOUT.as_millis() as u64,
+        deadline_ms > now && deadline_ms - now <= max_timeout.as_millis() as u64,
         "任务已超过截止时间，或系统时间发生变化"
     );
     Ok(Duration::from_millis(deadline_ms - now))
@@ -2026,6 +2179,7 @@ impl Turn {
                 .context("这个问题已经失效")?;
             let validated = question.validate_answer(&answer.answer)?;
             let (preview, added_bytes) = if let Some(numbers) = &question.review_artifacts {
+                let limits = checkpoint.limits();
                 let review = checkpoint
                     .artifact_review
                     .as_mut()
@@ -2049,9 +2203,9 @@ impl Turn {
                             "已达到产物数量上限，请发起新任务修改"
                         );
                         ensure!(
-                            checkpoint.rounds + 2 <= MAX_ROUNDS
-                                && checkpoint.route_attempts + 2 <= MAX_ROUTE_ATTEMPTS
-                                && checkpoint.tools < MAX_TOOLS,
+                            checkpoint.rounds + 2 <= limits.max_rounds
+                                && checkpoint.route_attempts + 2 <= limits.max_route_attempts
+                                && checkpoint.tools < limits.max_tools,
                             "剩余预算不足以生成并提交新草稿，请发起新任务修改"
                         );
                         review.floor = self.artifacts.len();
@@ -2087,7 +2241,8 @@ impl Turn {
             };
             answer_preview = Some(preview);
             ensure!(
-                checkpoint.tool_bytes.saturating_add(added_bytes) <= MAX_TOOL_TEXT,
+                checkpoint.tool_bytes.saturating_add(added_bytes)
+                    <= checkpoint.limits().max_tool_text,
                 "补充信息超过本轮工具文本预算"
             );
             checkpoint.tool_bytes += added_bytes;
@@ -2929,6 +3084,7 @@ impl Run {
                 <= ATTACHMENT_PAGE_BYTES)
             .then(|| self.presentation_draft_scope())
             .flatten();
+        let limits = RunLimits::from_env();
         Ok(Checkpoint {
             alternative_reply: false,
             version: CHECKPOINT_VERSION,
@@ -2939,7 +3095,7 @@ impl Run {
                 .as_ref()
                 .and_then(|workflow| workflow.skill_revision.clone()),
             restored: false,
-            deadline_ms: epoch_ms()? + RUN_TIMEOUT.as_millis() as u64,
+            deadline_ms: epoch_ms()? + limits.run_timeout().as_millis() as u64,
             rounds: 0,
             route_attempts: 0,
             pending: None,
@@ -2988,6 +3144,7 @@ impl Run {
             goal: goal && compares_quotes,
             gate_failures: Vec::new(),
             gate_stopped: false,
+            limits: (!limits.is_standard()).then_some(limits),
         })
     }
 
@@ -3314,7 +3471,8 @@ impl Run {
                         .map(drop);
                 }
             }
-            if checkpoint.rounds >= MAX_ROUNDS {
+            let limits = checkpoint.limits();
+            if checkpoint.rounds >= limits.max_rounds {
                 break;
             }
             let references = references.map(|evidence| evidence.markdown);
@@ -3338,7 +3496,7 @@ impl Run {
                     .as_ref()
                     .is_some_and(consultation::Grant::focused);
             ensure!(
-                !awaiting || checkpoint.rounds + 1 < MAX_ROUNDS,
+                !awaiting || checkpoint.rounds + 1 < limits.max_rounds,
                 "本次任务没有足够的剩余轮数完成协作和核对"
             );
             checkpoint.rounds += 1;
@@ -3347,11 +3505,14 @@ impl Run {
                 .workflow
                 .as_ref()
                 .is_some_and(|workflow| workflow.compact_attachment_reads)
-                && checkpoint.rounds < MAX_ROUNDS
-                && checkpoint.tools < MAX_TOOLS
-                && checkpoint.tool_bytes <= MAX_TOOL_TEXT - ATTACHMENT_PAGE_BYTES
+                && checkpoint.rounds < limits.max_rounds
+                && checkpoint.tools < limits.max_tools
+                && checkpoint.tool_bytes <= limits.max_tool_text.saturating_sub(ATTACHMENT_PAGE_BYTES)
             {
                 history::compact_attachment_reads(&mut messages);
+            }
+            if limits.profile == HarnessProfile::Coding {
+                history::compact_long_trajectory(&mut messages, limits.max_history_context);
             }
             if retrieval && references.is_none() {
                 retrieval::present_passages(&mut messages);
@@ -3469,7 +3630,7 @@ impl Run {
                     .check_recalled_sources(&checkpoint)
                     .map_err(|err| format!("{err:#}"));
                 let reservation = (allowed.is_ok()
-                    && checkpoint.route_attempts < MAX_ROUTE_ATTEMPTS)
+                    && checkpoint.route_attempts < limits.max_route_attempts)
                     .then(|| {
                         checkpoint.route_attempts += 1;
                         checkpoint.pending = Some(PendingStep::Model {
@@ -3554,8 +3715,8 @@ impl Run {
                     {
                         if let Some((arguments, text)) =
                             retrieval::recover_named_wiki(&checkpoint, &self.prompt)?
-                            && checkpoint.tools < MAX_TOOLS
-                            && checkpoint.tool_bytes + text.len() <= MAX_TOOL_TEXT
+                            && checkpoint.tools < limits.max_tools
+                            && checkpoint.tool_bytes + text.len() <= limits.max_tool_text
                         {
                             checkpoint.tools += 1;
                             checkpoint.tool_bytes += text.len();
@@ -3627,7 +3788,8 @@ impl Run {
             let mut gate_failure = None;
             let mut consultation = if !planning
                 && completion.calls.len() == 1
-                && commit.checkpoint.tool_bytes <= MAX_TOOL_TEXT - consultation::MAX_REPLY - 256
+                && commit.checkpoint.tool_bytes
+                    <= limits.max_tool_text.saturating_sub(consultation::MAX_REPLY + 256)
                 && commit
                     .checkpoint
                     .consultation
@@ -3655,7 +3817,8 @@ impl Run {
                     return reporter.commit(commit).await.map(drop);
                 }
                 ensure!(
-                    commit.checkpoint.tool_bytes <= MAX_TOOL_TEXT - consultation::MAX_REPLY - 256,
+                    commit.checkpoint.tool_bytes
+                        <= limits.max_tool_text.saturating_sub(consultation::MAX_REPLY + 256),
                     "本次任务的工具文本预算不足，无法调用协作模型"
                 );
                 commit.checkpoint.consultation.as_mut().unwrap().focus();
@@ -3694,9 +3857,9 @@ impl Run {
                 if !compares_quotes {
                     if needs_artifact {
                         if commit.checkpoint.artifact_reminded
-                            || commit.checkpoint.rounds >= MAX_ROUNDS
-                            || commit.checkpoint.route_attempts >= MAX_ROUTE_ATTEMPTS
-                            || commit.checkpoint.tools >= MAX_TOOLS
+                            || commit.checkpoint.rounds >= limits.max_rounds
+                            || commit.checkpoint.route_attempts >= limits.max_route_attempts
+                            || commit.checkpoint.tools >= limits.max_tools
                         {
                             let reason = if checked_analysis {
                                 "本次任务未保存分析产物。请提交带原文依据的分析或待确认问题。"
@@ -3841,7 +4004,10 @@ impl Run {
                 }
             } else {
                 commit.checkpoint.tools += completion.calls.len();
-                ensure!(commit.checkpoint.tools <= MAX_TOOLS, "已达到工具调用上限");
+                ensure!(
+                    commit.checkpoint.tools <= limits.max_tools,
+                    "已达到工具调用上限"
+                );
                 if let Some(input) = &consultation {
                     commit
                         .checkpoint
@@ -3975,6 +4141,12 @@ impl Run {
                     });
                     return reporter.commit(commit).await.map(drop);
                 }
+                let mut prefetched = if !planning && completion.calls.len() > 1 {
+                    self.prefetch_readonly_tools(&completion.calls, reporter)
+                        .await
+                } else {
+                    BTreeMap::new()
+                };
                 let mut images = Vec::new();
                 for call in completion.calls.values() {
                     wall_budget(commit.checkpoint.deadline_ms)?;
@@ -4044,6 +4216,7 @@ impl Run {
                                 mcp.as_mut(),
                                 acceptance.as_ref(),
                                 skill_operations.get_mut(&call.name),
+                                prefetched.remove(&call.id),
                             )
                             .await
                         }
@@ -4602,7 +4775,10 @@ impl Run {
         reporter: &Reporter<impl Fn()>,
     ) -> Result<()> {
         self.check_recalled_sources(checkpoint)?;
-        ensure!(checkpoint.tools < MAX_TOOLS, "已达到工具调用上限");
+        ensure!(
+            checkpoint.tools < checkpoint.limits().max_tools,
+            "已达到工具调用上限"
+        );
         let input = evidence.consultation(&self.prompt)?;
         let grant = checkpoint
             .consultation
@@ -4699,6 +4875,142 @@ impl Run {
             .context("请添加一份保留预览原件的 PDF 附件")
     }
 
+    async fn prefetch_readonly_tools(
+        &self,
+        calls: &BTreeMap<usize, Call>,
+        reporter: &Reporter<impl Fn()>,
+    ) -> BTreeMap<String, Result<(String, Option<ToolPreview>)>> {
+        let retrieval = self.workflow.as_ref().is_some_and(Workflow::retrieval_only);
+        let futures = calls.values().filter_map(|call| {
+            let eligible = matches!(
+                call.name.as_str(),
+                RECALL_MEMORY | conversation_search::NAME | local_search::NAME | table_analysis::NAME
+            );
+            if !eligible || (retrieval && !Self::retrieval_tool(&call.name)) {
+                return None;
+            }
+            let id = call.id.clone();
+            let name = call.name.clone();
+            let arguments = call.arguments.clone();
+            Some(async move {
+                let outcome = async {
+                    let args: Value =
+                        serde_json::from_str(&arguments).context("工具参数需要是 JSON")?;
+                    match name.as_str() {
+                        RECALL_MEMORY => {
+                            let workflow =
+                                self.memory_scope().context("当前工作流未启用记忆")?.to_owned();
+                            let path = self.history_path.clone().context("找不到本地记忆")?;
+                            let query = crate::store::memory::Query::parse(args)?;
+                            let semantic = self
+                                .workflow
+                                .as_ref()
+                                .and_then(|workflow| workflow.semantic_memory.as_ref());
+                            let recalled = crate::store::memory::recall(
+                                path,
+                                workflow,
+                                query,
+                                semantic.map(AsRef::as_ref),
+                            )
+                            .await?;
+                            let hits: Vec<_> = recalled
+                                .hits
+                                .iter()
+                                .map(|note| {
+                                    json!({
+                                        "text": note.text,
+                                        "source_task": note.title,
+                                        "line": note.line,
+                                        "citation": note.reference.uri(),
+                                    })
+                                })
+                                .collect();
+                            let preview = Some(ToolPreview::MemoryHits(
+                                recalled.hits.iter().map(|note| note.reference).collect(),
+                            ));
+                            let body = if recalled.unavailable {
+                                json!({"hits": hits, "semantic_unavailable": true}).to_string()
+                            } else if recalled.indexing {
+                                json!({"hits": hits, "semantic_indexing": true}).to_string()
+                            } else {
+                                json!({"hits": hits}).to_string()
+                            };
+                            Ok((body, preview))
+                        }
+                        conversation_search::NAME
+                            if self
+                                .workflow
+                                .as_ref()
+                                .is_some_and(|workflow| workflow.conversation_search) =>
+                        {
+                            let record = reporter.record().context("找不到当前运行")?;
+                            let path = self.history_path.clone().context("找不到本地会话记录")?;
+                            let (result, hits) =
+                                conversation_search::search(path, record, args).await?;
+                            Ok((result, Some(ToolPreview::ConversationHits(hits))))
+                        }
+                        local_search::NAME => {
+                            ensure!(
+                                self.workflow
+                                    .as_ref()
+                                    .is_some_and(|workflow| workflow.kind == WorkflowKind::LocalSearch),
+                                "当前工作流未注册此工具"
+                            );
+                            let query = library_semantic::Query::parse(args)?;
+                            let path = self.history_path.clone().context("找不到本地资料库")?;
+                            let backend = self
+                                .workflow
+                                .as_ref()
+                                .and_then(|workflow| workflow.library_semantic.clone());
+                            let results = library_semantic::search(path, query, backend).await?;
+                            let values: Vec<_> = results
+                                .hits
+                                .iter()
+                                .map(local_search::Hit::tool_value)
+                                .collect();
+                            let preview = Some(ToolPreview::LibraryHits(results.hits));
+                            let mut response =
+                                json!({"hits": values, "truncated": results.truncated});
+                            if let Some(status) = results.semantic {
+                                response["semantic"] = json!(status);
+                            }
+                            Ok((response.to_string(), preview))
+                        }
+                        table_analysis::NAME => {
+                            ensure!(
+                                self.workflow.as_ref().is_some_and(|workflow| matches!(
+                                    workflow.kind,
+                                    WorkflowKind::TableAnalysis | WorkflowKind::Workbook
+                                )),
+                                "当前工作流未注册此工具"
+                            );
+                            let attachments = self.attachments.clone();
+                            let text = tokio::task::spawn_blocking(move || {
+                                let sources: Vec<_> = attachments
+                                    .iter()
+                                    .map(|file| {
+                                        Some(table_analysis::Source {
+                                            name: &file.name,
+                                            text: file.text()?,
+                                            format: file.table_format()?,
+                                        })
+                                    })
+                                    .collect();
+                                table_analysis::execute(args, &sources)
+                            })
+                            .await??;
+                            Ok((text, None))
+                        }
+                        _ => bail!("未注册的工具"),
+                    }
+                }
+                .await;
+                (id, outcome)
+            })
+        });
+        join_all(futures).await.into_iter().collect()
+    }
+
     async fn run_tool(
         &self,
         call: &Call,
@@ -4708,6 +5020,7 @@ impl Run {
         mcp: Option<&mut plugins::McpSession>,
         acceptance: Option<&web_query::WebAcceptance<'_>>,
         skill_operation: Option<&mut BoundSkillOperation<'_>>,
+        prefetched: Option<Result<(String, Option<ToolPreview>)>>,
     ) -> Result<(String, Option<usize>)> {
         let mut title = match call.name.as_str() {
             "read_attachment" => "读取附件",
@@ -4749,9 +5062,14 @@ impl Run {
         let result = async {
             let retrieval = self.workflow.as_ref().is_some_and(Workflow::retrieval_only);
             ensure!(!retrieval || Self::retrieval_tool(&call.name), "仅检索任务未授权此工具");
+            let result = if let Some(prefetched) = prefetched {
+                let (text, prefetched_preview) = prefetched?;
+                preview = prefetched_preview;
+                text
+            } else {
             let args: Value =
                 serde_json::from_str(&call.arguments).context("工具参数需要是 JSON")?;
-            let result = match call.name.as_str() {
+            match call.name.as_str() {
                 ASK_USER if self.asks_user() => {
                     Ask::parse(&call.arguments, self.uses_structured_form())?;
                     bail!("请单独调用澄清工具");
@@ -4790,7 +5108,8 @@ impl Run {
                     let label = if file.name.starts_with("references/") { "读取技能参考" } else { "读取项目资料" };
                     title = format!("{label} {}", file.name);
                     let source = self.attachments.len() + read.index;
-                    let budget = MAX_TOOL_TEXT.saturating_sub(commit.checkpoint.tool_bytes + 256);
+                    let max_tool_text = commit.checkpoint.limits().max_tool_text;
+                    let budget = max_tool_text.saturating_sub(commit.checkpoint.tool_bytes + 256);
                     let content = attachment_page(&file.text, read.offset.unwrap_or_default()..file.text.len(),
                         read.find.as_deref(), budget, true, None)?;
                     format!("核对来源 source={source}，引用格式 mocon-context:{}/{}/正文行号\n\n{content}", read.index, file.sha256)
@@ -4888,7 +5207,12 @@ impl Run {
                                 text,
                                 start..end,
                                 needle,
-                                MAX_TOOL_TEXT.saturating_sub(commit.checkpoint.tool_bytes).min(max_bytes),
+                                commit
+                                    .checkpoint
+                                    .limits()
+                                    .max_tool_text
+                                    .saturating_sub(commit.checkpoint.tool_bytes)
+                                    .min(max_bytes),
                                 has_line_range || line_numbers || self.compares_quotes() || file.document_format()
                                     .is_some_and(DocumentFormat::has_source_locations),
                                 bounded.then_some(index),
@@ -4959,7 +5283,7 @@ impl Run {
                             format!("文件 {name} 已保存相同内容。")
                         } else {
                             ensure!(*artifact_count < MAX_ARTIFACTS, "已达到产物数量上限");
-                            ensure!(commit.checkpoint.tool_bytes + detail.len() <= MAX_TOOL_TEXT, "本轮工具文本已达到上限");
+                            ensure!(commit.checkpoint.tool_bytes + detail.len() <= commit.checkpoint.limits().max_tool_text, "本轮工具文本已达到上限");
                             title = "填写 PDF 表单".into();
                             let bytes = tokio::task::spawn_blocking(move || backend.process(&document, &request, timeout)).await??;
                             commit.artifacts.push(Artifact::from_pdf(name.into(), content, bytes)?);
@@ -4989,7 +5313,7 @@ impl Run {
                         format!("文件 {} 已保存相同内容。", request.name)
                     } else {
                         ensure!(*artifact_count < MAX_ARTIFACTS, "已达到产物数量上限");
-                        ensure!(commit.checkpoint.tool_bytes + detail.len() <= MAX_TOOL_TEXT, "本轮工具文本已达到上限");
+                        ensure!(commit.checkpoint.tool_bytes + detail.len() <= commit.checkpoint.limits().max_tool_text, "本轮工具文本已达到上限");
                         let (html, summary) = request.prepare(&self.attachments)?;
                         let bytes = renderer.print_pdf(&html, MAX_DOCUMENT_PREVIEW as usize, wall_budget(commit.checkpoint.deadline_ms)?).await?;
                         commit.artifacts.push(Artifact::from_pdf(request.name, summary, bytes)?);
@@ -5012,7 +5336,7 @@ impl Run {
                         format!("文件 {name} 已保存相同内容。")
                     } else {
                         ensure!(*artifact_count < MAX_ARTIFACTS, "已达到产物数量上限");
-                        ensure!(commit.checkpoint.tool_bytes + detail.len() <= MAX_TOOL_TEXT, "本轮工具文本已达到上限");
+                        ensure!(commit.checkpoint.tool_bytes + detail.len() <= commit.checkpoint.limits().max_tool_text, "本轮工具文本已达到上限");
                         let content = format!("MP4 · {} × {} · {:.2} 秒", timeline.width, timeline.height, f64::from(timeline.duration_ms) / 1000.0);
                         let bytes = renderer.render(timeline, self.attachments.clone(), wall_budget(commit.checkpoint.deadline_ms)?, false).await?;
                         use sha2::{Digest, Sha256};
@@ -5034,7 +5358,7 @@ impl Run {
                     ensure!(self.workflow.as_ref().is_some_and(|workflow| workflow.kind == WorkflowKind::InteractiveTable),
                         "当前工作流未启用交互式表格");
                     let receipt = "本轮交互式表格已保存，可在预览中筛选和排序。";
-                    ensure!(commit.checkpoint.tool_bytes + receipt.len() <= MAX_TOOL_TEXT, "本轮工具文本已达到上限");
+                    ensure!(commit.checkpoint.tool_bytes + receipt.len() <= commit.checkpoint.limits().max_tool_text, "本轮工具文本已达到上限");
                     if *artifact_count == 0 {
                         let artifact = interactive_table::Table::artifact(args)?;
                         preview = Some(ToolPreview::Artifact(*artifact_count));
@@ -5152,7 +5476,8 @@ impl Run {
                         ensure!(*artifact_count < MAX_ARTIFACTS, "已达到产物数量上限");
                         title = format!("生成 {}", artifact.name);
                         ensure!(
-                            commit.checkpoint.tool_bytes + detail.len() <= MAX_TOOL_TEXT,
+                            commit.checkpoint.tool_bytes + detail.len()
+                                <= commit.checkpoint.limits().max_tool_text,
                             "本轮工具文本已达到上限"
                         );
                         let mut verification = None;
@@ -5179,7 +5504,7 @@ impl Run {
                             if let Some(report) = report {
                                 title = format!("隔离项目测试 {}", artifact.name);
                                 if !report.passed {
-                                    let feedback = report.text[..text_boundary(&report.text, 2048)].to_owned();
+                                    let feedback = truncate_head_tail(&report.text, 4096);
                                     commit.activities.push(reporter.event(ActivityKind::Tool {
                                         title: "隔离项目测试失败".into(),
                                         ok: false,
@@ -5242,7 +5567,8 @@ impl Run {
                             title = format!("剧本格式通过 {scenes} 场");
                         }
                         ensure!(
-                            commit.checkpoint.tool_bytes + detail.len() <= MAX_TOOL_TEXT,
+                            commit.checkpoint.tool_bytes + detail.len()
+                                <= commit.checkpoint.limits().max_tool_text,
                             "本轮工具文本已达到上限"
                         );
                         commit.artifacts.push(artifact);
@@ -5394,7 +5720,7 @@ impl Run {
                         }
                     }
                     let content = serde_json::to_string(&json!({"results": hits}))?;
-                    ensure!(commit.checkpoint.tool_bytes.saturating_add(content.len()) <= MAX_TOOL_TEXT, "Wiki 原文超过本轮工具文本预算");
+                    ensure!(commit.checkpoint.tool_bytes.saturating_add(content.len()) <= commit.checkpoint.limits().max_tool_text, "Wiki 原文超过本轮工具文本预算");
                     commit.checkpoint.wiki_sources.extend(new);
                     content
                 }
@@ -5506,7 +5832,7 @@ impl Run {
                             };
                             (verified, artifact)
                         };
-                        ensure!(commit.checkpoint.tool_bytes + verified.len() <= MAX_TOOL_TEXT, "本轮工具文本已达到上限");
+                        ensure!(commit.checkpoint.tool_bytes + verified.len() <= commit.checkpoint.limits().max_tool_text, "本轮工具文本已达到上限");
                         title = action.into();
                         preview = Some(ToolPreview::Artifact(*artifact_count));
                         commit.artifacts.push(artifact);
@@ -5558,7 +5884,11 @@ impl Run {
                         "请先检索这个资料来源"
                     );
                     let path = self.history_path.clone().context("找不到本地资料库")?;
-                    let budget = MAX_TOOL_TEXT.saturating_sub(commit.checkpoint.tool_bytes);
+                    let budget = commit
+                        .checkpoint
+                        .limits()
+                        .max_tool_text
+                        .saturating_sub(commit.checkpoint.tool_bytes);
                     tokio::task::spawn_blocking(move || {
                         let text = History::open_read_only(&path)?.library_text(reference)?;
                         let offset = match query.offset {
@@ -5626,21 +5956,32 @@ impl Run {
                             .await?
                     }
                 }
+            }
             };
+            let max_tool_text = commit.checkpoint.limits().max_tool_text;
             let result = if self
                 .workflow
                 .as_ref()
                 .is_some_and(|workflow| workflow.prompt_guard)
             {
                 let marked = plugins::prompt_guard::annotate(&call.name, &result);
-                (marked.len() <= MAX_TOOL_TEXT.saturating_sub(commit.checkpoint.tool_bytes))
+                (marked.len() <= max_tool_text.saturating_sub(commit.checkpoint.tool_bytes))
                     .then_some(marked.into_owned())
                     .unwrap_or(result)
             } else {
                 result
             };
+            let remaining_tool_bytes = max_tool_text.saturating_sub(commit.checkpoint.tool_bytes);
+            let result = if result.len() > remaining_tool_bytes
+                && commit.checkpoint.limits().profile == HarnessProfile::Coding
+                && remaining_tool_bytes >= 512
+            {
+                truncate_head_tail(&result, remaining_tool_bytes)
+            } else {
+                result
+            };
             ensure!(
-                commit.checkpoint.tool_bytes + result.len() <= MAX_TOOL_TEXT,
+                commit.checkpoint.tool_bytes + result.len() <= max_tool_text,
                 "本轮工具文本已达到上限"
             );
             commit.checkpoint.tool_bytes += result.len();
@@ -5691,6 +6032,55 @@ pub(crate) fn text_boundary(text: &str, offset: usize) -> usize {
         offset -= 1;
     }
     offset
+}
+
+/// Truncates long tool or test output while keeping both the opening context (30%)
+/// and the trailing failure/summary lines (70%), aligned to UTF-8 and line boundaries.
+pub(crate) fn truncate_head_tail(text: &str, max_bytes: usize) -> String {
+    if text.len() <= max_bytes {
+        return text.to_owned();
+    }
+    if max_bytes <= 128 {
+        return text[..text_boundary(text, max_bytes)].to_owned();
+    }
+    let marker_reserve = 96;
+    let usable = max_bytes.saturating_sub(marker_reserve);
+    let head_budget = usable * 3 / 10;
+    let tail_budget = usable.saturating_sub(head_budget);
+
+    let mut head_end = text_boundary(text, head_budget);
+    if let Some(newline) = text[..head_end].rfind('\n')
+        && newline >= head_budget / 2
+    {
+        head_end = newline;
+    }
+
+    let mut tail_start = text.len().saturating_sub(tail_budget);
+    while tail_start < text.len() && !text.is_char_boundary(tail_start) {
+        tail_start += 1;
+    }
+    if let Some(newline) = text[tail_start..].find('\n')
+        && newline <= tail_budget / 2
+    {
+        tail_start += newline + 1;
+    }
+
+    if head_end >= tail_start {
+        return text[..text_boundary(text, max_bytes)].to_owned();
+    }
+
+    let omitted = tail_start - head_end;
+    let marker = format!("\n\n[... 已省略 {omitted} 字节中间输出，保留首尾关键信息 ...]\n\n");
+    let total = head_end + marker.len() + (text.len() - tail_start);
+    if total > max_bytes {
+        let excess = total - max_bytes;
+        head_end = text_boundary(text, head_end.saturating_sub(excess));
+    }
+    let mut out = String::with_capacity(max_bytes);
+    out.push_str(&text[..head_end]);
+    out.push_str(&marker);
+    out.push_str(&text[tail_start..]);
+    out
 }
 
 fn attachment_page(
@@ -8213,5 +8603,59 @@ mod tests {
         }
         sse.push_str("data: [DONE]\n\n");
         ([("content-type", "text/event-stream")], sse)
+    }
+
+    #[test]
+    fn run_limits_coding_profile_expands_harness_budgets() {
+        assert_eq!(RunLimits::STANDARD.max_rounds, MAX_ROUNDS);
+        assert_eq!(RunLimits::STANDARD.max_tools, MAX_TOOLS);
+        assert!(RunLimits::STANDARD.is_standard());
+        assert!(!RunLimits::CODING.is_standard());
+        assert!(RunLimits::CODING.max_rounds > RunLimits::STANDARD.max_rounds);
+        assert!(RunLimits::CODING.max_tools > RunLimits::STANDARD.max_tools);
+        assert!(RunLimits::CODING.max_tool_text > RunLimits::STANDARD.max_tool_text);
+        assert!(RunLimits::CODING.run_timeout() > RunLimits::STANDARD.run_timeout());
+    }
+
+    #[test]
+    fn truncate_head_tail_preserves_header_and_failure_tail() {
+        let mut log = String::from("HEADER: cargo test --workspace\n");
+        for i in 0..200 {
+            log.push_str(&format!("compiling crate-{i} 中间日志输出...\n"));
+        }
+        log.push_str("thread 'tests::critical_case' panicked at src/lib.rs:42: assertion failed\n");
+
+        let truncated = truncate_head_tail(&log, 512);
+        assert!(truncated.len() <= 512);
+        assert!(truncated.starts_with("HEADER: cargo test --workspace"));
+        assert!(truncated.contains("已省略"));
+        assert!(truncated.contains("assertion failed"));
+        assert_eq!(truncate_head_tail("短文本", 512), "短文本");
+    }
+
+    #[test]
+    fn compact_long_trajectory_shrinks_old_tool_outputs_and_keeps_recent_batches() {
+        let old_output = format!("OLD_HEADER\n{}\nOLD_TAIL_ERROR", "x".repeat(4096));
+        let recent_output = format!("RECENT_HEADER\n{}\nRECENT_TAIL", "y".repeat(4096));
+        let mut messages = vec![
+            json!({"role": "system", "content": "sys"}),
+            json!({"role": "user", "content": "fix bug"}),
+            json!({"role": "assistant", "content": "", "tool_calls": [{"id": "c1", "function": {"name": "search"}}]}),
+            json!({"role": "tool", "tool_call_id": "c1", "content": old_output}),
+            json!({"role": "assistant", "content": "", "tool_calls": [{"id": "c2", "function": {"name": "read"}}]}),
+            json!({"role": "tool", "tool_call_id": "c2", "content": recent_output.clone()}),
+            json!({"role": "assistant", "content": "", "tool_calls": [{"id": "c3", "function": {"name": "test"}}]}),
+            json!({"role": "tool", "tool_call_id": "c3", "content": "ok"}),
+        ];
+
+        history::compact_long_trajectory(&mut messages, 1024);
+
+        let compacted_old = messages[3]["content"].as_str().unwrap();
+        assert!(compacted_old.len() <= 1024);
+        assert!(compacted_old.contains("OLD_HEADER"));
+        assert!(compacted_old.contains("OLD_TAIL_ERROR"));
+        // The two most recent assistant tool batches remain intact.
+        assert_eq!(messages[5]["content"].as_str().unwrap(), recent_output);
+        assert_eq!(messages[7]["content"].as_str().unwrap(), "ok");
     }
 }

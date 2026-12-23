@@ -1,5 +1,5 @@
 use super::{
-    ActivityKind, Checkpoint, Commit, History, MAX_ROUTE_ATTEMPTS, PendingStep, Reporter, Run,
+    ActivityKind, Checkpoint, Commit, History, PendingStep, Reporter, Run,
     ToolPreview, complete,
 };
 use anyhow::{Context, Result, ensure};
@@ -122,7 +122,9 @@ impl Run {
         let result = self
             .gateway
             .request_chat(request, false, None, |_| {
-                let reservation = (!reserved && checkpoint.route_attempts < MAX_ROUTE_ATTEMPTS - 1)
+                let reservation = (!reserved
+                    && checkpoint.route_attempts
+                        < checkpoint.limits().max_route_attempts.saturating_sub(1))
                     .then(|| {
                         reserved = true;
                         checkpoint.route_attempts += 1;

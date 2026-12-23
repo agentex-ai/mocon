@@ -145,6 +145,7 @@ pub struct TokenUsage {
     pub prompt_tokens: Option<u64>,
     pub completion_tokens: Option<u64>,
     pub total_tokens: Option<u64>,
+    pub cached_tokens: Option<u64>,
 }
 
 impl TokenUsage {
@@ -157,6 +158,11 @@ impl TokenUsage {
                 .as_u64()
                 .or_else(|| value["output_tokens"].as_u64()),
             total_tokens: value["total_tokens"].as_u64(),
+            cached_tokens: value["prompt_tokens_details"]["cached_tokens"]
+                .as_u64()
+                .or_else(|| value["input_tokens_details"]["cached_tokens"].as_u64())
+                .or_else(|| value["cache_read_input_tokens"].as_u64())
+                .or_else(|| value["prompt_cache_hit_tokens"].as_u64()),
         }
     }
 
@@ -165,6 +171,7 @@ impl TokenUsage {
         self.prompt_tokens = incoming.prompt_tokens.or(self.prompt_tokens);
         self.completion_tokens = incoming.completion_tokens.or(self.completion_tokens);
         self.total_tokens = incoming.total_tokens.or(self.total_tokens);
+        self.cached_tokens = incoming.cached_tokens.or(self.cached_tokens);
     }
 }
 

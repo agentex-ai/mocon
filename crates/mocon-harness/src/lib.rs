@@ -8,6 +8,7 @@
 //!    awaiting approval, clarification, or mobile camera/audio capture)
 
 pub mod bridges;
+pub mod coding;
 pub mod mcp_stdio;
 pub mod wasm_sandbox;
 

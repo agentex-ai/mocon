@@ -38,6 +38,7 @@ local-search = { path = "../../plugins/local-search" }
 media-transcription = { path = "../../plugins/media-transcription" }
 mocon-agent-wiring = { path = "../mocon-agent-wiring" }
 mocon-daemon = { path = "../mocon-daemon" }
+mocon-harness = { path = "../mocon-harness" }
 mocon-plugin-market = { path = "../mocon-plugin-market" }
 mocon-store = { path = "../mocon-store" }
 model-gateway = { path = "../model-gateway", default-features = false }

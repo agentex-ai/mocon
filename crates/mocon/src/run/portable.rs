@@ -718,10 +718,12 @@ impl Progress {
                                 | super::PendingStep::GenerationTask { .. }
                         )
                     )
-                    && (before.rounds..=MAX_ROUNDS).contains(&after.rounds)
-                    && (before.route_attempts..=MAX_ROUTE_ATTEMPTS).contains(&after.route_attempts)
-                    && (before.tools..=MAX_TOOLS).contains(&after.tools)
-                    && (before.tool_bytes..=MAX_TOOL_TEXT).contains(&after.tool_bytes),
+                    && (before.rounds..=before.limits().max_rounds).contains(&after.rounds)
+                    && (before.route_attempts..=before.limits().max_route_attempts)
+                        .contains(&after.route_attempts)
+                    && (before.tools..=before.limits().max_tools).contains(&after.tools)
+                    && (before.tool_bytes..=before.limits().max_tool_text)
+                        .contains(&after.tool_bytes),
                 "目标设备提交的检查点与现有运行不一致"
             );
         }

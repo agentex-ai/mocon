@@ -128,7 +128,14 @@ fn sandbox(settings: Settings, input: &Path, empty: &File) -> Result<Report> {
         binary.starts_with('/') && !binary.chars().any(char::is_control),
         "请使用 Linux bubblewrap 的绝对路径"
     );
-    let deadline = Instant::now() + Duration::from_secs(45);
+    let (timeout_secs, max_log) =
+        if crate::run::HarnessProfile::from_env() == crate::run::HarnessProfile::Coding {
+            (120u64, 64 * 1024)
+        } else {
+            (30u64, MAX_LOG)
+        };
+    let timeout_arg = timeout_secs.to_string();
+    let deadline = Instant::now() + Duration::from_secs(timeout_secs + 15);
     let (mut command, source) = if cfg!(windows) {
         let distro = wsl_distribution
             .as_deref()
@@ -170,7 +177,7 @@ fn sandbox(settings: Settings, input: &Path, empty: &File) -> Result<Report> {
     command.args([
         "-k",
         "2",
-        "30",
+        &timeout_arg,
         binary,
         "--unshare-all",
         "--unshare-user",
@@ -227,7 +234,7 @@ fn sandbox(settings: Settings, input: &Path, empty: &File) -> Result<Report> {
             "mocon-test",
         ])
         .args(&argv);
-    let output = process::read(&mut command, empty, "隔离项目测试", deadline, MAX_LOG)?;
+    let output = process::read(&mut command, empty, "隔离项目测试", deadline, max_log)?;
     let passed = output.status.success();
     let text = String::from_utf8_lossy(&output.bytes);
     let details = if output.stderr.is_empty() {
