@@ -5,15 +5,40 @@ edition.workspace = true
 rust-version.workspace = true
 license.workspace = true
 
+[features]
+default = ["runtime", "wasm"]
+runtime = [
+    "dep:mocon-fabric",
+    "dep:mocon-kernel",
+    "dep:mocon-protocol",
+    "dep:mocon-sdk",
+]
+wasm = ["runtime", "dep:wasmi", "dep:wat"]
+cli = [
+    "dep:futures-util",
+    "dep:model-gateway",
+    "dep:reqwest",
+    "tokio/macros",
+    "tokio/rt-multi-thread",
+]
+
+[[bin]]
+name = "mocon-harness"
+path = "src/bin/mocon-harness.rs"
+required-features = ["cli"]
+
 [dependencies]
 anyhow.workspace = true
-mocon-fabric = { path = "../mocon-fabric" }
-mocon-kernel = { path = "../mocon-kernel" }
-mocon-protocol = { path = "../mocon-protocol" }
-mocon-sdk = { path = "../mocon-sdk" }
+futures-util = { version = "0.3", default-features = false, features = ["std"], optional = true }
+mocon-fabric = { path = "../mocon-fabric", optional = true }
+mocon-kernel = { path = "../mocon-kernel", optional = true }
+mocon-protocol = { path = "../mocon-protocol", optional = true }
+mocon-sdk = { path = "../mocon-sdk", optional = true }
+model-gateway = { path = "../model-gateway", default-features = false, optional = true }
+reqwest = { version = "0.12", default-features = false, features = ["http2", "json", "rustls-tls-native-roots", "rustls-tls-webpki-roots"], optional = true }
 serde.workspace = true
 serde_json.workspace = true
 sha2 = "0.10"
 tokio = { workspace = true, features = ["io-util", "process", "sync", "time"] }
-wasmi = { version = "0.46", default-features = false, features = ["std"] }
-wat = "1"
+wasmi = { version = "0.46", default-features = false, features = ["std"], optional = true }
+wat = { version = "1", optional = true }

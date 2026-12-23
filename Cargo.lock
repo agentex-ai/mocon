@@ -3686,10 +3686,13 @@ name = "mocon-harness"
 version = "0.1.0"
 dependencies = [
  "anyhow",
+ "futures-util",
  "mocon-fabric",
  "mocon-kernel",
  "mocon-protocol",
  "mocon-sdk",
+ "model-gateway",
+ "reqwest",
  "serde",
  "serde_json",
  "sha2 0.10.9",

@@ -39,13 +39,13 @@ jobs:
       - name: Cache Cargo artifacts
         uses: Swatinem/rust-cache@v2
 
-      - name: Build headless mocon binary
-        run: cargo build --locked --release --no-default-features -p mocon
+      - name: Build lightweight headless mocon-harness binary
+        run: cargo build --locked --profile dist --no-default-features --features cli -p mocon-harness --bin mocon-harness
 
       - name: Package binary and SHA-256 checksum
         run: |
           mkdir -p dist
-          cp target/release/mocon "dist/${{ matrix.asset }}"
+          cp target/dist/mocon-harness "dist/${{ matrix.asset }}"
           chmod +x "dist/${{ matrix.asset }}"
           (cd dist && sha256sum "${{ matrix.asset }}" > "${{ matrix.asset }}.sha256")
           ls -lh dist/

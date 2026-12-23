@@ -7,11 +7,18 @@
 //! 3. Cross-layer Lease-Detached `HITL` (`WaitingHuman` checkpoint state releasing `epoch` lease while
 //!    awaiting approval, clarification, or mobile camera/audio capture)
 
+#[cfg(feature = "runtime")]
 pub mod bridges;
+#[cfg(feature = "cli")]
+pub mod cli;
 pub mod coding;
+#[cfg(feature = "runtime")]
 pub mod mcp_stdio;
+#[cfg(feature = "wasm")]
 pub mod wasm_sandbox;
 
+#[cfg(feature = "runtime")]
+mod runtime_core {
 use anyhow::{Result, bail, ensure};
 use mocon_fabric::PairedDevice;
 use serde::{Deserialize, Serialize};
@@ -22,9 +29,10 @@ use std::{
     sync::Arc,
 };
 
-pub use bridges::{DshHookBridgePlugin, DshPreToolRule, McpSingleStringBridge};
-pub use mcp_stdio::McpStdioHost;
-pub use wasm_sandbox::{
+pub use crate::bridges::{DshHookBridgePlugin, DshPreToolRule, McpSingleStringBridge};
+pub use crate::mcp_stdio::McpStdioHost;
+#[cfg(feature = "wasm")]
+pub use crate::wasm_sandbox::{
     InMemoryWasmKvBackend, WasmExecutionReceipt, WasmHookInterceptorPlugin, WasmKvBackend,
     WasmOutcomeVerifierPlugin, WasmProtocolTranslatorPlugin, WasmSandboxLimits, WasmTextToolPlugin,
     compile_wasm_or_wat, execute_wasm_entrypoint_with_kv, execute_wasm_text_tool,
@@ -1149,6 +1157,7 @@ mod tests {
         Ok(())
     }
 
+    #[cfg(feature = "wasm")]
     #[test]
     fn wasm_text_tool_executes_inside_fuel_bounded_sandbox() -> Result<()> {
         let wasm = wat::parse_str(
@@ -1237,3 +1246,7 @@ mod tests {
         Ok(())
     }
 }
+} // mod runtime_core
+
+#[cfg(feature = "runtime")]
+pub use runtime_core::*;
