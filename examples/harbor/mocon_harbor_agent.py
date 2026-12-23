@@ -92,6 +92,7 @@ class MoconHarborAgent(BaseAgent):
         reasoning_effort: str | None = None,
         no_critic: bool = False,
         tier: str | None = None,
+        advisor_cmd: str | None = None,
         advisor_url: str | None = None,
         verify_cmd: str | None = None,
         max_rounds: int = 96,
@@ -107,6 +108,7 @@ class MoconHarborAgent(BaseAgent):
         self.reasoning_effort = reasoning_effort
         self.no_critic = str(no_critic).lower() in {"1", "true", "yes"} if isinstance(no_critic, str) else bool(no_critic)
         self.tier = tier
+        self.advisor_cmd = advisor_cmd
         self.advisor_url = advisor_url
         self.verify_cmd = verify_cmd
         self.max_rounds = int(max_rounds)
@@ -185,6 +187,8 @@ class MoconHarborAgent(BaseAgent):
             cmd_parts.extend(["--api-key-env", shlex.quote(api_key_env)])
         if self.tier:
             cmd_parts.extend(["--tier", shlex.quote(self.tier)])
+        if self.advisor_cmd:
+            cmd_parts.extend(["--advisor-cmd", shlex.quote(self.advisor_cmd)])
         if self.advisor_url:
             cmd_parts.extend(["--advisor-url", shlex.quote(self.advisor_url)])
         if self.verify_cmd:

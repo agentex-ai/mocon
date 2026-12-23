@@ -436,4 +436,93 @@ mod tests {
         assert_eq!(report.critic_verdict.as_deref(), Some("pass"));
         assert_eq!(report.critic_revisions, 0);
     }
+
+    #[tokio::test]
+    async fn stdio_sidecar_catches_premature_stop_and_bypasses_critic_on_confident_pass() {
+        let dir = tempfile::tempdir().unwrap();
+        let sidecar_script = dir.path().join("mock_sidecar.py");
+        fs::write(
+            &sidecar_script,
+            "import json, sys\nfor line in sys.stdin:\n    req = json.loads(line)\n    text = req.get('text', '')\n    if 'TODO' in text:\n        out = {'label': 'incomplete_or_deflecting', 'confidence': 0.93, 'should_continue': True, 'needs_escalation': False, 'reason': 'draft still has TODO'}\n    else:\n        out = {'label': 'complete_and_verified', 'confidence': 0.94, 'should_continue': False, 'needs_escalation': False}\n    sys.stdout.write(json.dumps(out) + '\\n')\n    sys.stdout.flush()\n",
+        )
+        .unwrap();
+
+        let step = Arc::new(AtomicUsize::new(0));
+        let critic_calls = Arc::new(AtomicUsize::new(0));
+        let critic_calls_clone = critic_calls.clone();
+        let app = Router::new()
+            .route(
+                "/v1/chat/completions",
+                post(
+                    move |State(step): State<Arc<AtomicUsize>>, Json(body): Json<Value>| {
+                        let critic_calls = critic_calls_clone.clone();
+                        async move {
+                            if body.get("tools").is_none() {
+                                critic_calls.fetch_add(1, Ordering::SeqCst);
+                            }
+                            let current = step.fetch_add(1, Ordering::SeqCst);
+                            let sse = match current {
+                                0 => {
+                                    let d1 = json!({"choices":[{"delta":{"tool_calls":[{"index":0,"id":"s1","type":"function","function":{"name":"exec_shell","arguments":"{\"command\":\"echo init\"}"}}]}}]});
+                                    let fin = json!({"choices":[{"finish_reason":"tool_calls"}]});
+                                    format!("data: {d1}\n\ndata: {fin}\n\ndata: [DONE]\n\n")
+                                }
+                                1 => {
+                                    let d1 = json!({"choices":[{"delta":{"content":"TODO: still need to finish"}} ]});
+                                    let fin = json!({"choices":[{"finish_reason":"stop"}]});
+                                    format!("data: {d1}\n\ndata: {fin}\n\ndata: [DONE]\n\n")
+                                }
+                                _ => {
+                                    let d1 = json!({"choices":[{"delta":{"content":"All verified and complete."}}]});
+                                    let fin = json!({"choices":[{"finish_reason":"stop"}]});
+                                    format!("data: {d1}\n\ndata: {fin}\n\ndata: [DONE]\n\n")
+                                }
+                            };
+                            ([("content-type", "text/event-stream")], sse)
+                        }
+                    },
+                ),
+            )
+            .with_state(step);
+
+        let listener = TcpListener::bind("127.0.0.1:0").await.unwrap();
+        let addr = listener.local_addr().unwrap();
+        let server = tokio::spawn(async move {
+            axum::serve(listener, app).await.unwrap();
+        });
+
+        let toml_src = format!(
+            "default_route = \"mock\"\n[providers.mock]\nbase_url = \"http://{addr}/v1\"\n[routes]\nmock = [{{ provider = \"mock\", model = \"mock-coder\", tools = true }}]\n"
+        );
+        let gateway = Gateway::new(GatewayConfig::parse(&toml_src).unwrap().without_usage()).unwrap();
+        let sidecar_cmd = format!("python \"{}\"", sidecar_script.display());
+        let mut cfg = CodingHarnessConfig::new(dir.path().to_path_buf());
+        let report = run_coding_harness_with_options(
+            &gateway,
+            "mock",
+            "Verify workspace",
+            &mut cfg,
+            HarnessRunOptions {
+                advisor_cmd: Some(&sidecar_cmd),
+                enable_critic: true,
+                ..Default::default()
+            },
+        )
+        .await
+        .unwrap();
+
+        server.abort();
+
+        assert_eq!(report.status, "completed");
+        assert_eq!(report.rounds, 3);
+        assert_eq!(report.final_answer, "All verified and complete.");
+        // First stop was caught by stdio sidecar, second stop bypassed System-2 LLM Critic!
+        assert!(report.messages.iter().any(|m| {
+            m["content"]
+                .as_str()
+                .is_some_and(|t| t.contains("[SonicDecision-Nano Check]"))
+        }));
+        assert_eq!(report.critic_verdict.as_deref(), Some("sidecar_pass"));
+        assert_eq!(critic_calls.load(Ordering::SeqCst), 0);
+    }
 }

@@ -1422,16 +1422,19 @@ pub struct SonicDecisionVerdict {
     #[serde(default)]
     pub should_continue: bool,
     #[serde(default)]
+    pub needs_escalation: bool,
+    #[serde(default)]
     pub reason: Option<String>,
 }
 
 impl SonicDecisionVerdict {
-    /// Parses either a native `{label, confidence, should_continue}` payload or a
-    /// generic `{label, score}` classifier payload.
+    /// Parses either a native `{label, confidence, should_continue, needs_escalation}` payload
+    /// or a generic `{label, score}` classifier payload.
     pub fn from_json(value: &Value) -> Option<Self> {
         let label = value["label"]
             .as_str()
-            .or_else(|| value["decision"].as_str())?
+            .or_else(|| value["decision"].as_str())
+            .or_else(|| value["choice"].as_str())?
             .to_owned();
         let confidence = value["confidence"]
             .as_f64()
@@ -1440,14 +1443,21 @@ impl SonicDecisionVerdict {
         let should_continue = value["should_continue"].as_bool().unwrap_or_else(|| {
             matches!(
                 label.to_ascii_lowercase().as_str(),
-                "incomplete" | "deflecting" | "needs_verification" | "looping" | "stagnated"
+                "incomplete"
+                    | "incomplete_or_deflecting"
+                    | "deflecting"
+                    | "needs_verification"
+                    | "looping"
+                    | "stagnated"
             )
         });
+        let needs_escalation = value["needs_escalation"].as_bool().unwrap_or(false);
         let reason = value["reason"].as_str().map(str::to_owned);
         Some(Self {
             label,
             confidence,
             should_continue,
+            needs_escalation,
             reason,
         })
     }

@@ -23,8 +23,10 @@ use std::{
     fs,
     io::Read,
     path::PathBuf,
+    process::Stdio,
     time::{Duration, Instant},
 };
+use tokio::io::{AsyncBufReadExt, AsyncWriteExt, BufReader};
 
 const STREAM_PROGRESS_TIMEOUT: Duration = Duration::from_secs(120);
 
@@ -58,6 +60,7 @@ pub struct HarnessRunOptions<'a> {
     pub verify_cmd: Option<&'a str>,
     pub explicit_tier: Option<ModelTier>,
     pub advisor_url: Option<&'a str>,
+    pub advisor_cmd: Option<&'a str>,
     pub plan_model: Option<&'a str>,
     pub reasoning_effort: Option<&'a str>,
     pub enable_critic: bool,
@@ -82,6 +85,7 @@ struct CliArgs {
     api_key_env: Option<String>,
     tier: Option<ModelTier>,
     advisor_url: Option<String>,
+    advisor_cmd: Option<String>,
     verify_cmd: Option<String>,
     max_rounds: usize,
     max_tools: usize,
@@ -90,7 +94,7 @@ struct CliArgs {
 }
 
 fn usage() -> &'static str {
-    "用法：mocon --harness-run (--prompt <文本|-> | --prompt-file <路径>) [--workspace <目录>] [--model <模型>] [--plan-model <规划/审计模型>] [--reasoning-effort low|medium|high|max] [--no-critic] [--provider-url <URL>] [--protocol openai-chat|openai-responses|anthropic-messages|gemini] [--api-key-env <ENV>] [--tier frontier|standard|compact] [--advisor-url <SonicDecisionNanoURL>] [--verify-cmd <验收命令>] [--max-rounds <N>] [--max-tools <N>] [--trajectory <输出JSON>] [--json]"
+    "用法：mocon --harness-run (--prompt <文本|-> | --prompt-file <路径>) [--workspace <目录>] [--model <模型>] [--plan-model <规划/审计模型>] [--reasoning-effort low|medium|high|max] [--no-critic] [--provider-url <URL>] [--protocol openai-chat|openai-responses|anthropic-messages|gemini] [--api-key-env <ENV>] [--tier frontier|standard|compact] [--advisor-cmd <Sidecar命令>] [--advisor-url <HTTPURL>] [--verify-cmd <验收命令>] [--max-rounds <N>] [--max-tools <N>] [--trajectory <输出JSON>] [--json]"
 }
 
 fn parse_args(args: impl Iterator<Item = OsString>) -> Result<CliArgs> {
@@ -106,6 +110,7 @@ fn parse_args(args: impl Iterator<Item = OsString>) -> Result<CliArgs> {
     let mut api_key_env: Option<String> = None;
     let mut tier: Option<ModelTier> = None;
     let mut advisor_url: Option<String> = None;
+    let mut advisor_cmd: Option<String> = None;
     let mut verify_cmd: Option<String> = None;
     let mut max_rounds: usize = 96;
     let mut max_tools: usize = 240;
@@ -173,6 +178,9 @@ fn parse_args(args: impl Iterator<Item = OsString>) -> Result<CliArgs> {
             "--advisor-url" => {
                 advisor_url = Some(args.next().with_context(usage)?.to_string_lossy().into_owned());
             }
+            "--advisor-cmd" => {
+                advisor_cmd = Some(args.next().with_context(usage)?.to_string_lossy().into_owned());
+            }
             "--verify-cmd" => {
                 verify_cmd = Some(args.next().with_context(usage)?.to_string_lossy().into_owned());
             }
@@ -219,6 +227,7 @@ fn parse_args(args: impl Iterator<Item = OsString>) -> Result<CliArgs> {
         api_key_env,
         tier,
         advisor_url,
+        advisor_cmd,
         verify_cmd,
         max_rounds,
         max_tools,
@@ -433,6 +442,76 @@ async fn run_independent_critic(
     Some((verdict, done.usage))
 }
 
+/// Persistent stdio JSONL sidecar process for local System-1 decision models (e.g. SonicDecision-Nano).
+/// Communicates over stdin/stdout pipes with zero TCP/HTTP overhead and auto-terminates on drop.
+struct SonicSidecar {
+    _child: tokio::process::Child,
+    stdin: tokio::process::ChildStdin,
+    stdout: BufReader<tokio::process::ChildStdout>,
+    warmed: bool,
+}
+
+impl SonicSidecar {
+    fn spawn(command: &str) -> Option<Self> {
+        let trimmed = command.trim();
+        if trimmed.is_empty() {
+            return None;
+        }
+        let mut cmd = if cfg!(windows) {
+            let mut c = tokio::process::Command::new("powershell");
+            c.args(["-NoProfile", "-NonInteractive", "-Command", trimmed]);
+            c
+        } else {
+            let mut c = tokio::process::Command::new("sh");
+            c.args(["-c", trimmed]);
+            c
+        };
+        let mut child = cmd
+            .stdin(Stdio::piped())
+            .stdout(Stdio::piped())
+            .stderr(Stdio::null())
+            .kill_on_drop(true)
+            .spawn()
+            .ok()?;
+        let stdin = child.stdin.take()?;
+        let stdout = BufReader::new(child.stdout.take()?);
+        Some(Self {
+            _child: child,
+            stdin,
+            stdout,
+            warmed: false,
+        })
+    }
+
+    async fn query(&mut self, check_kind: &str, text: &str) -> Option<SonicDecisionVerdict> {
+        let mut line = serde_json::to_string(&json!({
+            "task": check_kind,
+            "text": truncate_utf8(text, 2048),
+        }))
+        .ok()?;
+        line.push('\n');
+        let timeout = if self.warmed {
+            Duration::from_millis(250)
+        } else {
+            Duration::from_secs(5)
+        };
+        tokio::time::timeout(timeout, async {
+            self.stdin.write_all(line.as_bytes()).await.ok()?;
+            self.stdin.flush().await.ok()?;
+            let mut resp = String::new();
+            let n = self.stdout.read_line(&mut resp).await.ok()?;
+            if n == 0 {
+                return None;
+            }
+            self.warmed = true;
+            let body: Value = serde_json::from_str(resp.trim()).ok()?;
+            SonicDecisionVerdict::from_json(&body)
+        })
+        .await
+        .ok()?
+    }
+}
+
 /// Calls an optional local SonicDecision-Nano HTTP endpoint with a strict 50ms timeout.
 /// Silently returns `None` on timeout or error so System-1 never blocks or degrades System-2.
 async fn query_sonic_advisor(
@@ -552,6 +631,7 @@ pub async fn run_coding_harness_with_options(
     let mut critic_revisions = 0u32;
     let mut verification_passed: Option<bool> = None;
     let advisor_client = reqwest::Client::builder().no_proxy().build().ok();
+    let mut sidecar = options.advisor_cmd.and_then(SonicSidecar::spawn);
 
     while rounds < config.max_rounds {
         rounds += 1;
@@ -728,36 +808,58 @@ pub async fn run_coding_harness_with_options(
                 }));
                 continue;
             }
-            // Optional System-1 SonicDecision-Nano check for premature/deflecting completion.
-            if !advisor_nudged
-                && rounds < config.max_rounds
-                && let Some(client) = &advisor_client
-                && let Some(verdict) = query_sonic_advisor(
-                    client,
-                    options.advisor_url,
-                    "completion_check",
-                    &candidate_answer,
-                )
-                .await
-                && verdict.should_continue
-                && verdict.confidence >= 0.80
-            {
-                advisor_nudged = true;
-                let detail = verdict
-                    .reason
-                    .unwrap_or_else(|| format!("classified as '{}'", verdict.label));
-                messages.push(json!({"role": "assistant", "content": candidate_answer}));
-                messages.push(json!({
-                    "role": "user",
-                    "content": format!(
-                        "[SonicDecision-Nano Check] Your response looks incomplete ({detail}). Complete the required workspace changes and verify with `exec_shell` before finishing."
+            // Optional System-1 SonicDecision-Nano check (prefers stdio JSONL sidecar over HTTP RPC).
+            // Implements calibrated System-1 -> System-2 cascade:
+            //   - High-confidence incomplete (!needs_escalation && should_continue && p>=0.80) -> nudge immediately (0 LLM tokens)
+            //   - High-confidence pass (!needs_escalation && !should_continue && p>=0.85) -> bypass System-2 Critic (0 LLM tokens)
+            //   - Ambiguous / needs_escalation -> fall through to System-2 Independent LLM Critic
+            let mut sidecar_verified_pass = false;
+            if rounds < config.max_rounds {
+                let verdict = if let Some(sc) = sidecar.as_mut() {
+                    sc.query("completion_check", &candidate_answer).await
+                } else if let Some(client) = &advisor_client {
+                    query_sonic_advisor(
+                        client,
+                        options.advisor_url,
+                        "completion_check",
+                        &candidate_answer,
                     )
-                }));
-                continue;
+                    .await
+                } else {
+                    None
+                };
+                if let Some(verdict) = verdict {
+                    if !advisor_nudged
+                        && !verdict.needs_escalation
+                        && verdict.should_continue
+                        && verdict.confidence >= 0.80
+                    {
+                        advisor_nudged = true;
+                        let detail = verdict
+                            .reason
+                            .unwrap_or_else(|| format!("classified as '{}'", verdict.label));
+                        messages.push(json!({"role": "assistant", "content": candidate_answer}));
+                        messages.push(json!({
+                            "role": "user",
+                            "content": format!(
+                                "[SonicDecision-Nano Check] Your response looks incomplete ({detail}). Complete the required workspace changes and verify with `exec_shell` before finishing."
+                            )
+                        }));
+                        continue;
+                    }
+                    if !verdict.needs_escalation
+                        && !verdict.should_continue
+                        && verdict.confidence >= 0.85
+                    {
+                        sidecar_verified_pass = true;
+                        critic_verdict = Some("sidecar_pass".into());
+                    }
+                }
             }
             // Independent Pre-Completion Verification Pass (Critic):
             // Clean single-turn audit with optional stronger plan model & higher reasoning effort.
             if options.enable_critic
+                && !sidecar_verified_pass
                 && !critic_checked
                 && tool_calls > 0
                 && rounds < config.max_rounds
@@ -996,6 +1098,7 @@ pub fn launch_with_fallback(
                 verify_cmd: cli.verify_cmd.as_deref(),
                 explicit_tier: cli.tier,
                 advisor_url: cli.advisor_url.as_deref(),
+                advisor_cmd: cli.advisor_cmd.as_deref(),
                 plan_model: plan_route.as_deref(),
                 reasoning_effort: cli.reasoning_effort.as_deref(),
                 enable_critic: !cli.no_critic,
