@@ -142,7 +142,7 @@ impl HarnessStrategy {
             ModelTier::Frontier => Self {
                 tier,
                 max_tool_output_bytes: 24 * 1024,
-                compaction_threshold_bytes: 360 * 1024,
+                compaction_threshold_bytes: 180 * 1024,
                 max_consecutive_stagnation: 3,
                 max_verification_nudges: 1,
                 strict_guardrails: false,
@@ -150,7 +150,7 @@ impl HarnessStrategy {
             ModelTier::Standard => Self {
                 tier,
                 max_tool_output_bytes: 16 * 1024,
-                compaction_threshold_bytes: 192 * 1024,
+                compaction_threshold_bytes: 112 * 1024,
                 max_consecutive_stagnation: 2,
                 max_verification_nudges: 1,
                 strict_guardrails: false,
