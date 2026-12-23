@@ -459,11 +459,20 @@ fn push_call(delta: &mut Value, call: Value) {
 }
 
 fn token_usage(body: &Value, input: &str, output: &str, total: &str) -> Value {
-    counts(
+    let cached = body["prompt_tokens_details"]["cached_tokens"]
+        .as_u64()
+        .or_else(|| body["input_tokens_details"]["cached_tokens"].as_u64())
+        .or_else(|| body["cache_read_input_tokens"].as_u64())
+        .or_else(|| body["prompt_cache_hit_tokens"].as_u64());
+    let mut obj = counts(
         body[input].as_u64(),
         body[output].as_u64(),
         body[total].as_u64(),
-    )
+    );
+    if let (Some(cached), Some(map)) = (cached, obj.as_object_mut()) {
+        map.insert("cached_tokens".to_owned(), json!(cached));
+    }
+    obj
 }
 
 fn counts(input: Option<u64>, output: Option<u64>, total: Option<u64>) -> Value {

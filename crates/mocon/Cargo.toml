@@ -46,7 +46,7 @@ pulldown-cmark = { version = "0.13", default-features = false, features = ["html
 qrcode = { version = "0.14", default-features = false }
 quick-xml = { version = "0.38", features = ["serialize"] }
 rcgen = { version = "0.14.3", default-features = false, features = ["ring", "crypto"] }
-reqwest = { version = "0.12", default-features = false, features = ["http2", "json", "rustls-tls-native-roots"] }
+reqwest = { version = "0.12", default-features = false, features = ["http2", "json", "rustls-tls-native-roots", "rustls-tls-webpki-roots"] }
 rfd = { version = "0.16", optional = true }
 rusqlite = { version = "0.38", features = ["bundled", "backup", "blob", "hooks"] }
 rustls = { version = "0.23", default-features = false, features = ["ring", "std", "tls12"] }

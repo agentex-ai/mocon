@@ -81,8 +81,8 @@ fn parse_args(args: impl Iterator<Item = OsString>) -> Result<CliArgs> {
         .and_then(|raw| ModelTier::parse(&raw));
     let mut advisor_url = std::env::var("MOCON_SONIC_DECISION_URL").ok();
     let mut verify_cmd = std::env::var("MOCON_HARNESS_VERIFY_CMD").ok();
-    let mut max_rounds: usize = 64;
-    let mut max_tools: usize = 160;
+    let mut max_rounds: usize = 96;
+    let mut max_tools: usize = 240;
     let mut trajectory_path: Option<PathBuf> = None;
     let mut json_stdout = false;
 
@@ -371,9 +371,10 @@ pub async fn run_coding_harness_with_options(
         });
         let mut completion = None;
         let mut last_err = None;
-        for attempt in 0..4u32 {
+        for attempt in 0..5u32 {
             if attempt > 0 {
-                let backoff = Duration::from_secs(1u64 << attempt.min(4));
+                // Backoff 3s, 6s, 12s, 24s to survive transient 502/429 and gateway cooldowns.
+                let backoff = Duration::from_secs(3u64 << (attempt - 1).min(3));
                 tokio::time::sleep(backoff).await;
             }
             let routed = match gateway
@@ -384,7 +385,7 @@ pub async fn run_coding_harness_with_options(
                 Err(err) => {
                     let retryable = err.status == 429 || err.status >= 500 || err.status == 0;
                     last_err = Some(anyhow::anyhow!("{} (HTTP {})", err.message, err.status));
-                    if retryable && attempt < 3 {
+                    if retryable && attempt < 4 {
                         continue;
                     }
                     break;
@@ -402,7 +403,7 @@ pub async fn run_coding_harness_with_options(
                     .unwrap_or_default();
                 let retryable = code.as_u16() == 429 || code.is_server_error();
                 last_err = Some(anyhow::anyhow!("模型返回 HTTP {code}: {detail}"));
-                if retryable && attempt < 3 {
+                if retryable && attempt < 4 {
                     continue;
                 }
                 break;
@@ -423,7 +424,7 @@ pub async fn run_coding_harness_with_options(
                 }
                 Err(err) => {
                     last_err = Some(err);
-                    if attempt < 3 {
+                    if attempt < 4 {
                         continue;
                     }
                 }
@@ -431,7 +432,14 @@ pub async fn run_coding_harness_with_options(
         }
         let completion = match completion {
             Some(done) => done,
-            None => return Err(last_err.unwrap_or_else(|| anyhow::anyhow!("模型调用失败"))),
+            None => {
+                // Preserve partial trajectory & token accounting instead of dropping it on API error.
+                status = "api_error".into();
+                final_answer = last_err
+                    .map(|e| format!("{e:#}"))
+                    .unwrap_or_else(|| "模型调用失败".into());
+                break;
+            }
         };
 
         if let Some(usage) = completion.usage {

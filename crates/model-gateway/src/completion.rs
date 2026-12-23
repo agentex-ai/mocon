@@ -67,7 +67,7 @@ struct Packet {
     #[serde(default)]
     choices: Vec<Choice>,
     error: Option<Value>,
-    usage: Option<Usage>,
+    usage: Option<Value>,
 }
 
 #[derive(Deserialize)]
@@ -109,8 +109,15 @@ impl ChatCompletion {
     }
 
     fn push(&mut self, packet: Packet) -> Result<Option<String>> {
-        if packet.usage.is_some() {
-            self.usage = packet.usage;
+        if let Some(usage) = packet.usage {
+            let parsed = Usage::from_json(&usage);
+            if parsed.prompt_tokens.is_some()
+                || parsed.completion_tokens.is_some()
+                || parsed.total_tokens.is_some()
+                || parsed.cached_tokens.is_some()
+            {
+                self.usage = Some(parsed);
+            }
         }
         if self.done {
             return Ok(None);

@@ -1,11 +1,15 @@
-"""Harbor BaseInstalledAgent adapter for Mocon Coding Harness (`mocon --harness-run`).
+"""Harbor BaseAgent adapter for Mocon Coding Harness (`mocon --harness-run`).
+
+Uploads a local Linux headless `mocon` binary directly into each Harbor task container
+during `setup()`, executes `mocon --harness-run` in `run()`, downloads `mocon-trajectory.json`
+back to `self.logs_dir`, and populates Harbor's `AgentContext` (including cached tokens).
 
 Usage with Harbor CLI:
-    export MOCON_BINARY=/path/to/linux-x86_64/mocon
-    export ANTHROPIC_API_KEY=...   # or OPENAI_API_KEY / OPENAI_BASE_URL
-    harbor run -d terminal-bench@2.0 \
+    export MOCON_BINARY=/root/mocon-linux-out/mocon
+    export DEEPSEEK_API_KEY=...    # or ANTHROPIC_API_KEY / OPENAI_API_KEY
+    PYTHONPATH=. harbor run -d terminal-bench@2.0 -n 3 \
         --agent-import-path examples.harbor.mocon_harbor_agent:MoconHarborAgent \
-        -m anthropic/claude-sonnet-4-6
+        -m deepseek/deepseek-chat
 """
 
 from __future__ import annotations
@@ -17,47 +21,54 @@ from pathlib import Path
 from typing import Any
 
 try:
-    from harbor.agents.installed.base import BaseInstalledAgent, ExecInput
+    from harbor.agents.base import BaseAgent
+    from harbor.environments.base import BaseEnvironment
     from harbor.models.agent.context import AgentContext
 except ImportError:  # pragma: no cover - allows offline import/testing without harbor installed
 
-    class ExecInput:  # type: ignore[no-redef]
-        def __init__(self, command: str, env: dict[str, str] | None = None):
-            self.command = command
-            self.env = env or {}
+    class BaseEnvironment:  # type: ignore[no-redef]
+        async def upload_file(self, source_path: Path | str, target_path: str) -> None: ...
+        async def download_file(self, source_path: str, target_path: Path | str) -> None: ...
+        async def exec(self, command: str, env: dict[str, str] | None = None) -> Any: ...
 
     class AgentContext:  # type: ignore[no-redef]
         def __init__(self) -> None:
             self.n_input_tokens: int | None = None
+            self.n_cache_tokens: int | None = None
             self.n_output_tokens: int | None = None
-            self.metadata: dict[str, Any] = {}
+            self.metadata: dict[str, Any] | None = None
 
-    class BaseInstalledAgent:  # type: ignore[no-redef]
+    class BaseAgent:  # type: ignore[no-redef]
         def __init__(self, logs_dir: Path, model_name: str | None = None, **kwargs: Any):
             self.logs_dir = logs_dir
             self.model_name = model_name
             self.extra_kwargs = kwargs
 
 
-def _infer_protocol_and_model(model_name: str | None) -> tuple[str | None, str | None]:
-    """Splits Harbor 'provider/model' strings into (mocon_protocol, bare_model)."""
+def _infer_connection(model_name: str | None) -> tuple[str | None, str | None, str | None, str | None]:
+    """Maps Harbor 'provider/model' strings into (protocol, bare_model, default_base_url, default_key_env)."""
     if not model_name:
-        return None, None
+        return None, None, None, None
     raw = model_name.strip()
     if "/" not in raw:
         if raw.startswith("claude"):
-            return "anthropic-messages", raw
-        return "openai-chat", raw
+            return "anthropic-messages", raw, None, "ANTHROPIC_API_KEY"
+        if raw.startswith("deepseek"):
+            return "openai-chat", raw, "https://api.deepseek.com/v1", "DEEPSEEK_API_KEY"
+        return "openai-chat", raw, None, "OPENAI_API_KEY"
+
     provider, bare = raw.split("/", 1)
     provider_l = provider.lower()
     if provider_l in {"anthropic", "claude"}:
-        return "anthropic-messages", bare
+        return "anthropic-messages", bare, None, "ANTHROPIC_API_KEY"
+    if provider_l == "deepseek":
+        return "openai-chat", bare, "https://api.deepseek.com/v1", "DEEPSEEK_API_KEY"
     if provider_l in {"google", "gemini"}:
-        return "gemini", bare
-    return "openai-chat", bare
+        return "gemini", bare, None, "GEMINI_API_KEY"
+    return "openai-chat", bare, None, "OPENAI_API_KEY"
 
 
-class MoconHarborAgent(BaseInstalledAgent):
+class MoconHarborAgent(BaseAgent):
     """Runs headless `mocon --harness-run` inside Harbor evaluation containers."""
 
     TRAJECTORY_FILE = "/tmp/mocon-trajectory.json"
@@ -71,12 +82,26 @@ class MoconHarborAgent(BaseInstalledAgent):
     def version(self) -> str | None:
         return "0.1.0"
 
-    @property
-    def _install_agent_template_path(self) -> Path:
-        return Path(__file__).parent / "install-mocon.sh.j2"
+    async def setup(self, environment: BaseEnvironment) -> None:
+        binary = Path(os.environ.get("MOCON_BINARY", "/root/mocon-linux-out/mocon"))
+        if not binary.is_file():
+            raise FileNotFoundError(
+                f"Linux headless mocon binary not found at {binary}. "
+                "Build it with `cargo build --locked --release --no-default-features -p mocon` "
+                "and set MOCON_BINARY."
+            )
+        await environment.upload_file(binary, self.CONTAINER_BIN)
+        await environment.exec(f"chmod +x {shlex.quote(self.CONTAINER_BIN)}")
 
-    def create_run_agent_commands(self, instruction: str) -> list[ExecInput]:
-        protocol, bare_model = _infer_protocol_and_model(self.model_name)
+    async def run(
+        self,
+        instruction: str,
+        environment: BaseEnvironment,
+        context: AgentContext,
+    ) -> None:
+        protocol, bare_model, default_base_url, default_key_env = _infer_connection(
+            self.model_name
+        )
         env: dict[str, str] = {
             "MOCON_HARNESS_PROFILE": "coding",
         }
@@ -85,17 +110,20 @@ class MoconHarborAgent(BaseInstalledAgent):
             "ANTHROPIC_BASE_URL",
             "OPENAI_API_KEY",
             "OPENAI_BASE_URL",
+            "DEEPSEEK_API_KEY",
             "GEMINI_API_KEY",
             "MOCON_HARNESS_BASE_URL",
             "MOCON_HARNESS_PROTOCOL",
             "MOCON_HARNESS_API_KEY_ENV",
+            "MOCON_HARNESS_TIER",
+            "MOCON_SONIC_DECISION_URL",
             "MOCON_HARNESS_VERIFY_CMD",
         ):
             if val := os.environ.get(key):
                 env[key] = val
 
-        max_rounds = int(os.environ.get("MOCON_MAX_ROUNDS", "64"))
-        max_tools = int(os.environ.get("MOCON_MAX_TOOLS", "160"))
+        max_rounds = int(os.environ.get("MOCON_MAX_ROUNDS", "96"))
+        max_tools = int(os.environ.get("MOCON_MAX_TOOLS", "240"))
 
         cmd_parts = [
             shlex.quote(self.CONTAINER_BIN),
@@ -115,19 +143,33 @@ class MoconHarborAgent(BaseInstalledAgent):
             cmd_parts.extend(["--model", shlex.quote(bare_model)])
         if protocol:
             cmd_parts.extend(["--protocol", shlex.quote(protocol)])
+        provider_url = os.environ.get("MOCON_HARNESS_BASE_URL") or default_base_url
+        if provider_url:
+            cmd_parts.extend(["--provider-url", shlex.quote(provider_url)])
+        api_key_env = os.environ.get("MOCON_HARNESS_API_KEY_ENV") or default_key_env
+        if api_key_env and api_key_env in env:
+            cmd_parts.extend(["--api-key-env", shlex.quote(api_key_env)])
 
-        write_prompt = (
-            f"cat <<'__MOCON_EOF__' > {shlex.quote(self.PROMPT_FILE)}\n"
-            f"{instruction}\n"
-            "__MOCON_EOF__"
+        # Upload instruction safely to avoid shell-escaping or heredoc-delimiter collisions.
+        local_prompt = self.logs_dir / "mocon-prompt.txt"
+        self.logs_dir.mkdir(parents=True, exist_ok=True)
+        local_prompt.write_text(instruction, encoding="utf-8")
+        await environment.upload_file(local_prompt, self.PROMPT_FILE)
+
+        exec_result = await environment.exec(" ".join(cmd_parts), env=env)
+        (self.logs_dir / "mocon-stdout.log").write_text(
+            (getattr(exec_result, "stdout", None) or "")
+            + "\n"
+            + (getattr(exec_result, "stderr", None) or ""),
+            encoding="utf-8",
         )
-        run_cmd = " ".join(cmd_parts)
-        return [
-            ExecInput(command=f"{write_prompt}\n{run_cmd}", env=env),
-        ]
 
-    def populate_context_post_run(self, context: AgentContext) -> None:
         local_trajectory = self.logs_dir / "mocon-trajectory.json"
+        try:
+            await environment.download_file(self.TRAJECTORY_FILE, local_trajectory)
+        except Exception:
+            return
+
         if not local_trajectory.is_file():
             return
         try:
@@ -136,10 +178,14 @@ class MoconHarborAgent(BaseInstalledAgent):
             return
 
         context.n_input_tokens = int(data.get("input_tokens", 0))
+        context.n_cache_tokens = int(data.get("cached_input_tokens", 0))
         context.n_output_tokens = int(data.get("output_tokens", 0))
         context.metadata = {
             "status": data.get("status"),
             "model": data.get("model"),
+            "initial_tier": data.get("initial_tier"),
+            "effective_tier": data.get("effective_tier"),
+            "tier_downgraded": data.get("tier_downgraded"),
             "rounds": data.get("rounds"),
             "tool_calls": data.get("tool_calls"),
             "compactions": data.get("compactions"),

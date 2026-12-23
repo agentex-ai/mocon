@@ -263,8 +263,8 @@ impl CodingHarnessConfig {
     pub fn new(workspace_root: PathBuf) -> Self {
         Self {
             workspace_root,
-            max_rounds: 64,
-            max_tool_calls: 160,
+            max_rounds: 96,
+            max_tool_calls: 240,
             default_shell_timeout_secs: 120,
             max_shell_timeout_secs: 300,
             max_tool_output_bytes: 24 * 1024,
