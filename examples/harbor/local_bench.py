@@ -687,6 +687,8 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--provider-url", type=str, default=None)
     parser.add_argument("--protocol", type=str, default=None)
     parser.add_argument("--api-key-env", type=str, default=None)
+    parser.add_argument("--advisor-cmd", type=str, default=None, help="Pass --advisor-cmd stdio sidecar to mocon.")
+    parser.add_argument("--no-critic", action="store_true", help="Disable Independent Critic.")
     parser.add_argument("--use-verify-cmd", action="store_true", help="Pass --verify-cmd Goal Mode to mocon.")
     parser.add_argument("--max-rounds", type=int, default=32)
     parser.add_argument("--output-dir", type=Path, default=None)
@@ -741,6 +743,10 @@ def main(argv: list[str] | None = None) -> int:
             cmd.extend(["--protocol", args.protocol])
         if args.api_key_env:
             cmd.extend(["--api-key-env", args.api_key_env])
+        if args.advisor_cmd:
+            cmd.extend(["--advisor-cmd", args.advisor_cmd])
+        if args.no_critic:
+            cmd.append("--no-critic")
         if args.use_verify_cmd:
             cmd.extend(["--verify-cmd", task.verify_cmd])
 
