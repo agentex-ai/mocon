@@ -14,25 +14,25 @@ use std::{
     process::Stdio,
     time::Duration,
 };
-use tokio::process::Command;
+use tokio::{io::AsyncReadExt, process::Command};
 
 /// Thin, low-overhead system prompt for Frontier models (minimal Harness Tax).
 pub const CODING_SYSTEM_PROMPT: &str = "\
 You are Mocon Coding Harness, an autonomous software engineering agent operating inside a workspace.
 Rules:
 1. Inspect before editing: use `list_dir`, `search_files`, and `read_file` to understand relevant code and tests first.
-2. Prefer targeted `edit_file` changes over rewriting whole files. Use `write_file` only for new files or full rewrites.
+2. Prefer targeted `edit_file` changes (use `edits` array for multiple hunks in one file) over rewriting whole files. Use `write_file` only for new files or full rewrites.
 3. Verify every change: run focused tests, linters, or reproduction commands with `exec_shell` and read the actual failure output before editing again.
-4. Batch independent read-only calls (`read_file`, `search_files`, `list_dir`) in the same turn to minimize round trips.
+4. Minimize round trips: batch independent read-only calls (`read_file`, `search_files`, `list_dir`) in the same turn, combine related shell steps into a single compound `exec_shell` command (using `&&` on bash, `;` on PowerShell 5.1), and use parallel flags (`-j$(nproc)`) with adequate `timeout_secs` (up to 600) for heavy C++/ML builds.
 5. Never fabricate test results or file contents. When all requirements and verifications pass, stop calling tools and summarize what changed and how it was verified.";
 
 /// Guided system prompt for mid-tier models: adds explicit diagnose -> edit -> test loop discipline.
 pub const GUIDED_CODING_SYSTEM_PROMPT: &str = "\
 You are Mocon Coding Harness, an autonomous software engineering agent operating inside a workspace.
 Follow this exact loop:
-1. Read the relevant source and test files with `read_file` before making any edits.
-2. Run the failing test or reproduction command with `exec_shell` to confirm the exact failure.
-3. Apply minimal, exact changes with `edit_file` (copy `old_text` verbatim from `read_file`).
+1. Read the relevant source and test files in parallel with `read_file` before making any edits.
+2. Run the failing test or reproduction command with `exec_shell` (combine related steps in one shell call; use `-j$(nproc)` and higher `timeout_secs` for heavy builds).
+3. Apply minimal, exact changes with `edit_file` (copy `old_text` verbatim from `read_file`; batch multiple hunks via `edits`).
 4. Immediately re-run tests with `exec_shell` after every edit. If a test fails, read the error carefully before changing code again.
 5. Only stop and write your final summary after the verification command exits with code 0.";
 
@@ -266,7 +266,7 @@ impl CodingHarnessConfig {
             max_rounds: 96,
             max_tool_calls: 240,
             default_shell_timeout_secs: 120,
-            max_shell_timeout_secs: 300,
+            max_shell_timeout_secs: 600,
             max_tool_output_bytes: 24 * 1024,
             compaction_threshold_bytes: 160 * 1024,
             max_consecutive_stagnation: 3,
@@ -286,15 +286,19 @@ pub fn coding_tool_definitions() -> Vec<Value> {
             "type": "function",
             "function": {
                 "name": "exec_shell",
-                "description": "Execute a shell command inside the workspace (bash on Unix, PowerShell on Windows). Returns exit code and combined stdout/stderr.",
+                "description": "Execute a shell command (or parallel `commands` batch) inside the workspace (bash on Unix, PowerShell on Windows). Includes orphan-pipe protection so background daemons do not hang.",
                 "parameters": {
                     "type": "object",
                     "properties": {
-                        "command": {"type": "string", "description": "Shell command to run."},
+                        "command": {"type": "string", "description": "Single shell command to run."},
+                        "commands": {
+                            "type": "array",
+                            "description": "Optional batch of up to 12 independent shell commands to execute in parallel in one turn.",
+                            "items": {"type": "string"}
+                        },
                         "cwd": {"type": "string", "description": "Optional working directory relative to workspace root."},
-                        "timeout_secs": {"type": "integer", "description": "Optional timeout in seconds (default 120, max 300)."}
+                        "timeout_secs": {"type": "integer", "description": "Optional timeout in seconds (default 120, max 600)."}
                     },
-                    "required": ["command"],
                     "additionalProperties": false
                 }
             }
@@ -470,13 +474,16 @@ impl CodingWorkspace {
             })
             .unwrap_or_default();
 
+        let cpus = std::thread::available_parallelism()
+            .map(|n| n.get())
+            .unwrap_or(1);
         let shell_info = if cfg!(windows) {
             "powershell-5.1 (do not use && or ||; use ; and $LASTEXITCODE)"
         } else {
             "bash"
         };
         let mut out = format!(
-            "[Workspace Snapshot]\nos={} arch={} shell={shell_info}\nroot={}\n",
+            "[Workspace Snapshot]\nos={} arch={} cpus={cpus} shell={shell_info}\nroot={}\n",
             std::env::consts::OS,
             std::env::consts::ARCH,
             self.root.display()
@@ -615,10 +622,6 @@ impl CodingWorkspace {
     }
 
     async fn exec_shell(&self, args: &Value) -> Result<(bool, String, Option<i32>)> {
-        let command = args["command"]
-            .as_str()
-            .filter(|s| !s.trim().is_empty())
-            .context("missing non-empty 'command' string")?;
         let cwd = match args.get("cwd").and_then(Value::as_str) {
             Some(rel) if !rel.trim().is_empty() => {
                 let resolved = self.resolve_path(rel, true)?;
@@ -633,59 +636,71 @@ impl CodingWorkspace {
             .unwrap_or(self.config.default_shell_timeout_secs)
             .clamp(1, self.config.max_shell_timeout_secs);
 
-        let mut cmd = if cfg!(windows) {
-            let mut c = Command::new("powershell");
-            c.args(["-NoProfile", "-NonInteractive", "-Command", command]);
-            c
-        } else {
-            let mut c = Command::new("bash");
-            c.args(["-lc", command]);
-            c
-        };
-        cmd.current_dir(&cwd)
-            .stdin(Stdio::null())
-            .stdout(Stdio::piped())
-            .stderr(Stdio::piped())
-            .kill_on_drop(true);
-
-        let child = cmd.spawn().context("failed to spawn shell command")?;
-        let waited = tokio::time::timeout(
-            Duration::from_secs(timeout_secs),
-            child.wait_with_output(),
-        )
-        .await;
-
-        match waited {
-            Ok(Ok(output)) => {
-                let exit_code = output.status.code();
-                let mut combined = String::new();
-                if !output.stdout.is_empty() {
-                    combined.push_str(&String::from_utf8_lossy(&output.stdout));
-                }
-                if !output.stderr.is_empty() {
-                    if !combined.is_empty() && !combined.ends_with('\n') {
-                        combined.push('\n');
-                    }
-                    combined.push_str(&String::from_utf8_lossy(&output.stderr));
-                }
-                let header = match exit_code {
-                    Some(code) => format!("exit_code={code}\n"),
-                    None => "exit_code=terminated_by_signal\n".to_owned(),
-                };
-                let cleaned = clean_terminal_output(&combined);
-                Ok((
-                    output.status.success(),
-                    format!("{header}{cleaned}"),
-                    exit_code,
-                ))
+        if let Some(batch) = args.get("commands").and_then(Value::as_array) {
+            ensure!(
+                !batch.is_empty() && batch.len() <= 12,
+                "'commands' batch must contain 1..=12 commands"
+            );
+            let mut cmds = Vec::with_capacity(batch.len());
+            for (idx, item) in batch.iter().enumerate() {
+                let text = item
+                    .as_str()
+                    .filter(|s| !s.trim().is_empty())
+                    .with_context(|| format!("commands[{idx}] must be a non-empty string"))?;
+                cmds.push(text.to_owned());
             }
-            Ok(Err(err)) => bail!("shell execution failed: {err}"),
-            Err(_) => Ok((
-                false,
-                format!("exit_code=timeout\nCommand timed out after {timeout_secs}s."),
-                None,
-            )),
+            let mut join_set = tokio::task::JoinSet::new();
+            for (idx, cmd_str) in cmds.iter().cloned().enumerate() {
+                let dir = cwd.clone();
+                join_set.spawn(async move {
+                    let res = run_single_shell(&cmd_str, &dir, timeout_secs).await;
+                    (idx, cmd_str, res)
+                });
+            }
+            let mut ordered: Vec<Option<(String, Result<(bool, String, Option<i32>)>)>> =
+                (0..cmds.len()).map(|_| None).collect();
+            while let Some(joined) = join_set.join_next().await {
+                if let Ok((idx, cmd_str, res)) = joined {
+                    ordered[idx] = Some((cmd_str, res));
+                }
+            }
+            let mut all_ok = true;
+            let mut first_fail_code = None;
+            let mut combined = String::new();
+            for (idx, slot) in ordered.into_iter().enumerate() {
+                let Some((cmd_str, res)) = slot else {
+                    all_ok = false;
+                    combined.push_str(&format!("=== [{}] task panicked ===\n", idx + 1));
+                    continue;
+                };
+                match res {
+                    Ok((ok, out, code)) => {
+                        if !ok {
+                            all_ok = false;
+                            if first_fail_code.is_none() {
+                                first_fail_code = code;
+                            }
+                        }
+                        combined.push_str(&format!("=== [{}] {cmd_str} ===\n{out}\n", idx + 1));
+                    }
+                    Err(err) => {
+                        all_ok = false;
+                        combined.push_str(&format!("=== [{}] {cmd_str} ===\nerror: {err:#}\n", idx + 1));
+                    }
+                }
+            }
+            return Ok((
+                all_ok,
+                combined,
+                if all_ok { Some(0) } else { first_fail_code },
+            ));
         }
+
+        let command = args["command"]
+            .as_str()
+            .filter(|s| !s.trim().is_empty())
+            .context("missing non-empty 'command' string (or 'commands' array)")?;
+        run_single_shell(command, &cwd, timeout_secs).await
     }
 
     fn read_file(&self, args: &Value) -> Result<(bool, String, Option<i32>)> {
@@ -1119,6 +1134,128 @@ impl CodingWorkspace {
     }
 }
 
+/// Executes a single shell command with a fastsh-inspired Pipe Guard:
+/// once the main shell process exits, pipe readers get a 200ms drain window so
+/// orphaned background daemons holding stdout/stderr open never stall the agent.
+async fn run_single_shell(
+    command: &str,
+    cwd: &Path,
+    timeout_secs: u64,
+) -> Result<(bool, String, Option<i32>)> {
+    let mut cmd = if cfg!(windows) {
+        let mut c = Command::new("powershell");
+        c.args(["-NoProfile", "-NonInteractive", "-Command", command]);
+        c
+    } else {
+        let mut c = Command::new("bash");
+        c.args(["-lc", command]);
+        c
+    };
+    cmd.current_dir(cwd)
+        .stdin(Stdio::null())
+        .stdout(Stdio::piped())
+        .stderr(Stdio::piped())
+        .kill_on_drop(true);
+
+    let mut child = cmd.spawn().context("failed to spawn shell command")?;
+    let stdout_buf = std::sync::Arc::new(std::sync::Mutex::new(Vec::<u8>::new()));
+    let stderr_buf = std::sync::Arc::new(std::sync::Mutex::new(Vec::<u8>::new()));
+
+    let stdout_task = child.stdout.take().map(|mut pipe| {
+        let buf = std::sync::Arc::clone(&stdout_buf);
+        tokio::spawn(async move {
+            let mut chunk = [0u8; 8192];
+            while let Ok(n) = pipe.read(&mut chunk).await {
+                if n == 0 {
+                    break;
+                }
+                if let Ok(mut guard) = buf.lock() {
+                    if guard.len() < 512 * 1024 {
+                        guard.extend_from_slice(&chunk[..n]);
+                    }
+                }
+            }
+        })
+    });
+    let stderr_task = child.stderr.take().map(|mut pipe| {
+        let buf = std::sync::Arc::clone(&stderr_buf);
+        tokio::spawn(async move {
+            let mut chunk = [0u8; 8192];
+            while let Ok(n) = pipe.read(&mut chunk).await {
+                if n == 0 {
+                    break;
+                }
+                if let Ok(mut guard) = buf.lock() {
+                    if guard.len() < 512 * 1024 {
+                        guard.extend_from_slice(&chunk[..n]);
+                    }
+                }
+            }
+        })
+    });
+
+    let waited = tokio::time::timeout(Duration::from_secs(timeout_secs), child.wait()).await;
+
+    let drain = |task: Option<tokio::task::JoinHandle<()>>| async move {
+        if let Some(handle) = task {
+            if tokio::time::timeout(Duration::from_millis(200), handle)
+                .await
+                .is_err()
+            {
+                // Orphaned child still holds the pipe open; do not stall waiting for EOF.
+            }
+        }
+    };
+
+    match waited {
+        Ok(Ok(status)) => {
+            tokio::join!(drain(stdout_task), drain(stderr_task));
+            let exit_code = status.code();
+            let stdout_bytes = stdout_buf.lock().map(|g| g.clone()).unwrap_or_default();
+            let stderr_bytes = stderr_buf.lock().map(|g| g.clone()).unwrap_or_default();
+            let mut combined = String::new();
+            if !stdout_bytes.is_empty() {
+                combined.push_str(&String::from_utf8_lossy(&stdout_bytes));
+            }
+            if !stderr_bytes.is_empty() {
+                if !combined.is_empty() && !combined.ends_with('\n') {
+                    combined.push('\n');
+                }
+                combined.push_str(&String::from_utf8_lossy(&stderr_bytes));
+            }
+            let header = match exit_code {
+                Some(code) => format!("exit_code={code}\n"),
+                None => "exit_code=terminated_by_signal\n".to_owned(),
+            };
+            let cleaned = clean_terminal_output(&combined);
+            Ok((status.success(), format!("{header}{cleaned}"), exit_code))
+        }
+        Ok(Err(err)) => {
+            if let Some(h) = stdout_task {
+                h.abort();
+            }
+            if let Some(h) = stderr_task {
+                h.abort();
+            }
+            bail!("shell execution failed: {err}")
+        }
+        Err(_) => {
+            let _ = child.kill().await;
+            if let Some(h) = stdout_task {
+                h.abort();
+            }
+            if let Some(h) = stderr_task {
+                h.abort();
+            }
+            Ok((
+                false,
+                format!("exit_code=timeout\nCommand timed out after {timeout_secs}s."),
+                None,
+            ))
+        }
+    }
+}
+
 /// Strips ANSI CSI/OSC escape codes, collapses `\r` progress-bar overwrites to the final
 /// visible line content, and compresses runs of >2 blank lines to reduce token bloat.
 pub fn clean_terminal_output(raw: &str) -> String {
@@ -1482,6 +1619,16 @@ mod tests {
         assert!(ok.ok, "{}", ok.output);
         assert_eq!(ok.exit_code, Some(0));
         assert!(ok.output.contains("harness-ok"));
+
+        let batch = ws
+            .execute_tool(
+                "exec_shell",
+                &json!({"commands": ["echo batch-one", "echo batch-two"]}),
+            )
+            .await;
+        assert!(batch.ok, "{}", batch.output);
+        assert!(batch.output.contains("batch-one"));
+        assert!(batch.output.contains("batch-two"));
 
         let _ = fs::remove_dir_all(&dir);
     }
