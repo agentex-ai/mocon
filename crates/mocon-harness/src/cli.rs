@@ -382,12 +382,12 @@ async fn run_independent_critic(
         .filter(|m| m["role"].as_str() == Some("tool"))
         .filter_map(|m| m["content"].as_str())
         .rev()
-        .take(6)
+        .take(4)
         .collect::<Vec<_>>()
         .into_iter()
         .rev()
         .enumerate()
-        .map(|(i, content)| format!("[Tool Output #{}]\n{}", i + 1, truncate_utf8(content, 700)))
+        .map(|(i, content)| format!("[Tool Output #{}]\n{}", i + 1, truncate_utf8(content, 500)))
         .collect();
 
     let digest = if tool_outputs.is_empty() {
@@ -398,9 +398,9 @@ async fn run_independent_critic(
 
     let audit_user = format!(
         "[Original Task]\n{}\n\n[Recent Tool Execution Digest]\n{}\n\n[Candidate Final Answer]\n{}\n\nReturn ONLY a JSON object: {{\"verdict\":\"pass\"|\"revise\",\"missing\":[\"concrete unverified requirement or defect\"]}}.",
-        truncate_utf8(original_prompt, 4096),
+        truncate_utf8(original_prompt, 3072),
         digest,
-        truncate_utf8(candidate_answer, 2048),
+        truncate_utf8(candidate_answer, 1536),
     );
 
     let mut body = json!({
@@ -415,7 +415,7 @@ async fn run_independent_critic(
                 "content": audit_user
             }
         ],
-        "max_tokens": 1024,
+        "max_tokens": 256,
         "stream": true,
     });
     if let Some(effort) = reasoning_effort {

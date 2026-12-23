@@ -142,7 +142,7 @@ impl HarnessStrategy {
             ModelTier::Frontier => Self {
                 tier,
                 max_tool_output_bytes: 24 * 1024,
-                compaction_threshold_bytes: 180 * 1024,
+                compaction_threshold_bytes: 360 * 1024,
                 max_consecutive_stagnation: 3,
                 max_verification_nudges: 1,
                 strict_guardrails: false,
@@ -150,7 +150,7 @@ impl HarnessStrategy {
             ModelTier::Standard => Self {
                 tier,
                 max_tool_output_bytes: 16 * 1024,
-                compaction_threshold_bytes: 112 * 1024,
+                compaction_threshold_bytes: 192 * 1024,
                 max_consecutive_stagnation: 2,
                 max_verification_nudges: 1,
                 strict_guardrails: false,
@@ -833,6 +833,7 @@ impl CodingWorkspace {
             .with_context(|| format!("file is not valid UTF-8: {rel}"))?;
         let mut current = original.clone();
         let mut total_replacements = 0usize;
+        let mut last_edit_span: Option<(usize, usize)> = None;
 
         for (hunk_idx, (old_text, new_text, replace_all)) in hunks.iter().enumerate() {
             let mut effective_old = (*old_text).to_owned();
@@ -915,10 +916,12 @@ impl CodingWorkspace {
 
             current = if *replace_all {
                 total_replacements += matches.len();
+                last_edit_span = matches.first().map(|&offset| (offset, effective_new.len()));
                 current.replace(&effective_old, &effective_new)
             } else {
                 total_replacements += 1;
                 let offset = matches[0];
+                last_edit_span = Some((offset, effective_new.len()));
                 let mut next = String::with_capacity(
                     current.len().saturating_sub(effective_old.len()) + effective_new.len(),
                 );
@@ -930,17 +933,29 @@ impl CodingWorkspace {
         }
 
         fs::write(&path, &current)?;
-        Ok((
-            true,
-            format!(
-                "Edited {rel}: applied {} hunk(s), replaced {} occurrence(s) ({} -> {} bytes).",
-                hunks.len(),
-                total_replacements,
-                original.len(),
-                current.len()
-            ),
-            None,
-        ))
+        let mut msg = format!(
+            "Edited {rel}: applied {} hunk(s), replaced {} occurrence(s) ({} -> {} bytes).",
+            hunks.len(),
+            total_replacements,
+            original.len(),
+            current.len()
+        );
+        if let Some((offset, new_len)) = last_edit_span {
+            let safe_offset = offset.min(current.len());
+            let start_line = current[..safe_offset].bytes().filter(|&b| b == b'\n').count() + 1;
+            let end_offset = safe_offset.saturating_add(new_len).min(current.len());
+            let end_line = current[..end_offset].bytes().filter(|&b| b == b'\n').count() + 1;
+            let lines: Vec<&str> = current.lines().collect();
+            if !lines.is_empty() {
+                let ctx_start = start_line.saturating_sub(2).max(1);
+                let ctx_end = end_line.saturating_add(2).min(lines.len()).min(ctx_start + 11);
+                msg.push('\n');
+                for idx in ctx_start..=ctx_end {
+                    msg.push_str(&format!("L{idx}: {}\n", lines[idx - 1]));
+                }
+            }
+        }
+        Ok((true, msg, None))
     }
 
     fn write_file(&self, args: &Value) -> Result<(bool, String, Option<i32>)> {
@@ -1470,12 +1485,14 @@ pub enum StagnationAction {
     Halt(String),
 }
 
-/// Detects repeated identical failing tool invocations and injects nudges or halts loops.
+/// Detects repeated identical failing tool invocations and prolonged shell no-progress streaks,
+/// injecting corrective nudges or halting hopeless spin loops early to save latency and tokens.
 #[derive(Clone, Debug)]
 pub struct StagnationTracker {
     max_consecutive: u32,
     last_signature: Option<String>,
     streak: u32,
+    shell_fail_streak: u32,
 }
 
 impl StagnationTracker {
@@ -1484,10 +1501,18 @@ impl StagnationTracker {
             max_consecutive: max_consecutive.max(2),
             last_signature: None,
             streak: 0,
+            shell_fail_streak: 0,
         }
     }
 
     pub fn record(&mut self, tool: &str, args: &str, outcome: &ToolOutcome) -> StagnationAction {
+        if tool == "exec_shell" {
+            if outcome.ok {
+                self.shell_fail_streak = 0;
+            } else {
+                self.shell_fail_streak = self.shell_fail_streak.saturating_add(1);
+            }
+        }
         if outcome.ok {
             self.last_signature = None;
             self.streak = 0;
@@ -1517,6 +1542,16 @@ impl StagnationTracker {
             StagnationAction::Nudge(format!(
                 "\n\n[Harness Hint] You repeated the exact same failing `{tool}` call ({}x). Inspect the error output carefully and change your approach before retrying.",
                 self.streak
+            ))
+        } else if tool == "exec_shell" && self.shell_fail_streak >= 14 {
+            StagnationAction::Halt(format!(
+                "No-progress breaker: {} consecutive failing `exec_shell` commands without a passing run.",
+                self.shell_fail_streak
+            ))
+        } else if tool == "exec_shell" && matches!(self.shell_fail_streak, 6 | 10) {
+            StagnationAction::Nudge(format!(
+                "\n\n[Harness Strategy Shift] {} consecutive `exec_shell` commands have failed. Stop making small blind tweaks; step back, re-read the root error and core requirements, and try a fundamentally different diagnosis or approach.",
+                self.shell_fail_streak
             ))
         } else {
             StagnationAction::Continue
@@ -1637,12 +1672,12 @@ pub fn compact_trajectory(messages: &mut [Value], threshold_bytes: usize) -> usi
         let Some(content) = msg["content"].as_str() else {
             continue;
         };
-        if content.len() <= 2048 {
+        if content.len() <= 1024 {
             continue;
         }
         let orig_bytes = content.len();
         let orig_lines = content.lines().count();
-        let shrunk = truncate_head_tail(content, 768);
+        let shrunk = truncate_head_tail(content, 512);
         msg["content"] = json!(format!(
             "[compacted from {orig_bytes} bytes, {orig_lines} lines]\n{shrunk}"
         ));
@@ -1694,8 +1729,11 @@ mod tests {
     use super::*;
 
     fn temp_workspace() -> (PathBuf, CodingWorkspace) {
+        static NEXT_ID: AtomicUsize = AtomicUsize::new(0);
+        let id = NEXT_ID.fetch_add(1, Ordering::Relaxed);
         let dir = std::env::temp_dir().join(format!(
-            "mocon-coding-test-{}",
+            "mocon-coding-test-{}-{}-{id}",
+            std::process::id(),
             std::time::SystemTime::now()
                 .duration_since(std::time::UNIX_EPOCH)
                 .unwrap()
@@ -2073,5 +2111,77 @@ mod tests {
         assert!(outcome.output.contains("BEFORE_HANG_MARKER"), "{}", outcome.output);
 
         let _ = fs::remove_dir_all(&dir);
+    }
+
+    #[tokio::test]
+    async fn edit_file_returns_surrounding_numbered_context_snippet() {
+        let (dir, ws) = temp_workspace();
+        fs::write(
+            dir.join("ctx.rs"),
+            "fn a() {}\nfn b() {\n    let x = 1;\n}\nfn c() {}\n",
+        )
+        .unwrap();
+
+        let edited = ws
+            .execute_tool(
+                "edit_file",
+                &json!({"path": "ctx.rs", "old_text": "let x = 1;", "new_text": "let x = 99;"}),
+            )
+            .await;
+        assert!(edited.ok, "{}", edited.output);
+        assert!(edited.output.contains("L3:     let x = 99;"), "{}", edited.output);
+        assert!(edited.output.contains("L2: fn b() {"), "{}", edited.output);
+        assert!(edited.output.contains("L4: }"), "{}", edited.output);
+
+        let _ = fs::remove_dir_all(&dir);
+    }
+
+    #[test]
+    fn no_progress_shell_detector_nudges_at_six_and_halts_at_fourteen() {
+        let mut tracker = StagnationTracker::new(3);
+        let fail = ToolOutcome {
+            ok: false,
+            output: "exit_code=1\nfail".into(),
+            exit_code: Some(1),
+            truncated: false,
+        };
+        let pass = ToolOutcome {
+            ok: true,
+            output: "exit_code=0\nok".into(),
+            exit_code: Some(0),
+            truncated: false,
+        };
+
+        for i in 1..=5 {
+            assert_eq!(
+                tracker.record("exec_shell", &format!("{{\"command\":\"try {i}\"}}"), &fail),
+                StagnationAction::Continue
+            );
+        }
+        assert!(matches!(
+            tracker.record("exec_shell", "{\"command\":\"try 6\"}", &fail),
+            StagnationAction::Nudge(msg) if msg.contains("[Harness Strategy Shift]")
+        ));
+        for i in 7..=13 {
+            let act = tracker.record("exec_shell", &format!("{{\"command\":\"try {i}\"}}"), &fail);
+            if i == 10 {
+                assert!(matches!(act, StagnationAction::Nudge(_)));
+            } else {
+                assert_eq!(act, StagnationAction::Continue);
+            }
+        }
+        assert!(matches!(
+            tracker.record("exec_shell", "{\"command\":\"try 14\"}", &fail),
+            StagnationAction::Halt(msg) if msg.contains("No-progress breaker")
+        ));
+        // A passing shell run resets the streak cleanly.
+        assert_eq!(
+            tracker.record("exec_shell", "{\"command\":\"ok\"}", &pass),
+            StagnationAction::Continue
+        );
+        assert_eq!(
+            tracker.record("exec_shell", "{\"command\":\"try 15\"}", &fail),
+            StagnationAction::Continue
+        );
     }
 }
