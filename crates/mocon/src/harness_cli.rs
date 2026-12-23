@@ -13,7 +13,8 @@ use mocon_harness::coding::{
     is_readonly_tool,
 };
 use model_gateway::{
-    Config as GatewayConfig, Gateway, ToolCall, read_chat_completion, response_body,
+    Config as GatewayConfig, Gateway, ModelOutputLength, ToolCall, read_chat_completion,
+    response_body,
 };
 use serde::{Deserialize, Serialize};
 use serde_json::{Value, json};
@@ -367,10 +368,12 @@ pub async fn run_coding_harness_with_options(
             "model": model,
             "messages": messages,
             "tools": tools,
+            "max_tokens": 8192,
             "stream": true,
         });
         let mut completion = None;
         let mut last_err = None;
+        let mut hit_output_length = false;
         for attempt in 0..5u32 {
             if attempt > 0 {
                 // Backoff 3s, 6s, 12s, 24s to survive transient 502/429 and gateway cooldowns.
@@ -422,6 +425,10 @@ pub async fn run_coding_harness_with_options(
                     completion = Some(done);
                     break;
                 }
+                Err(err) if err.is::<ModelOutputLength>() => {
+                    hit_output_length = true;
+                    break;
+                }
                 Err(err) => {
                     last_err = Some(err);
                     if attempt < 4 {
@@ -429,6 +436,17 @@ pub async fn run_coding_harness_with_options(
                     }
                 }
             }
+        }
+        if hit_output_length {
+            if rounds < config.max_rounds {
+                messages.push(json!({
+                    "role": "user",
+                    "content": "[Harness Output Limit] Your previous response was truncated at the max_tokens limit (finish_reason=length). Keep each response concise: write large files in smaller modules/chunks or use targeted `edit_file` changes."
+                }));
+                continue;
+            }
+            status = "max_rounds_reached".into();
+            break;
         }
         let completion = match completion {
             Some(done) => done,
