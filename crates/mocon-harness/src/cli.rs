@@ -64,6 +64,7 @@ pub struct HarnessRunOptions<'a> {
     pub plan_model: Option<&'a str>,
     pub reasoning_effort: Option<&'a str>,
     pub enable_critic: bool,
+    pub timeout_secs: Option<u64>,
 }
 
 #[derive(Clone, Debug, Deserialize)]
@@ -89,12 +90,13 @@ struct CliArgs {
     verify_cmd: Option<String>,
     max_rounds: usize,
     max_tools: usize,
+    timeout_secs: Option<u64>,
     trajectory_path: Option<PathBuf>,
     json_stdout: bool,
 }
 
 fn usage() -> &'static str {
-    "用法：mocon --harness-run (--prompt <文本|-> | --prompt-file <路径>) [--workspace <目录>] [--model <模型>] [--plan-model <规划/审计模型>] [--reasoning-effort low|medium|high|max] [--no-critic] [--provider-url <URL>] [--protocol openai-chat|openai-responses|anthropic-messages|gemini] [--api-key-env <ENV>] [--tier frontier|standard|compact] [--advisor-cmd <Sidecar命令>] [--advisor-url <HTTPURL>] [--verify-cmd <验收命令>] [--max-rounds <N>] [--max-tools <N>] [--trajectory <输出JSON>] [--json]"
+    "用法：mocon --harness-run (--prompt <文本|-> | --prompt-file <路径>) [--workspace <目录>] [--model <模型>] [--plan-model <规划/审计模型>] [--reasoning-effort low|medium|high|max] [--no-critic] [--provider-url <URL>] [--protocol openai-chat|openai-responses|anthropic-messages|gemini] [--api-key-env <ENV>] [--tier frontier|standard|compact] [--advisor-cmd <Sidecar命令>] [--advisor-url <HTTPURL>] [--verify-cmd <验收命令>] [--max-rounds <N>] [--max-tools <N>] [--timeout-secs <秒>] [--trajectory <输出JSON>] [--json]"
 }
 
 fn parse_args(args: impl Iterator<Item = OsString>) -> Result<CliArgs> {
@@ -114,6 +116,7 @@ fn parse_args(args: impl Iterator<Item = OsString>) -> Result<CliArgs> {
     let mut verify_cmd: Option<String> = None;
     let mut max_rounds: usize = 96;
     let mut max_tools: usize = 240;
+    let mut timeout_secs: Option<u64> = None;
     let mut trajectory_path: Option<PathBuf> = None;
     let mut json_stdout = false;
 
@@ -200,6 +203,14 @@ fn parse_args(args: impl Iterator<Item = OsString>) -> Result<CliArgs> {
                     .context("--max-tools 须为正整数")?
                     .clamp(1, 512);
             }
+            "--timeout-secs" => {
+                let raw = args.next().with_context(usage)?;
+                let secs = raw
+                    .to_string_lossy()
+                    .parse::<u64>()
+                    .context("--timeout-secs 须为非负整数")?;
+                timeout_secs = (secs > 0).then_some(secs);
+            }
             "--trajectory" => {
                 trajectory_path = Some(PathBuf::from(args.next().with_context(usage)?));
             }
@@ -231,6 +242,7 @@ fn parse_args(args: impl Iterator<Item = OsString>) -> Result<CliArgs> {
         verify_cmd,
         max_rounds,
         max_tools,
+        timeout_secs,
         trajectory_path,
         json_stdout,
     })
@@ -629,11 +641,23 @@ pub async fn run_coding_harness_with_options(
     let mut critic_checked = false;
     let mut critic_verdict: Option<String> = None;
     let mut critic_revisions = 0u32;
+    let mut time_warned = false;
     let mut verification_passed: Option<bool> = None;
     let advisor_client = reqwest::Client::builder().no_proxy().build().ok();
     let mut sidecar = options.advisor_cmd.and_then(SonicSidecar::spawn);
 
     while rounds < config.max_rounds {
+        if let Some(limit_secs) = options.timeout_secs
+            && started.elapsed().as_secs() >= limit_secs
+        {
+            status = "time_budget_reached".into();
+            if final_answer.is_empty() {
+                final_answer = format!(
+                    "Reached wall-clock time budget ({limit_secs}s) after {rounds} round(s)."
+                );
+            }
+            break;
+        }
         rounds += 1;
         compactions += compact_trajectory(
             &mut messages,
@@ -1042,6 +1066,23 @@ pub async fn run_coding_harness_with_options(
                 ));
             }
         }
+        if let Some(limit_secs) = options.timeout_secs
+            && !time_warned
+        {
+            let elapsed = started.elapsed().as_secs();
+            let remaining = limit_secs.saturating_sub(elapsed);
+            let warn_window = (limit_secs / 6).clamp(30, 90);
+            if remaining <= warn_window {
+                time_warned = true;
+                if let Some(last_msg) = messages.last_mut()
+                    && let Some(text) = last_msg["content"].as_str()
+                {
+                    last_msg["content"] = json!(format!(
+                        "{text}\n\n[Harness Time Budget Warning] Only ~{remaining}s remaining before the wall-clock deadline. Finalize edits, run a quick verification, and deliver your final summary immediately."
+                    ));
+                }
+            }
+        }
         if rounds == config.max_rounds {
             status = "max_rounds_reached".into();
         }
@@ -1102,6 +1143,7 @@ pub fn launch_with_fallback(
                 plan_model: plan_route.as_deref(),
                 reasoning_effort: cli.reasoning_effort.as_deref(),
                 enable_critic: !cli.no_critic,
+                timeout_secs: cli.timeout_secs,
             },
         ))?;
 

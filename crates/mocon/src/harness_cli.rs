@@ -525,4 +525,54 @@ mod tests {
         assert_eq!(report.critic_verdict.as_deref(), Some("sidecar_pass"));
         assert_eq!(critic_calls.load(Ordering::SeqCst), 0);
     }
+
+    #[tokio::test]
+    async fn time_budget_warns_and_exits_cleanly_before_hard_kill() {
+        let dir = tempfile::tempdir().unwrap();
+        let app = Router::new().route(
+            "/v1/chat/completions",
+            post(|Json(_body): Json<Value>| async move {
+                let d1 = json!({"choices":[{"delta":{"tool_calls":[{"index":0,"id":"s1","type":"function","function":{"name":"exec_shell","arguments":"{\"command\":\"echo tick\"}"}}]}}]});
+                let fin = json!({"choices":[{"finish_reason":"tool_calls"}]});
+                let sse = format!("data: {d1}\n\ndata: {fin}\n\ndata: [DONE]\n\n");
+                tokio::time::sleep(std::time::Duration::from_millis(650)).await;
+                ([("content-type", "text/event-stream")], sse)
+            }),
+        );
+
+        let listener = TcpListener::bind("127.0.0.1:0").await.unwrap();
+        let addr = listener.local_addr().unwrap();
+        let server = tokio::spawn(async move {
+            axum::serve(listener, app).await.unwrap();
+        });
+
+        let toml_src = format!(
+            "default_route = \"mock\"\n[providers.mock]\nbase_url = \"http://{addr}/v1\"\n[routes]\nmock = [{{ provider = \"mock\", model = \"mock-coder\", tools = true }}]\n"
+        );
+        let gateway = Gateway::new(GatewayConfig::parse(&toml_src).unwrap().without_usage()).unwrap();
+        let mut cfg = CodingHarnessConfig::new(dir.path().to_path_buf());
+        let report = run_coding_harness_with_options(
+            &gateway,
+            "mock",
+            "Loop until time budget",
+            &mut cfg,
+            HarnessRunOptions {
+                timeout_secs: Some(1),
+                enable_critic: false,
+                ..Default::default()
+            },
+        )
+        .await
+        .unwrap();
+
+        server.abort();
+
+        assert_eq!(report.status, "time_budget_reached");
+        assert!(report.rounds >= 1 && report.rounds <= 3);
+        assert!(report.messages.iter().any(|m| {
+            m["content"]
+                .as_str()
+                .is_some_and(|t| t.contains("[Harness Time Budget Warning]"))
+        }));
+    }
 }

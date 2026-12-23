@@ -97,6 +97,7 @@ class MoconHarborAgent(BaseAgent):
         verify_cmd: str | None = None,
         max_rounds: int = 96,
         max_tools: int = 240,
+        timeout_secs: int | None = None,
         **kwargs: Any,
     ) -> None:
         super().__init__(logs_dir=logs_dir, model_name=model_name, **kwargs)
@@ -113,6 +114,7 @@ class MoconHarborAgent(BaseAgent):
         self.verify_cmd = verify_cmd
         self.max_rounds = int(max_rounds)
         self.max_tools = int(max_tools)
+        self.timeout_secs = int(timeout_secs) if timeout_secs is not None else None
 
     @staticmethod
     def name() -> str:
@@ -193,6 +195,8 @@ class MoconHarborAgent(BaseAgent):
             cmd_parts.extend(["--advisor-url", shlex.quote(self.advisor_url)])
         if self.verify_cmd:
             cmd_parts.extend(["--verify-cmd", shlex.quote(self.verify_cmd)])
+        if self.timeout_secs and self.timeout_secs > 0:
+            cmd_parts.extend(["--timeout-secs", str(self.timeout_secs)])
 
         # Upload instruction safely to avoid shell-escaping or heredoc-delimiter collisions.
         local_prompt = self.logs_dir / "mocon-prompt.txt"
