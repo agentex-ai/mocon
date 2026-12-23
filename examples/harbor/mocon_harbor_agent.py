@@ -69,11 +69,48 @@ def _infer_connection(model_name: str | None) -> tuple[str | None, str | None, s
 
 
 class MoconHarborAgent(BaseAgent):
-    """Runs headless `mocon --harness-run` inside Harbor evaluation containers."""
+    """Runs headless `mocon --harness-run` inside Harbor evaluation containers.
+
+    Configuration is passed via Harbor `--agent-kwarg key=value` instead of custom env vars.
+    Only standard provider API keys (e.g. DEEPSEEK_API_KEY / ANTHROPIC_API_KEY / OPENAI_API_KEY)
+    are forwarded through the container environment.
+    """
 
     TRAJECTORY_FILE = "/tmp/mocon-trajectory.json"
     PROMPT_FILE = "/tmp/mocon-prompt.txt"
     CONTAINER_BIN = "/usr/local/bin/mocon"
+
+    def __init__(
+        self,
+        logs_dir: Path,
+        model_name: str | None = None,
+        binary: str | None = None,
+        provider_url: str | None = None,
+        protocol: str | None = None,
+        api_key_env: str | None = None,
+        plan_model: str | None = None,
+        reasoning_effort: str | None = None,
+        no_critic: bool = False,
+        tier: str | None = None,
+        advisor_url: str | None = None,
+        verify_cmd: str | None = None,
+        max_rounds: int = 96,
+        max_tools: int = 240,
+        **kwargs: Any,
+    ) -> None:
+        super().__init__(logs_dir=logs_dir, model_name=model_name, **kwargs)
+        self.binary = binary
+        self.provider_url = provider_url
+        self.protocol = protocol
+        self.api_key_env = api_key_env
+        self.plan_model = plan_model
+        self.reasoning_effort = reasoning_effort
+        self.no_critic = str(no_critic).lower() in {"1", "true", "yes"} if isinstance(no_critic, str) else bool(no_critic)
+        self.tier = tier
+        self.advisor_url = advisor_url
+        self.verify_cmd = verify_cmd
+        self.max_rounds = int(max_rounds)
+        self.max_tools = int(max_tools)
 
     @staticmethod
     def name() -> str:
@@ -83,12 +120,16 @@ class MoconHarborAgent(BaseAgent):
         return "0.1.0"
 
     async def setup(self, environment: BaseEnvironment) -> None:
-        binary = Path(os.environ.get("MOCON_BINARY", "/root/mocon-linux-out/mocon"))
+        binary = Path(
+            self.binary
+            or os.environ.get("MOCON_BINARY")
+            or "/root/mocon-linux-out/mocon"
+        )
         if not binary.is_file():
             raise FileNotFoundError(
                 f"Linux headless mocon binary not found at {binary}. "
                 "Build it with `cargo build --locked --release --no-default-features -p mocon` "
-                "and set MOCON_BINARY."
+                "and pass `--agent-kwarg binary=/path/to/mocon`."
             )
         await environment.upload_file(binary, self.CONTAINER_BIN)
         await environment.exec(f"chmod +x {shlex.quote(self.CONTAINER_BIN)}")
@@ -99,34 +140,20 @@ class MoconHarborAgent(BaseAgent):
         environment: BaseEnvironment,
         context: AgentContext,
     ) -> None:
-        protocol, bare_model, default_base_url, default_key_env = _infer_connection(
+        inferred_protocol, bare_model, default_base_url, default_key_env = _infer_connection(
             self.model_name
         )
-        env: dict[str, str] = {
-            "MOCON_HARNESS_PROFILE": "coding",
-        }
-        for key in (
-            "ANTHROPIC_API_KEY",
-            "ANTHROPIC_BASE_URL",
-            "OPENAI_API_KEY",
-            "OPENAI_BASE_URL",
-            "DEEPSEEK_API_KEY",
-            "GEMINI_API_KEY",
-            "MOCON_HARNESS_BASE_URL",
-            "MOCON_HARNESS_PROTOCOL",
-            "MOCON_HARNESS_API_KEY_ENV",
-            "MOCON_HARNESS_TIER",
-            "MOCON_HARNESS_PLAN_MODEL",
-            "MOCON_HARNESS_REASONING_EFFORT",
-            "MOCON_HARNESS_NO_CRITIC",
-            "MOCON_SONIC_DECISION_URL",
-            "MOCON_HARNESS_VERIFY_CMD",
-        ):
-            if val := os.environ.get(key):
-                env[key] = val
+        protocol = self.protocol or inferred_protocol
+        provider_url = self.provider_url or default_base_url
+        api_key_env = self.api_key_env or default_key_env
 
-        max_rounds = int(os.environ.get("MOCON_MAX_ROUNDS", "96"))
-        max_tools = int(os.environ.get("MOCON_MAX_TOOLS", "240"))
+        # Forward only required secret/provider env vars into the container.
+        env: dict[str, str] = {}
+        if api_key_env and (secret := os.environ.get(api_key_env)):
+            env[api_key_env] = secret
+        for base_url_key in ("ANTHROPIC_BASE_URL", "OPENAI_BASE_URL"):
+            if not provider_url and (val := os.environ.get(base_url_key)):
+                env[base_url_key] = val
 
         cmd_parts = [
             shlex.quote(self.CONTAINER_BIN),
@@ -136,22 +163,32 @@ class MoconHarborAgent(BaseAgent):
             "--workspace",
             ".",
             "--max-rounds",
-            str(max_rounds),
+            str(self.max_rounds),
             "--max-tools",
-            str(max_tools),
+            str(self.max_tools),
             "--trajectory",
             shlex.quote(self.TRAJECTORY_FILE),
         ]
         if bare_model:
             cmd_parts.extend(["--model", shlex.quote(bare_model)])
+        if self.plan_model:
+            cmd_parts.extend(["--plan-model", shlex.quote(self.plan_model)])
+        if self.reasoning_effort:
+            cmd_parts.extend(["--reasoning-effort", shlex.quote(self.reasoning_effort)])
+        if self.no_critic:
+            cmd_parts.append("--no-critic")
         if protocol:
             cmd_parts.extend(["--protocol", shlex.quote(protocol)])
-        provider_url = os.environ.get("MOCON_HARNESS_BASE_URL") or default_base_url
         if provider_url:
             cmd_parts.extend(["--provider-url", shlex.quote(provider_url)])
-        api_key_env = os.environ.get("MOCON_HARNESS_API_KEY_ENV") or default_key_env
         if api_key_env and api_key_env in env:
             cmd_parts.extend(["--api-key-env", shlex.quote(api_key_env)])
+        if self.tier:
+            cmd_parts.extend(["--tier", shlex.quote(self.tier)])
+        if self.advisor_url:
+            cmd_parts.extend(["--advisor-url", shlex.quote(self.advisor_url)])
+        if self.verify_cmd:
+            cmd_parts.extend(["--verify-cmd", shlex.quote(self.verify_cmd)])
 
         # Upload instruction safely to avoid shell-escaping or heredoc-delimiter collisions.
         local_prompt = self.logs_dir / "mocon-prompt.txt"

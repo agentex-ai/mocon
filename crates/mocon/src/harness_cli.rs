@@ -97,24 +97,16 @@ fn parse_args(args: impl Iterator<Item = OsString>) -> Result<CliArgs> {
     let mut args = args.peekable();
     let mut prompt: Option<String> = None;
     let mut workspace = std::env::current_dir().context("无法获取当前工作目录")?;
-    let mut model = std::env::var("MOCON_HARNESS_MODEL").ok();
-    let mut plan_model = std::env::var("MOCON_HARNESS_PLAN_MODEL")
-        .ok()
-        .filter(|s| !s.trim().is_empty());
-    let mut reasoning_effort = std::env::var("MOCON_HARNESS_REASONING_EFFORT")
-        .ok()
-        .filter(|s| !s.trim().is_empty());
-    let mut no_critic = std::env::var("MOCON_HARNESS_NO_CRITIC")
-        .ok()
-        .is_some_and(|v| matches!(v.trim().to_ascii_lowercase().as_str(), "1" | "true" | "yes"));
-    let mut provider_url = std::env::var("MOCON_HARNESS_BASE_URL").ok();
-    let mut protocol = std::env::var("MOCON_HARNESS_PROTOCOL").ok();
-    let mut api_key_env = std::env::var("MOCON_HARNESS_API_KEY_ENV").ok();
-    let mut tier = std::env::var("MOCON_HARNESS_TIER")
-        .ok()
-        .and_then(|raw| ModelTier::parse(&raw));
-    let mut advisor_url = std::env::var("MOCON_SONIC_DECISION_URL").ok();
-    let mut verify_cmd = std::env::var("MOCON_HARNESS_VERIFY_CMD").ok();
+    let mut model: Option<String> = None;
+    let mut plan_model: Option<String> = None;
+    let mut reasoning_effort: Option<String> = None;
+    let mut no_critic = false;
+    let mut provider_url: Option<String> = None;
+    let mut protocol: Option<String> = None;
+    let mut api_key_env: Option<String> = None;
+    let mut tier: Option<ModelTier> = None;
+    let mut advisor_url: Option<String> = None;
+    let mut verify_cmd: Option<String> = None;
     let mut max_rounds: usize = 96;
     let mut max_tools: usize = 240;
     let mut trajectory_path: Option<PathBuf> = None;
