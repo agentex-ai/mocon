@@ -32,6 +32,8 @@ const STREAM_PROGRESS_TIMEOUT: Duration = Duration::from_secs(120);
 pub struct HarnessReport {
     pub status: String,
     pub model: String,
+    pub plan_model: Option<String>,
+    pub reasoning_effort: Option<String>,
     pub initial_tier: ModelTier,
     pub effective_tier: ModelTier,
     pub tier_downgraded: bool,
@@ -40,6 +42,8 @@ pub struct HarnessReport {
     pub tool_calls: usize,
     pub compactions: usize,
     pub verification_passed: Option<bool>,
+    pub critic_verdict: Option<String>,
+    pub critic_revisions: u32,
     pub input_tokens: u64,
     pub cached_input_tokens: u64,
     pub output_tokens: u64,
@@ -49,10 +53,30 @@ pub struct HarnessReport {
     pub messages: Vec<Value>,
 }
 
+#[derive(Clone, Debug, Default)]
+pub struct HarnessRunOptions<'a> {
+    pub verify_cmd: Option<&'a str>,
+    pub explicit_tier: Option<ModelTier>,
+    pub advisor_url: Option<&'a str>,
+    pub plan_model: Option<&'a str>,
+    pub reasoning_effort: Option<&'a str>,
+    pub enable_critic: bool,
+}
+
+#[derive(Clone, Debug, Deserialize)]
+struct CriticVerdict {
+    verdict: String,
+    #[serde(default)]
+    missing: Vec<String>,
+}
+
 struct CliArgs {
     prompt: String,
     workspace: PathBuf,
     model: Option<String>,
+    plan_model: Option<String>,
+    reasoning_effort: Option<String>,
+    no_critic: bool,
     provider_url: Option<String>,
     protocol: Option<String>,
     api_key_env: Option<String>,
@@ -66,7 +90,7 @@ struct CliArgs {
 }
 
 fn usage() -> &'static str {
-    "用法：mocon --harness-run (--prompt <文本|-> | --prompt-file <路径>) [--workspace <目录>] [--model <模型>] [--provider-url <URL>] [--protocol openai-chat|openai-responses|anthropic-messages|gemini] [--api-key-env <ENV>] [--tier frontier|standard|compact] [--advisor-url <SonicDecisionNanoURL>] [--verify-cmd <验收命令>] [--max-rounds <N>] [--max-tools <N>] [--trajectory <输出JSON>] [--json]"
+    "用法：mocon --harness-run (--prompt <文本|-> | --prompt-file <路径>) [--workspace <目录>] [--model <模型>] [--plan-model <规划/审计模型>] [--reasoning-effort low|medium|high|max] [--no-critic] [--provider-url <URL>] [--protocol openai-chat|openai-responses|anthropic-messages|gemini] [--api-key-env <ENV>] [--tier frontier|standard|compact] [--advisor-url <SonicDecisionNanoURL>] [--verify-cmd <验收命令>] [--max-rounds <N>] [--max-tools <N>] [--trajectory <输出JSON>] [--json]"
 }
 
 fn parse_args(args: impl Iterator<Item = OsString>) -> Result<CliArgs> {
@@ -74,6 +98,15 @@ fn parse_args(args: impl Iterator<Item = OsString>) -> Result<CliArgs> {
     let mut prompt: Option<String> = None;
     let mut workspace = std::env::current_dir().context("无法获取当前工作目录")?;
     let mut model = std::env::var("MOCON_HARNESS_MODEL").ok();
+    let mut plan_model = std::env::var("MOCON_HARNESS_PLAN_MODEL")
+        .ok()
+        .filter(|s| !s.trim().is_empty());
+    let mut reasoning_effort = std::env::var("MOCON_HARNESS_REASONING_EFFORT")
+        .ok()
+        .filter(|s| !s.trim().is_empty());
+    let mut no_critic = std::env::var("MOCON_HARNESS_NO_CRITIC")
+        .ok()
+        .is_some_and(|v| matches!(v.trim().to_ascii_lowercase().as_str(), "1" | "true" | "yes"));
     let mut provider_url = std::env::var("MOCON_HARNESS_BASE_URL").ok();
     let mut protocol = std::env::var("MOCON_HARNESS_PROTOCOL").ok();
     let mut api_key_env = std::env::var("MOCON_HARNESS_API_KEY_ENV").ok();
@@ -114,6 +147,20 @@ fn parse_args(args: impl Iterator<Item = OsString>) -> Result<CliArgs> {
             }
             "--model" | "-m" => {
                 model = Some(args.next().with_context(usage)?.to_string_lossy().into_owned());
+            }
+            "--plan-model" => {
+                plan_model = Some(args.next().with_context(usage)?.to_string_lossy().into_owned());
+            }
+            "--reasoning-effort" => {
+                let raw = args.next().with_context(usage)?.to_string_lossy().trim().to_ascii_lowercase();
+                ensure!(
+                    matches!(raw.as_str(), "low" | "medium" | "high" | "max" | "xhigh"),
+                    "--reasoning-effort 须为 low | medium | high | max"
+                );
+                reasoning_effort = Some(raw);
+            }
+            "--no-critic" => {
+                no_critic = true;
             }
             "--provider-url" => {
                 provider_url = Some(args.next().with_context(usage)?.to_string_lossy().into_owned());
@@ -172,6 +219,9 @@ fn parse_args(args: impl Iterator<Item = OsString>) -> Result<CliArgs> {
         prompt,
         workspace,
         model,
+        plan_model,
+        reasoning_effort,
+        no_critic,
         provider_url,
         protocol,
         api_key_env,
@@ -185,7 +235,10 @@ fn parse_args(args: impl Iterator<Item = OsString>) -> Result<CliArgs> {
     })
 }
 
-fn build_gateway_and_model(cli: &CliArgs, data_root: Option<&Path>) -> Result<(Gateway, String)> {
+fn build_gateway_and_model(
+    cli: &CliArgs,
+    data_root: Option<&Path>,
+) -> Result<(Gateway, String, Option<String>)> {
     // 1. Explicit provider URL or standard Harbor env vars -> zero-config in-memory Gateway.
     let inferred = if cli.provider_url.is_some() {
         Some((
@@ -241,9 +294,23 @@ fn build_gateway_and_model(cli: &CliArgs, data_root: Option<&Path>) -> Result<(G
             "\n[routes]\nharness = [{{ provider = \"harness\", model = {:?}, tools = true }}]\n",
             model_name
         ));
+        let plan_route = if let Some(pm) = cli
+            .plan_model
+            .as_deref()
+            .map(str::trim)
+            .filter(|s| !s.is_empty() && *s != model_name)
+        {
+            toml_src.push_str(&format!(
+                "harness-plan = [{{ provider = \"harness\", model = {:?}, tools = true }}]\n",
+                pm
+            ));
+            Some("harness-plan".to_owned())
+        } else {
+            None
+        };
         let config = GatewayConfig::parse(&toml_src)?.without_usage();
         let gateway = Gateway::new(config)?;
-        return Ok((gateway, "harness".into()));
+        return Ok((gateway, "harness".into(), plan_route));
     }
 
     // 2. Fallback to Mocon's configured models.toml + installed model plugins + Keyring credentials.
@@ -255,7 +322,123 @@ fn build_gateway_and_model(cli: &CliArgs, data_root: Option<&Path>) -> Result<(G
         .model
         .clone()
         .unwrap_or_else(|| gateway.default_route().to_owned());
-    Ok((gateway, model))
+    let plan_route = cli
+        .plan_model
+        .clone()
+        .filter(|s| !s.trim().is_empty() && s != &model);
+    Ok((gateway, model, plan_route))
+}
+
+fn truncate_utf8(text: &str, max_bytes: usize) -> &str {
+    if text.len() <= max_bytes {
+        return text;
+    }
+    let mut end = max_bytes;
+    while end > 0 && !text.is_char_boundary(end) {
+        end -= 1;
+    }
+    &text[..end]
+}
+
+fn parse_critic_verdict(raw: &str) -> Option<CriticVerdict> {
+    let trimmed = raw.trim();
+    let stripped = trimmed
+        .strip_prefix("```json")
+        .or_else(|| trimmed.strip_prefix("```"))
+        .map(str::trim)
+        .and_then(|s| s.strip_suffix("```"))
+        .map(str::trim)
+        .unwrap_or(trimmed);
+    let start = stripped.find('{')?;
+    let end = stripped.rfind('}')?;
+    if end < start {
+        return None;
+    }
+    let mut verdict: CriticVerdict = serde_json::from_str(&stripped[start..=end]).ok()?;
+    verdict.verdict = verdict.verdict.trim().to_ascii_lowercase();
+    if matches!(verdict.verdict.as_str(), "pass" | "revise") {
+        verdict.missing.retain(|item| !item.trim().is_empty());
+        Some(verdict)
+    } else {
+        None
+    }
+}
+
+/// Independent Pre-Completion Verification Pass (Critic).
+/// Runs in a clean, isolated single-turn context (no tool definitions, no main-history pollution)
+/// to catch premature "Done." completions, unverified edge cases, or missed task requirements.
+/// Fail-open: returns `None` on network/HTTP/parse errors so it never degrades reliability.
+async fn run_independent_critic(
+    gateway: &Gateway,
+    critic_model: &str,
+    reasoning_effort: Option<&str>,
+    original_prompt: &str,
+    messages: &[Value],
+    candidate_answer: &str,
+) -> Option<(CriticVerdict, Option<model_gateway::TokenUsage>)> {
+    let tool_outputs: Vec<String> = messages
+        .iter()
+        .filter(|m| m["role"].as_str() == Some("tool"))
+        .filter_map(|m| m["content"].as_str())
+        .rev()
+        .take(6)
+        .collect::<Vec<_>>()
+        .into_iter()
+        .rev()
+        .enumerate()
+        .map(|(i, content)| format!("[Tool Output #{}]\n{}", i + 1, truncate_utf8(content, 700)))
+        .collect();
+
+    let digest = if tool_outputs.is_empty() {
+        "(no tool outputs recorded)".to_owned()
+    } else {
+        tool_outputs.join("\n\n")
+    };
+
+    let audit_user = format!(
+        "[Original Task]\n{}\n\n[Recent Tool Execution Digest]\n{}\n\n[Candidate Final Answer]\n{}\n\nReturn ONLY a JSON object: {{\"verdict\":\"pass\"|\"revise\",\"missing\":[\"concrete unverified requirement or defect\"]}}.",
+        truncate_utf8(original_prompt, 4096),
+        digest,
+        truncate_utf8(candidate_answer, 2048),
+    );
+
+    let mut body = json!({
+        "model": critic_model,
+        "messages": [
+            {
+                "role": "system",
+                "content": "You are an independent, skeptical pre-completion verification auditor for a terminal coding agent. Compare the Original Task against the Recent Tool Execution Digest and Candidate Final Answer. Return ONLY valid JSON: {\"verdict\":\"pass\",\"missing\":[]} if the task requirements are genuinely satisfied and verified by observed tool outputs; or {\"verdict\":\"revise\",\"missing\":[\"...\"]} ONLY when there is a concrete, actionable omission, failing check, wrong output path/format, or unverified critical requirement. Do not nitpick style or request redundant re-runs."
+            },
+            {
+                "role": "user",
+                "content": audit_user
+            }
+        ],
+        "max_tokens": 1024,
+        "stream": true,
+    });
+    if let Some(effort) = reasoning_effort {
+        body["reasoning_effort"] = json!(effort);
+    }
+
+    let routed = gateway
+        .request_chat(body, false, None, |_| async { Ok(()) })
+        .await
+        .ok()?;
+    if !routed.response.status().is_success() {
+        return None;
+    }
+    let done = read_chat_completion(
+        routed.response,
+        routed.protocol,
+        routed.usage,
+        Duration::from_secs(60),
+        |_chunk| async { Ok(()) },
+    )
+    .await
+    .ok()?;
+    let verdict = parse_critic_verdict(&done.text)?;
+    Some((verdict, done.usage))
 }
 
 /// Calls an optional local SonicDecision-Nano HTTP endpoint with a strict 50ms timeout.
@@ -306,7 +489,17 @@ pub async fn run_coding_harness_with_verify(
     mut config: CodingHarnessConfig,
     verify_cmd: Option<&str>,
 ) -> Result<HarnessReport> {
-    run_coding_harness_with_options(gateway, model, prompt, &mut config, verify_cmd, None, None).await
+    run_coding_harness_with_options(
+        gateway,
+        model,
+        prompt,
+        &mut config,
+        HarnessRunOptions {
+            verify_cmd,
+            ..Default::default()
+        },
+    )
+    .await
 }
 
 pub async fn run_coding_harness_with_options(
@@ -314,9 +507,7 @@ pub async fn run_coding_harness_with_options(
     model: &str,
     prompt: &str,
     config: &mut CodingHarnessConfig,
-    verify_cmd: Option<&str>,
-    explicit_tier: Option<ModelTier>,
-    advisor_url: Option<&str>,
+    options: HarnessRunOptions<'_>,
 ) -> Result<HarnessReport> {
     let started = Instant::now();
     // Resolve underlying target model name (if routed via alias) for accurate tier inference.
@@ -326,7 +517,17 @@ pub async fn run_coding_harness_with_options(
         .and_then(|targets| targets.first())
         .map(|target| target.model.as_str())
         .unwrap_or(model);
-    let initial_tier = explicit_tier.unwrap_or_else(|| ModelTier::infer(resolved_model_name));
+    let resolved_plan_model = options.plan_model.map(|route| {
+        gateway
+            .routes()
+            .get(route)
+            .and_then(|targets| targets.first())
+            .map(|target| target.model.clone())
+            .unwrap_or_else(|| route.to_owned())
+    });
+    let initial_tier = options
+        .explicit_tier
+        .unwrap_or_else(|| ModelTier::infer(resolved_model_name));
     let mut adaptive = AdaptiveStrategy::new(initial_tier);
     let strategy = adaptive.current();
     config.max_tool_output_bytes = strategy.max_tool_output_bytes;
@@ -354,6 +555,9 @@ pub async fn run_coding_harness_with_options(
     let mut edited_since_last_shell = false;
     let mut verification_nudges_used = 0u32;
     let mut advisor_nudged = false;
+    let mut critic_checked = false;
+    let mut critic_verdict: Option<String> = None;
+    let mut critic_revisions = 0u32;
     let mut verification_passed: Option<bool> = None;
     let advisor_client = reqwest::Client::builder().no_proxy().build().ok();
 
@@ -364,13 +568,25 @@ pub async fn run_coding_harness_with_options(
             adaptive.current().compaction_threshold_bytes,
         );
 
-        let body = json!({
-            "model": model,
+        // Reasoning Sandwich: use stronger plan model + higher reasoning effort on Round 1,
+        // keeping middle execution rounds fast and economical.
+        let active_model = if rounds == 1 {
+            options.plan_model.unwrap_or(model)
+        } else {
+            model
+        };
+        let mut body = json!({
+            "model": active_model,
             "messages": messages,
             "tools": tools,
             "max_tokens": 8192,
             "stream": true,
         });
+        if rounds == 1
+            && let Some(effort) = options.reasoning_effort
+        {
+            body["reasoning_effort"] = json!(effort);
+        }
         let mut completion = None;
         let mut last_err = None;
         let mut hit_output_length = false;
@@ -480,7 +696,7 @@ pub async fn run_coding_harness_with_options(
         if completion.calls.is_empty() {
             let candidate_answer = completion.text.trim().to_owned();
             // Deterministic Goal-Mode OutcomeGate when `--verify-cmd` is configured.
-            if let Some(cmd) = verify_cmd.filter(|c| !c.trim().is_empty()) {
+            if let Some(cmd) = options.verify_cmd.filter(|c| !c.trim().is_empty()) {
                 let outcome = workspace
                     .execute_tool("exec_shell", &json!({"command": cmd}))
                     .await;
@@ -524,9 +740,13 @@ pub async fn run_coding_harness_with_options(
             if !advisor_nudged
                 && rounds < config.max_rounds
                 && let Some(client) = &advisor_client
-                && let Some(verdict) =
-                    query_sonic_advisor(client, advisor_url, "completion_check", &candidate_answer)
-                        .await
+                && let Some(verdict) = query_sonic_advisor(
+                    client,
+                    options.advisor_url,
+                    "completion_check",
+                    &candidate_answer,
+                )
+                .await
                 && verdict.should_continue
                 && verdict.confidence >= 0.80
             {
@@ -542,6 +762,64 @@ pub async fn run_coding_harness_with_options(
                     )
                 }));
                 continue;
+            }
+            // Independent Pre-Completion Verification Pass (Critic):
+            // Clean single-turn audit with optional stronger plan model & higher reasoning effort.
+            if options.enable_critic
+                && !critic_checked
+                && tool_calls > 0
+                && rounds < config.max_rounds
+            {
+                critic_checked = true;
+                let critic_model = options.plan_model.unwrap_or(model);
+                if let Some((verdict, critic_usage)) = run_independent_critic(
+                    gateway,
+                    critic_model,
+                    options.reasoning_effort,
+                    prompt,
+                    &messages,
+                    &candidate_answer,
+                )
+                .await
+                {
+                    if let Some(usage) = critic_usage {
+                        if let Some(i) = usage.prompt_tokens {
+                            input_tokens = input_tokens.saturating_add(i);
+                        }
+                        if let Some(c) = usage.cached_tokens {
+                            cached_input_tokens = cached_input_tokens.saturating_add(c);
+                        }
+                        if let Some(o) = usage.completion_tokens {
+                            output_tokens = output_tokens.saturating_add(o);
+                        }
+                        if let Some(t) = usage.total_tokens {
+                            total_tokens = total_tokens.saturating_add(t);
+                        } else if let (Some(i), Some(o)) =
+                            (usage.prompt_tokens, usage.completion_tokens)
+                        {
+                            total_tokens = total_tokens.saturating_add(i.saturating_add(o));
+                        }
+                    }
+                    critic_verdict = Some(verdict.verdict.clone());
+                    if verdict.verdict == "revise" && !verdict.missing.is_empty() {
+                        critic_revisions += 1;
+                        let checklist = verdict
+                            .missing
+                            .iter()
+                            .enumerate()
+                            .map(|(i, item)| format!("{}. {}", i + 1, item.trim()))
+                            .collect::<Vec<_>>()
+                            .join("\n");
+                        messages.push(json!({"role": "assistant", "content": candidate_answer}));
+                        messages.push(json!({
+                            "role": "user",
+                            "content": format!(
+                                "[Independent Verification Audit]\nAn independent reviewer checked your solution against the original task and found concrete unverified or missing items:\n{checklist}\nAddress and verify these items with tools before giving your final answer."
+                            )
+                        }));
+                        continue;
+                    }
+                }
             }
             final_answer = candidate_answer;
             messages.push(json!({"role": "assistant", "content": final_answer}));
@@ -678,6 +956,8 @@ pub async fn run_coding_harness_with_options(
     Ok(HarnessReport {
         status,
         model: resolved_model_name.to_owned(),
+        plan_model: resolved_plan_model,
+        reasoning_effort: options.reasoning_effort.map(str::to_owned),
         initial_tier: adaptive.initial_tier(),
         effective_tier: adaptive.current().tier,
         tier_downgraded: adaptive.downgraded(),
@@ -686,6 +966,8 @@ pub async fn run_coding_harness_with_options(
         tool_calls,
         compactions,
         verification_passed,
+        critic_verdict,
+        critic_revisions,
         input_tokens,
         cached_input_tokens,
         output_tokens,
@@ -698,7 +980,7 @@ pub async fn run_coding_harness_with_options(
 
 pub fn launch(args: impl Iterator<Item = OsString>, data_root: Option<&Path>) -> Result<()> {
     let cli = parse_args(args)?;
-    let (gateway, model) = build_gateway_and_model(&cli, data_root)?;
+    let (gateway, model, plan_route) = build_gateway_and_model(&cli, data_root)?;
     let mut config = CodingHarnessConfig::new(cli.workspace.clone());
     config.max_rounds = cli.max_rounds;
     config.max_tool_calls = cli.max_tools;
@@ -711,9 +993,14 @@ pub fn launch(args: impl Iterator<Item = OsString>, data_root: Option<&Path>) ->
             &model,
             &cli.prompt,
             &mut config,
-            cli.verify_cmd.as_deref(),
-            cli.tier,
-            cli.advisor_url.as_deref(),
+            HarnessRunOptions {
+                verify_cmd: cli.verify_cmd.as_deref(),
+                explicit_tier: cli.tier,
+                advisor_url: cli.advisor_url.as_deref(),
+                plan_model: plan_route.as_deref(),
+                reasoning_effort: cli.reasoning_effort.as_deref(),
+                enable_critic: !cli.no_critic,
+            },
         ))?;
 
     if let Some(path) = &cli.trajectory_path {
@@ -964,5 +1251,179 @@ mod tests {
         assert_eq!(report.verification_passed, Some(true));
         assert_eq!(report.final_answer, "Repaired and passed gate.");
         assert_eq!(fs::read_to_string(dir.path().join("flag.txt")).unwrap(), "good");
+    }
+
+    #[tokio::test]
+    async fn independent_critic_catches_premature_completion_and_triggers_revision() {
+        let dir = tempfile::tempdir().unwrap();
+        let step = Arc::new(AtomicUsize::new(0));
+        let app = Router::new()
+            .route(
+                "/v1/chat/completions",
+                post(
+                    |State(step): State<Arc<AtomicUsize>>, Json(body): Json<Value>| async move {
+                        let current = step.fetch_add(1, Ordering::SeqCst);
+                        let is_critic = body.get("tools").is_none();
+                        let sse = if is_critic {
+                            let d1 = json!({"choices":[{"delta":{"content":"```json\n{\"verdict\":\"revise\",\"missing\":[\"Create extra.txt as requested\"]}\n```"}}]});
+                            let fin = json!({"choices":[{"finish_reason":"stop"}],"usage":{"prompt_tokens":50,"completion_tokens":15,"total_tokens":65}});
+                            format!("data: {d1}\n\ndata: {fin}\n\ndata: [DONE]\n\n")
+                        } else {
+                            match current {
+                                0 => {
+                                    let d1 = json!({"choices":[{"delta":{"tool_calls":[{"index":0,"id":"s1","type":"function","function":{"name":"exec_shell","arguments":"{\"command\":\"echo step1\"}"}}]}}]});
+                                    let fin = json!({"choices":[{"finish_reason":"tool_calls"}]});
+                                    format!("data: {d1}\n\ndata: {fin}\n\ndata: [DONE]\n\n")
+                                }
+                                1 => {
+                                    let d1 = json!({"choices":[{"delta":{"content":"Done prematurely."}}]});
+                                    let fin = json!({"choices":[{"finish_reason":"stop"}]});
+                                    format!("data: {d1}\n\ndata: {fin}\n\ndata: [DONE]\n\n")
+                                }
+                                3 => {
+                                    let d1 = json!({"choices":[{"delta":{"tool_calls":[{"index":0,"id":"w1","type":"function","function":{"name":"write_file","arguments":"{\"path\":\"extra.txt\",\"content\":\"ok\"}"}}]}}]});
+                                    let fin = json!({"choices":[{"finish_reason":"tool_calls"}]});
+                                    format!("data: {d1}\n\ndata: {fin}\n\ndata: [DONE]\n\n")
+                                }
+                                4 => {
+                                    let d1 = json!({"choices":[{"delta":{"tool_calls":[{"index":0,"id":"s2","type":"function","function":{"name":"exec_shell","arguments":"{\"command\":\"echo verified\"}"}}]}}]});
+                                    let fin = json!({"choices":[{"finish_reason":"tool_calls"}]});
+                                    format!("data: {d1}\n\ndata: {fin}\n\ndata: [DONE]\n\n")
+                                }
+                                _ => {
+                                    let d1 = json!({"choices":[{"delta":{"content":"Created extra.txt and verified."}}]});
+                                    let fin = json!({"choices":[{"finish_reason":"stop"}]});
+                                    format!("data: {d1}\n\ndata: {fin}\n\ndata: [DONE]\n\n")
+                                }
+                            }
+                        };
+                        ([("content-type", "text/event-stream")], sse)
+                    },
+                ),
+            )
+            .with_state(step);
+
+        let listener = TcpListener::bind("127.0.0.1:0").await.unwrap();
+        let addr = listener.local_addr().unwrap();
+        let server = tokio::spawn(async move {
+            axum::serve(listener, app).await.unwrap();
+        });
+
+        let toml_src = format!(
+            "default_route = \"mock\"\n[providers.mock]\nbase_url = \"http://{addr}/v1\"\n[routes]\nmock = [{{ provider = \"mock\", model = \"mock-coder\", tools = true }}]\n"
+        );
+        let gateway = Gateway::new(GatewayConfig::parse(&toml_src).unwrap().without_usage()).unwrap();
+        let mut cfg = CodingHarnessConfig::new(dir.path().to_path_buf());
+        let report = run_coding_harness_with_options(
+            &gateway,
+            "mock",
+            "Create extra.txt with ok",
+            &mut cfg,
+            HarnessRunOptions {
+                enable_critic: true,
+                ..Default::default()
+            },
+        )
+        .await
+        .unwrap();
+
+        server.abort();
+
+        assert_eq!(report.status, "completed");
+        assert_eq!(report.critic_verdict.as_deref(), Some("revise"));
+        assert_eq!(report.critic_revisions, 1);
+        assert_eq!(report.final_answer, "Created extra.txt and verified.");
+        assert_eq!(fs::read_to_string(dir.path().join("extra.txt")).unwrap(), "ok");
+        assert!(report.messages.iter().any(|m| {
+            m["content"]
+                .as_str()
+                .is_some_and(|t| t.contains("[Independent Verification Audit]"))
+        }));
+    }
+
+    #[tokio::test]
+    async fn reasoning_sandwich_routes_plan_model_and_effort_to_round_one_and_critic() {
+        let dir = tempfile::tempdir().unwrap();
+        let seen = Arc::new(tokio::sync::Mutex::new(Vec::<(String, Option<String>, bool)>::new()));
+        let seen_clone = seen.clone();
+        let app = Router::new()
+            .route(
+                "/v1/chat/completions",
+                post(
+                    move |Json(body): Json<Value>| {
+                        let seen = seen_clone.clone();
+                        async move {
+                            let model = body["model"].as_str().unwrap_or_default().to_owned();
+                            let effort = body["reasoning_effort"].as_str().map(str::to_owned);
+                            let has_tools = body.get("tools").is_some();
+                            let idx = {
+                                let mut guard = seen.lock().await;
+                                let n = guard.len();
+                                guard.push((model, effort, has_tools));
+                                n
+                            };
+                            let sse = match idx {
+                                0 => {
+                                    let d1 = json!({"choices":[{"delta":{"tool_calls":[{"index":0,"id":"s1","type":"function","function":{"name":"exec_shell","arguments":"{\"command\":\"echo ok\"}"}}]}}]});
+                                    let fin = json!({"choices":[{"finish_reason":"tool_calls"}]});
+                                    format!("data: {d1}\n\ndata: {fin}\n\ndata: [DONE]\n\n")
+                                }
+                                1 => {
+                                    let d1 = json!({"choices":[{"delta":{"content":"All done."}}]});
+                                    let fin = json!({"choices":[{"finish_reason":"stop"}]});
+                                    format!("data: {d1}\n\ndata: {fin}\n\ndata: [DONE]\n\n")
+                                }
+                                _ => {
+                                    let d1 = json!({"choices":[{"delta":{"content":"{\"verdict\":\"pass\",\"missing\":[]}"}}]});
+                                    let fin = json!({"choices":[{"finish_reason":"stop"}]});
+                                    format!("data: {d1}\n\ndata: {fin}\n\ndata: [DONE]\n\n")
+                                }
+                            };
+                            ([("content-type", "text/event-stream")], sse)
+                        }
+                    },
+                ),
+            );
+
+        let listener = TcpListener::bind("127.0.0.1:0").await.unwrap();
+        let addr = listener.local_addr().unwrap();
+        let server = tokio::spawn(async move {
+            axum::serve(listener, app).await.unwrap();
+        });
+
+        let toml_src = format!(
+            "default_route = \"fast\"\n[providers.mock]\nbase_url = \"http://{addr}/v1\"\n[routes]\nfast = [{{ provider = \"mock\", model = \"fast-coder\", tools = true }}]\nplan = [{{ provider = \"mock\", model = \"plan-coder\", tools = true }}]\n"
+        );
+        let gateway = Gateway::new(GatewayConfig::parse(&toml_src).unwrap().without_usage()).unwrap();
+        let mut cfg = CodingHarnessConfig::new(dir.path().to_path_buf());
+        let report = run_coding_harness_with_options(
+            &gateway,
+            "fast",
+            "Run echo ok",
+            &mut cfg,
+            HarnessRunOptions {
+                plan_model: Some("plan"),
+                reasoning_effort: Some("high"),
+                enable_critic: true,
+                ..Default::default()
+            },
+        )
+        .await
+        .unwrap();
+
+        server.abort();
+
+        let recorded = seen.lock().await;
+        assert_eq!(recorded.len(), 3);
+        // Round 1: plan model + high effort + tools
+        assert_eq!(recorded[0], ("plan-coder".into(), Some("high".into()), true));
+        // Round 2: fast execution model + default effort + tools
+        assert_eq!(recorded[1], ("fast-coder".into(), None, true));
+        // Independent Critic: plan model + high effort + clean context (no tools)
+        assert_eq!(recorded[2], ("plan-coder".into(), Some("high".into()), false));
+        assert_eq!(report.plan_model.as_deref(), Some("plan-coder"));
+        assert_eq!(report.reasoning_effort.as_deref(), Some("high"));
+        assert_eq!(report.critic_verdict.as_deref(), Some("pass"));
+        assert_eq!(report.critic_revisions, 0);
     }
 }

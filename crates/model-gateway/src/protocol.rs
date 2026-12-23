@@ -83,6 +83,9 @@ impl ChatProtocol {
         let max_tokens = body["max_completion_tokens"]
             .as_u64()
             .or(body["max_tokens"].as_u64());
+        let reasoning_effort = body["reasoning_effort"]
+            .as_str()
+            .filter(|value| !value.is_empty());
         let replay = |message: &Value| {
             let state = &message["_mocon_replay"];
             (desktop
@@ -93,7 +96,15 @@ impl ChatProtocol {
         };
         let request = match self {
             Self::OpenaiChat => unreachable!(),
-            Self::OpenaiResponses => responses_request(messages, tools, model, stream, max_tokens, replay)?,
+            Self::OpenaiResponses => responses_request(
+                messages,
+                tools,
+                model,
+                stream,
+                max_tokens,
+                reasoning_effort,
+                replay,
+            )?,
             Self::AnthropicMessages => anthropic_request(messages, tools, model, stream, max_tokens.unwrap_or(4096))?,
             Self::Gemini => gemini_request(messages, tools, max_tokens, replay)?,
         };
@@ -170,6 +181,7 @@ fn responses_request(
     model: &str,
     stream: bool,
     max_tokens: Option<u64>,
+    reasoning_effort: Option<&str>,
     replay: impl Fn(&Value) -> Option<Value>,
 ) -> Result<Value> {
     let mut input = Vec::new();
@@ -218,6 +230,9 @@ fn responses_request(
     }
     if let Some(limit) = max_tokens {
         body["max_output_tokens"] = json!(limit);
+    }
+    if let Some(effort) = reasoning_effort {
+        body["reasoning"] = json!({"effort": effort});
     }
     Ok(body)
 }
@@ -516,11 +531,23 @@ mod tests {
             json!({"role": "system", "content": "You are Mocon Coding Harness."}),
             json!({"role": "user", "content": "Run tests"}),
         ];
-        let b1 = responses_request(&messages, &[], "gpt-5.4", true, None, |_| None).unwrap();
-        let b2 = responses_request(&messages, &[], "gpt-5.4", true, None, |_| None).unwrap();
+        let b1 = responses_request(&messages, &[], "gpt-5.4", true, None, None, |_| None).unwrap();
+        let b2 = responses_request(&messages, &[], "gpt-5.4", true, None, None, |_| None).unwrap();
         let key1 = b1["prompt_cache_key"].as_str().unwrap();
         let key2 = b2["prompt_cache_key"].as_str().unwrap();
         assert!(key1.starts_with("mocon-"));
         assert_eq!(key1, key2);
+    }
+
+    #[test]
+    fn responses_request_forwards_reasoning_effort() {
+        let messages = vec![json!({"role": "user", "content": "Plan the fix"})];
+        let body =
+            responses_request(&messages, &[], "gpt-5.4", true, Some(4096), Some("high"), |_| {
+                None
+            })
+            .unwrap();
+        assert_eq!(body["reasoning"], json!({"effort": "high"}));
+        assert_eq!(body["max_output_tokens"], json!(4096));
     }
 }

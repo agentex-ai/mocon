@@ -116,6 +116,9 @@ class MoconHarborAgent(BaseAgent):
             "MOCON_HARNESS_PROTOCOL",
             "MOCON_HARNESS_API_KEY_ENV",
             "MOCON_HARNESS_TIER",
+            "MOCON_HARNESS_PLAN_MODEL",
+            "MOCON_HARNESS_REASONING_EFFORT",
+            "MOCON_HARNESS_NO_CRITIC",
             "MOCON_SONIC_DECISION_URL",
             "MOCON_HARNESS_VERIFY_CMD",
         ):
@@ -183,6 +186,8 @@ class MoconHarborAgent(BaseAgent):
         context.metadata = {
             "status": data.get("status"),
             "model": data.get("model"),
+            "plan_model": data.get("plan_model"),
+            "reasoning_effort": data.get("reasoning_effort"),
             "initial_tier": data.get("initial_tier"),
             "effective_tier": data.get("effective_tier"),
             "tier_downgraded": data.get("tier_downgraded"),
@@ -190,6 +195,8 @@ class MoconHarborAgent(BaseAgent):
             "tool_calls": data.get("tool_calls"),
             "compactions": data.get("compactions"),
             "verification_passed": data.get("verification_passed"),
+            "critic_verdict": data.get("critic_verdict"),
+            "critic_revisions": data.get("critic_revisions"),
             "total_tokens": data.get("total_tokens"),
             "elapsed_ms": data.get("elapsed_ms"),
         }
